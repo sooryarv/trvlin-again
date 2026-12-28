@@ -41,22 +41,22 @@ needs one extra file, which is copied into `public/` on every install.
 - [x] Trip format, written up in `docs/trip-format.md`, and its rules as plain
       functions with tests. Dates can be empty, and so can a place's location.
 - [x] Storage: one interface and an on-device version.
-- [ ] Trip cards as travel passes, one kind for each group: a red stub for Now, a
+- [x] Trip cards as travel passes, one kind for each group: a red stub for Now, a
       countdown for Upcoming, a dashed outline for Possible, and a torn, stamped
       pass for Past.
       *Check: with larger text, the stub drops below the main part.*
-- [ ] Trip list on one page, grouped into Now, Upcoming, Possible and Past. Empty
+- [x] Trip list on one page, grouped into Now, Upcoming, Possible and Past. Empty
       groups are hidden, and Past shows the latest few with "See all".
-- [ ] "New trip" form. Leaving the dates empty makes it a Possible trip.
-- [ ] Edit and delete a trip. Shortening it, or removing its dates, moves leftover
+- [x] "New trip" form. Leaving the dates empty makes it a Possible trip.
+- [x] Edit and delete a trip. Shortening it, or removing its dates, moves leftover
       places to Maybe.
-- [ ] "Load sample trips" button (each preview link starts empty). The same trips
+- [x] "Load sample trips" button (each preview link starts empty). The same trips
       later become test data for the optimizer.
 
 ## 4. Trip screen
 The plan is a list, and the map helps from the corner.
 
-- [ ] The trip as one list: each day in order, then Maybe.
+- [x] The trip as one list: each day in order, then Maybe.
 - [ ] Add a place by searching, then choose a day or Maybe.
 - [ ] Add a place by name only, like "Dinner with Ana". It has no pin, and can be
       given a location later.
