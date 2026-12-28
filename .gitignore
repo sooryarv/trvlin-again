@@ -7,6 +7,9 @@ dist/
 expo-env.d.ts
 .metro-health-check*
 
+# Copied from MapLibre on every install, so it always matches the version we use
+/public/maplibre-gl-worker.mjs
+
 # Vercel
 .vercel
 

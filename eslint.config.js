@@ -34,7 +34,7 @@ const banGlobals = (...globals) => ({
 });
 
 module.exports = defineConfig([
-  globalIgnores(['dist/*', '.expo/*']),
+  globalIgnores(['dist/*', '.expo/*', 'public/maplibre-gl-worker.mjs']),
   expoConfig,
 
   // The rule for every folder, then the folders that get an exception.
