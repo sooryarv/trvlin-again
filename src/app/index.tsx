@@ -1,22 +1,6 @@
-import { useTheme } from 'expo-router';
-import { StyleSheet, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { MapView } from '@/map';
 
-import { textSize } from '@/theme/textSize';
-
+/** For now the home screen is just the map, so it's easy to test on a phone. */
 export default function HomeScreen() {
-  const { colors } = useTheme();
-
-  return (
-    <SafeAreaView style={styles.screen}>
-      <Text role="heading" aria-level={1} style={[styles.title, { color: colors.text }]}>
-        Trvlin Again
-      </Text>
-    </SafeAreaView>
-  );
+  return <MapView />;
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  title: { fontSize: textSize(34), fontWeight: '700', textAlign: 'center' },
-});

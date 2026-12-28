@@ -1,0 +1,5 @@
+/* Keep the map credit clear of the iPhone's rounded corners and home bar. */
+.maplibregl-ctrl-bottom-right {
+  right: env(safe-area-inset-right);
+  bottom: env(safe-area-inset-bottom);
+}

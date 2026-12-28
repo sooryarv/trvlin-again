@@ -24,12 +24,13 @@ Each checkbox is one small pull request with its own preview link.
 - [x] Automatic type, lint and test checks on every PR.
 
 ## 2. Map test (the riskiest part, so it goes early)
-- [ ] Full-screen map using free tiles.
+- [x] Full-screen map using free tiles.
       *Check: smooth pinch and pan, and map credit visible.*
 - [ ] Three fixed pins, a dashed trail, and tap-to-get-a-location.
       *Check: pins stay put while zooming.*
 
-**Stop and decide:** if MapLibre 6 fights Expo's bundler, use version 5.
+**Decided:** MapLibre 6 works with Expo's bundler, so we don't need version 5. It
+needs one extra file, which is copied into `public/` on every install.
 
 ## 3. Trips
 - [ ] Colours (light and dark), type and spacing, shown on one sample trip card.
@@ -83,6 +84,7 @@ without help, close Safari, and find it still there.
 | Expo, web first | One codebase; a link is the fastest way to test and share | Some web polish takes extra work |
 | Static site on Vercel | No server to run; every PR gets a link | No server features until accounts arrive |
 | MapLibre + OpenFreeMap | Free, open, no key, and we can restyle it | No uptime promise |
+| North always stays up | Nobody gets lost, and no compass button is needed | You can't rotate or tilt the map |
 | Photon search + map tap | Free, no key; tapping still works if search is down | Light use only; replace it if the app grows |
 | Save on the device | No login, instant, private | One device only; Safari may clear a site's data after 7 days of Safari use without a visit |
 | Storage behind an interface | Supabase can replace it in one folder | A little more code up front |
