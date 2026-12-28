@@ -59,6 +59,11 @@ needs one extra file, which is copied into `public/` on every install.
 ## 5. Make it feel like an expedition
 - [ ] Parchment map style, plus a night version, with an X on the day's last stop.
 - [ ] Boarding-pass trip cards.
+- [ ] Animated welcome: something small, like a plane, circles the globe a couple
+      of times and leaves a dashed trail, then the view flies down into the home
+      screen. It plays on the first visit, a tap skips it, and Reduce Motion gets
+      a simple fade.
+      *Check: no jump or flash as the globe becomes the home screen.*
 - [ ] Clear empty, offline and "search is down" messages.
 - [ ] Apple design review: check every screen against the HIG, including
       VoiceOver, larger text, contrast and Reduce Motion.
@@ -93,6 +98,7 @@ without help, close Safari, and find it still there.
 | Straight-line trail length | Free, instant, and a fair "before" number for the optimizer | Not real walking distance |
 | Automatic checks on every PR | Mistakes and broken folder rules show up before merging, with no computer needed | A short wait on each PR, and more tools to keep updated |
 | Fixed dates + Ideas list | Matches how people plan: "maybe" comes before "Tuesday" | One extra concept to teach |
+| Welcome uses our own map as the globe | It zooms into the real map with no cut, needs no new library, and hides loading time | Less freedom than a custom animation, and it waits for the map to load |
 | Pull-up sheet | The map stays the hero; iPhone users already know it | Hardest interaction in version 1 |
 | Apple's guidelines first, theme second | Feels familiar straight away, and carries over to the app | Less room for decoration; may feel a little foreign on Android |
 | Real Apple controls only in the later app | Imitations on the web look slightly off and age badly | The web version looks simpler than the app will |
