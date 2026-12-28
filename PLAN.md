@@ -21,7 +21,7 @@ Each checkbox is one small pull request with its own preview link.
 ## 1. Blank app, live
 - [x] Expo app with one screen showing the name, plus `vercel.json`.
       *Check: the preview opens on the iPhone, and refreshing an inner page works.*
-- [ ] Automatic type, lint and test checks on every PR.
+- [x] Automatic type, lint and test checks on every PR.
 
 ## 2. Map test (the riskiest part, so it goes early)
 - [ ] Full-screen map using free tiles.
@@ -89,6 +89,7 @@ without help, close Safari, and find it still there.
 | One documented trip format | App, backups, database and Python all agree | Changes need a version number and an upgrade step |
 | IDs made on the device | Trips made offline can sync later without clashing | IDs are long and unreadable |
 | Straight-line trail length | Free, instant, and a fair "before" number for the optimizer | Not real walking distance |
+| Automatic checks on every PR | Mistakes and broken folder rules show up before merging, with no computer needed | A short wait on each PR, and more tools to keep updated |
 | Fixed dates + Ideas list | Matches how people plan: "maybe" comes before "Tuesday" | One extra concept to teach |
 | Pull-up sheet | The map stays the hero; iPhone users already know it | Hardest interaction in version 1 |
 | Apple's guidelines first, theme second | Feels familiar straight away, and carries over to the app | Less room for decoration; may feel a little foreign on Android |

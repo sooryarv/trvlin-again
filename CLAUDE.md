@@ -66,6 +66,11 @@ If they clash, the HIG wins.
 ## Commands
 - `npm start`          run the app in a browser
 - `npm run typecheck`  check the types
+- `npm run lint`       check for common mistakes and the folder rules above
+- `npm test`           run the tests, once as the website and once as an iPhone app
 - `npm run build`      build the site into `dist/`, the same way Vercel does
 
-Lint and test arrive with the next task in step 1.
+GitHub runs typecheck, lint and test on every PR; Vercel runs the build. All must
+pass before merging. Fix the cause of a failure; don't switch the check off.
+Tests sit next to the file they test, as `name.test.ts`, but never in `src/app/`,
+where Expo Router would treat them as screens.
