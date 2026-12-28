@@ -31,23 +31,26 @@ function textScale() {
 }
 
 /** A map that fills the space it's given. */
-export function MapView({ stops = NO_STOPS, markedSpot = null, onTap, children }: MapViewProps) {
+export function MapView({ stops = NO_STOPS, isTrail = true, onChoose, children }: MapViewProps) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapHandle>(null);
   const [failed, setFailed] = useState(false);
   const colors = useColors();
 
   // These read the newest props without redrawing the whole map when they change.
-  const opening = useEffectEvent(() => ({ stops, colors, textScale: textScale() }));
-  const handleTap = useEffectEvent((location: Parameters<NonNullable<typeof onTap>>[0]) =>
-    onTap?.(location),
-  );
+  const opening = useEffectEvent(() => ({
+    stops,
+    isTrail,
+    colors,
+    textScale: textScale(),
+  }));
+  const choose = useEffectEvent((stop: MapStop) => onChoose?.(stop));
 
   useEffect(() => {
     if (!container.current) return;
     const handle = createMap(container.current, {
       ...opening(),
-      onTap: (location) => handleTap(location),
+      onChoose: (stop) => choose(stop),
       onReady: () => setFailed(false),
       onFail: () => setFailed(true),
     });
@@ -55,8 +58,7 @@ export function MapView({ stops = NO_STOPS, markedSpot = null, onTap, children }
     return () => handle.remove();
   }, []);
 
-  useEffect(() => map.current?.showStops(stops), [stops]);
-  useEffect(() => map.current?.markSpot(markedSpot), [markedSpot]);
+  useEffect(() => map.current?.showStops(stops, isTrail), [stops, isTrail]);
   useEffect(() => map.current?.setColors(colors), [colors]);
 
   return (

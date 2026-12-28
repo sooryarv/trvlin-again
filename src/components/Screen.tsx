@@ -21,7 +21,7 @@ export function Screen({ children, left, right }: Props) {
       {(left || right) && (
         <View style={[styles.width, styles.bar]}>
           <View>{left}</View>
-          <View>{right}</View>
+          <View style={styles.actions}>{right}</View>
         </View>
       )}
       <ScrollView
@@ -42,6 +42,7 @@ export function Screen({ children, left, right }: Props) {
 const BOTTOM_SPACE = 96;
 
 const styles = StyleSheet.create({
+  actions: { flexDirection: 'row', gap: spacing.s },
   screen: { flex: 1 },
   // The limit keeps lines a comfortable length on an iPad or computer.
   width: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: spacing.m },

@@ -18,7 +18,8 @@ type Options = {
   colors: Colors;
   /** 1 is the normal text size. */
   textScale: number;
-  onTap: (location: Coordinates) => void;
+  isTrail: boolean;
+  onChoose: (stop: MapStop) => void;
   onReady: () => void;
   /** The map never appeared, so there's nothing to look at. */
   onFail: () => void;
@@ -26,8 +27,7 @@ type Options = {
 
 /** What the rest of `src/map` can ask a map to do. */
 export type MapHandle = {
-  showStops: (stops: MapStop[]) => void;
-  markSpot: (spot: Coordinates | null) => void;
+  showStops: (stops: MapStop[], isTrail: boolean) => void;
   /** Switches between the day and night maps, without moving the view. */
   setColors: (colors: Colors) => void;
   remove: () => void;
@@ -37,7 +37,8 @@ export type MapHandle = {
 export function createMap(container: HTMLElement, options: Options): MapHandle {
   const { textScale } = options;
   let shownColors = options.colors;
-  let trail = trailBetween(options.stops);
+  let trail = trailBetween(options.isTrail ? options.stops : []);
+  let shown = '';
   let map: Map;
   try {
     map = new Map({
@@ -53,23 +54,16 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
   } catch {
     // The browser can't draw maps at all, for example with WebGL turned off.
     options.onFail();
-    return { showStops: () => {}, markSpot: () => {}, setColors: () => {}, remove: () => {} };
+    return { showStops: () => {}, setColors: () => {}, remove: () => {} };
   }
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
 
   let pins: Marker[] = [];
-  let spot: Marker | null = null;
 
   // The trail is part of the map drawing, so it has to wait for the map's style.
   const drawTrail = () => map.getSource<GeoJSONSource>(TRAIL)?.setData(trail);
   map.on('style.load', drawTrail);
-
-  map.on('click', (event) => {
-    // The map repeats sideways, so bring the longitude back within -180 to 180.
-    const { lat, lng } = event.lngLat.wrap();
-    options.onTap({ latitude: lat, longitude: lng });
-  });
 
   // One missing tile is fine. Not reaching the map data at all is not.
   let isReady = false;
@@ -93,15 +87,19 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
     new Marker({ element, subpixelPositioning: true }).setLngLat([longitude, latitude]).addTo(map);
 
   return {
-    showStops(stops) {
+    showStops(stops, isTrail) {
+      // Compare the places themselves, so redrawing the screen never moves the map.
+      const next = JSON.stringify([stops, isTrail]);
+      if (next === shown) return;
       pins.forEach((pin) => pin.remove());
-      pins = stops.map((stop, index) => place(stopPin(index + 1, stop.name), stop));
-      trail = trailBetween(stops);
+      pins = stops.map((stop, index) =>
+        place(stopPin(stop, isTrail ? index + 1 : null, options.onChoose), stop),
+      );
+      trail = trailBetween(isTrail ? stops : []);
       drawTrail();
-    },
-    markSpot(location) {
-      spot?.remove();
-      spot = location && place(pinElement('spot-pin', 'Marked spot'), location);
+      // An empty day keeps the view where it was. MapLibre skips the flight for Reduce Motion.
+      if (shown && stops.length > 0) map.fitBounds(boundsOf(stops), FIT);
+      shown = next;
     },
     setColors(colors) {
       if (colors === shownColors) return;
@@ -117,23 +115,27 @@ function openingView(stops: MapStop[]) {
     const { longitude, latitude, zoom } = START_VIEW;
     return { center: [longitude, latitude] as [number, number], zoom };
   }
+  return { bounds: boundsOf(stops), fitBoundsOptions: FIT };
+}
+
+/** Room for the pins, and never so close that a single stop loses its surroundings. */
+const FIT = { padding: 56, maxZoom: 15 };
+
+function boundsOf(stops: MapStop[]) {
   const bounds = new LngLatBounds();
   stops.forEach((stop) => bounds.extend([stop.longitude, stop.latitude]));
-  return { bounds, fitBoundsOptions: { padding: 56, maxZoom: 15 } };
+  return bounds;
 }
 
-function stopPin(number: number, name: string) {
+/** A pin you can tap: a number on a trail, or a plain ring for a place in Maybe. */
+function stopPin(stop: MapStop, number: number | null, onChoose: (stop: MapStop) => void) {
+  // `mapView.css` draws it, in the colours `MapView` sets.
+  const pin = document.createElement('button');
+  pin.type = 'button';
+  pin.className = number ? 'stop-pin' : 'stop-pin maybe-pin';
+  pin.textContent = number ? String(number) : '';
   // VoiceOver reads this instead of just a number.
-  const pin = pinElement('stop-pin', `Stop ${number}: ${name}`);
-  pin.textContent = String(number);
-  return pin;
-}
-
-/** An element for a pin. `mapView.css` draws it, in the colours `MapView` sets. */
-function pinElement(className: string, label: string) {
-  const pin = document.createElement('div');
-  pin.className = `map-pin ${className}`;
-  pin.setAttribute('role', 'img');
-  pin.setAttribute('aria-label', label);
+  pin.setAttribute('aria-label', number ? `Stop ${number}: ${stop.name}` : stop.name);
+  pin.addEventListener('click', () => onChoose(stop));
   return pin;
 }

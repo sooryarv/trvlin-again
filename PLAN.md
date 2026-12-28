@@ -73,8 +73,10 @@ The plan is a list, and the map helps from the corner.
       it opens.
       *Check: a few different cities are easy to recognise, and scrolling the list
       stays smooth.*
-- [ ] Tap the small map to open it full screen, with numbered pins, the dashed
-      trail and a way to switch days. Remove the tap-to-get-a-location test.
+- [x] Full-screen map with numbered pins, the dashed trail and a way to switch
+      days. It replaces the tap-to-get-a-location test. Until the small map
+      exists, a "Map" button on the trip opens it.
+- [ ] Tap the small map to open the full-screen one, and take away the button.
 - [x] Trail length for the day, updating as you reorder.
 - [x] Move a place to another day or to Maybe; remove it with undo.
 - [x] Reorder with "Move up" and "Move down".
@@ -133,6 +135,9 @@ without help, close Safari, and find it still there.
 | Save on the device | No login, instant, private | One device only; Safari may clear a site's data after 7 days of Safari use without a visit |
 | Storage behind an interface | Supabase can replace it in one folder | A little more code up front |
 | One documented trip format | App, backups, database and Python all agree | Changes need a version number and an upgrade step |
+| Refuse data we can't read, with a reason | A wrong guess could quietly ruin a trip, and the original stays untouched | A damaged file needs fixing before it opens |
+| Undo goes back to the trips from just before | One small piece of code covers every change, so nothing needs an "Are you sure?" | Only the last change can be undone, for 10 seconds |
+| The browser's own date picker | iPhone users already know it, and it needs no library | It looks different in each browser, and the phone app needs its own |
 | IDs made on the device | Trips made offline can sync later without clashing | IDs are long and unreadable |
 | Straight-line trail length | Free, instant, and a fair "before" number for the optimizer | Not real walking distance |
 | Automatic checks on every PR | Mistakes and broken folder rules show up before merging, with no computer needed | A short wait on each PR, and more tools to keep updated |
