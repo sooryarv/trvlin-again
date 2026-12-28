@@ -22,8 +22,7 @@
 }
 
 /* Grows with the reader's text size, but never so much that it hides the map. */
-.stop-pin,
-.end-pin {
+.stop-pin {
   /* Stay above the marked spot, so tapping a stop never hides its number. */
   z-index: 1;
   --size: clamp(32px, 1.9rem, 52px);
@@ -32,7 +31,6 @@
 }
 
 .stop-pin,
-.end-pin span,
 .spot-pin {
   box-sizing: border-box;
   border: 2px solid var(--paper);
@@ -40,44 +38,13 @@
   box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
 }
 
-.stop-pin,
-.end-pin span {
+.stop-pin {
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--on-stamp);
   background: var(--stamp);
   font: 700 calc(var(--size) / 2) / 1 system-ui, sans-serif;
-}
-
-/* X marks the last stop. The middle of the X is the place itself. */
-.end-pin {
-  --size: clamp(40px, 2.4rem, 64px);
-}
-
-.end-pin svg {
-  display: block;
-  fill: none;
-  stroke-linecap: round;
-}
-
-.x-edge {
-  stroke: var(--paper);
-  stroke-width: 11;
-}
-
-.x-ink {
-  stroke: var(--stamp);
-  stroke-width: 6;
-}
-
-.end-pin span {
-  position: absolute;
-  left: 62%;
-  bottom: 58%;
-  width: 60%;
-  height: 60%;
-  font-size: calc(var(--size) * 0.36);
 }
 
 /* A hollow ring, so it differs from a stop by shape and not only by colour. */

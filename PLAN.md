@@ -36,7 +36,7 @@ needs one extra file, which is copied into `public/` on every install.
 ## 3. Trips
 - [x] Colours (light and dark), type and spacing, shown on one sample trip card.
       *Check: readable in both modes and with larger text turned on.*
-- [x] Parchment map style, plus a night version, with an X on the day's last stop.
+- [x] Parchment map style, plus a night version.
       *Check: it matches the trip card, and street names are still easy to read.*
 - [ ] Trip format, written up in `docs/trip-format.md`, and its rules as plain
       functions with tests. Dates can be empty, and so can a place's location.

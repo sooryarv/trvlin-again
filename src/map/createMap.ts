@@ -4,7 +4,7 @@ import type { GeoJSONSource } from 'maplibre-gl';
 import type { Colors } from '@/theme';
 
 import { mapStyle, START_VIEW, TRAIL } from './mapStyle';
-import { isTrailEnd, trailBetween } from './trail';
+import { trailBetween } from './trail';
 import type { Coordinates, MapStop } from './types';
 
 // MapLibre prepares tiles in a background worker, so the map stays smooth while
@@ -95,9 +95,7 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
   return {
     showStops(stops) {
       pins.forEach((pin) => pin.remove());
-      pins = stops.map((stop, index) =>
-        place(stopPin(index + 1, stop.name, isTrailEnd(index, stops.length)), stop),
-      );
+      pins = stops.map((stop, index) => place(stopPin(index + 1, stop.name), stop));
       trail = trailBetween(stops);
       drawTrail();
     },
@@ -124,24 +122,10 @@ function openingView(stops: MapStop[]) {
   return { bounds, fitBoundsOptions: { padding: 56, maxZoom: 15 } };
 }
 
-// Drawn twice: a wide pale stroke, then the ink on top, so it shows on any ground.
-const X_MARK =
-  '<svg viewBox="0 0 40 40" aria-hidden="true">' +
-  ['x-edge', 'x-ink']
-    .map((name) => `<path class="${name}" d="M8 9C15 16 25 25 32 32M32 8C25 15 16 25 8 32"/>`)
-    .join('') +
-  '</svg>';
-
-function stopPin(number: number, name: string, isLast: boolean) {
+function stopPin(number: number, name: string) {
   // VoiceOver reads this instead of just a number.
-  const pin = pinElement(
-    isLast ? 'end-pin' : 'stop-pin',
-    `${isLast ? 'Last stop' : 'Stop'} ${number}: ${name}`,
-  );
-  if (isLast) pin.innerHTML = X_MARK;
-  const label = document.createElement('span');
-  label.textContent = String(number);
-  pin.append(label);
+  const pin = pinElement('stop-pin', `Stop ${number}: ${name}`);
+  pin.textContent = String(number);
   return pin;
 }
 
