@@ -1,0 +1,44 @@
+# Runs on every pull request, so problems show up before anything is merged.
+# Vercel builds the site separately.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Read-only: these checks can look at the code but never change it.
+permissions:
+  contents: read
+
+# If new code arrives mid-check, stop and check the newest version instead.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      # Let all three finish, so one failure doesn't hide another.
+      fail-fast: false
+      matrix:
+        include:
+          - name: Types
+            script: typecheck
+          - name: Lint
+            script: lint
+          - name: Tests
+            script: test
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run ${{ matrix.script }}
