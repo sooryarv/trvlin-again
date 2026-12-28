@@ -33,8 +33,10 @@ Each checkbox is one small pull request with its own preview link.
 needs one extra file, which is copied into `public/` on every install.
 
 ## 3. Trips
-- [ ] Colours (light and dark), type and spacing, shown on one sample trip card.
+- [x] Colours (light and dark), type and spacing, shown on one sample trip card.
       *Check: readable in both modes and with larger text turned on.*
+- [ ] Parchment map style, plus a night version, with an X on the day's last stop.
+      *Check: it matches the trip card, and street names are still easy to read.*
 - [ ] Trip format, written up in `docs/trip-format.md`, and its rules as plain
       functions with tests.
 - [ ] Storage: one interface and an on-device version.
@@ -57,7 +59,6 @@ needs one extra file, which is copied into `public/` on every install.
       *Check: the list, sheet and map never fight over one finger.*
 
 ## 5. Make it feel like an expedition
-- [ ] Parchment map style, plus a night version, with an X on the day's last stop.
 - [ ] Boarding-pass trip cards.
 - [ ] Animated welcome: something small, like a plane, circles the globe a couple
       of times and leaves a dashed trail, then the view flies down into the home
@@ -99,6 +100,8 @@ without help, close Safari, and find it still there.
 | Automatic checks on every PR | Mistakes and broken folder rules show up before merging, with no computer needed | A short wait on each PR, and more tools to keep updated |
 | Fixed dates + Ideas list | Matches how people plan: "maybe" comes before "Tuesday" | One extra concept to teach |
 | Welcome uses our own map as the globe | It zooms into the real map with no cut, needs no new library, and hides loading time | Less freedom than a custom animation, and it waits for the map to load |
+| Colours named by job ("text", "accent"), with a contrast test | Light and dark share one set, and a change can't quietly become unreadable | Any new pair of colours has to be added to the test |
+| Titles in the phone's own serif font | A hint of a travel journal, with nothing to download | Looks slightly different on each kind of phone |
 | Pull-up sheet | The map stays the hero; iPhone users already know it | Hardest interaction in version 1 |
 | Apple's guidelines first, theme second | Feels familiar straight away, and carries over to the app | Less room for decoration; may feel a little foreign on Android |
 | Real Apple controls only in the later app | Imitations on the web look slightly off and age badly | The web version looks simpler than the app will |

@@ -12,6 +12,16 @@
       body {
         height: 100%;
       }
+      /* The app's own backgrounds, shown while it loads. Keep these two the
+         same as `background` in src/theme/colors.ts. */
+      html {
+        background: #f4ebd9;
+      }
+      @media (prefers-color-scheme: dark) {
+        html {
+          background: #1a1714;
+        }
+      }
       /* The app scrolls its own lists, so the page itself stays still. */
       body {
         margin: 0;

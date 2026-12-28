@@ -1,7 +1,7 @@
 import { getVersion, LngLatBounds, Map, Marker, setWorkerUrl } from 'maplibre-gl';
 import type { GeoJSONSource } from 'maplibre-gl';
 
-import { accents } from '@/theme/colors';
+import { lightColors } from '@/theme';
 
 import { MAP_STYLE_URL, START_VIEW } from './mapStyle';
 import { trailBetween } from './trail';
@@ -13,6 +13,9 @@ import type { Coordinates, MapStop } from './types';
 setWorkerUrl(`/maplibre-gl-worker.mjs?v=${getVersion()}`);
 
 const TRAIL = 'trail';
+
+// The map itself is always light for now, so its pins and trail are too.
+const { text: ink, card: paper, accent: stampRed } = lightColors;
 
 type Options = {
   /** The map opens with all of these in view. */
@@ -64,12 +67,12 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
     map.addLayer({
       ...line,
       id: 'trail-edge',
-      paint: { 'line-color': accents.paper, 'line-width': 7, 'line-opacity': 0.8 },
+      paint: { 'line-color': paper, 'line-width': 7, 'line-opacity': 0.8 },
     });
     map.addLayer({
       ...line,
       id: 'trail-dashes',
-      paint: { 'line-color': accents.ink, 'line-width': 3, 'line-dasharray': [2.5, 1.5] },
+      paint: { 'line-color': ink, 'line-width': 3, 'line-dasharray': [2.5, 1.5] },
     });
   });
 
@@ -122,15 +125,15 @@ function openingView(stops: MapStop[]) {
 function stopPin(number: number, name: string) {
   const pin = pinElement('stop-pin', `Stop ${number}: ${name}`);
   pin.textContent = String(number);
-  pin.style.color = accents.paper;
-  pin.style.backgroundColor = accents.stampRed;
+  pin.style.color = paper;
+  pin.style.backgroundColor = stampRed;
   return pin;
 }
 
 function pinElement(className: string, label: string) {
   const pin = document.createElement('div');
   pin.className = `map-pin ${className}`;
-  pin.style.borderColor = className === 'stop-pin' ? accents.paper : accents.ink;
+  pin.style.borderColor = className === 'stop-pin' ? paper : ink;
   // VoiceOver reads this instead of just a number.
   pin.setAttribute('role', 'img');
   pin.setAttribute('aria-label', label);

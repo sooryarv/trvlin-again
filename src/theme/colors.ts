@@ -1,6 +1,42 @@
-/** The treasure-map accents. The full light and dark set arrives in step 3. */
-export const accents = {
-  ink: '#2A2622',
-  paper: '#FFFDF7',
-  stampRed: '#B3261E',
+import { useColorScheme } from 'react-native';
+
+/** Colours are named by their job, not their look, so both modes can share them. */
+export type Colors = {
+  background: string;
+  card: string;
+  text: string;
+  secondaryText: string;
+  /** Decorative lines only. It's too faint for text. */
+  line: string;
+  /** Stamp red, the one accent. Use it sparingly. */
+  accent: string;
+  /** Text on top of the accent. */
+  onAccent: string;
 };
+
+/** Ink on parchment. The two backgrounds are repeated in `public/index.html`. */
+export const lightColors: Colors = {
+  background: '#F4EBD9',
+  card: '#FFFBF2',
+  text: '#2A2622',
+  secondaryText: '#665A4C',
+  line: '#CDBFA5',
+  accent: '#B3261E',
+  onAccent: '#FFFBF2',
+};
+
+/** The same map by lantern light: warm darks, never pure black. */
+export const darkColors: Colors = {
+  background: '#1A1714',
+  card: '#2A2520',
+  text: '#F3EAD9',
+  secondaryText: '#BCAE9A',
+  line: '#5C5145',
+  accent: '#F58B80',
+  onAccent: '#2A1512',
+};
+
+/** The colours for the phone's current light or dark setting. */
+export function useColors(): Colors {
+  return useColorScheme() === 'dark' ? darkColors : lightColors;
+}

@@ -4,6 +4,12 @@
   bottom: env(safe-area-inset-bottom);
 }
 
+/* The map is always light for now, so its credit is dark text in both modes. */
+.maplibregl-ctrl.maplibregl-ctrl-attrib {
+  color: #2a2622;
+  background-color: rgb(255 251 242 / 85%);
+}
+
 /* MapLibre moves pins with `transform`, so never set or animate it here. */
 .map-pin {
   box-sizing: border-box;

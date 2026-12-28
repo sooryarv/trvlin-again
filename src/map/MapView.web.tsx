@@ -1,11 +1,10 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './mapView.css';
 
-import { useTheme } from 'expo-router';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { textSize } from '@/theme/textSize';
+import { spacing, text, useColors } from '@/theme';
 
 import { createMap } from './createMap';
 import type { MapHandle } from './createMap';
@@ -18,7 +17,7 @@ export function MapView({ stops = NO_STOPS, markedSpot = null, onTap, children }
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapHandle>(null);
   const [failed, setFailed] = useState(false);
-  const { colors } = useTheme();
+  const colors = useColors();
 
   // These read the newest props without redrawing the whole map when they change.
   const openingStops = useEffectEvent(() => stops);
@@ -43,10 +42,11 @@ export function MapView({ stops = NO_STOPS, markedSpot = null, onTap, children }
 
   return (
     <View style={styles.fill}>
-      <div ref={container} style={{ position: 'absolute', inset: 0 }} />
+      {/* `isolate` keeps pins inside the map, so they can't cover anything on top of it. */}
+      <div ref={container} style={{ position: 'absolute', inset: 0, isolation: 'isolate' }} />
       {failed ? (
         <View style={[styles.message, { backgroundColor: colors.background }]}>
-          <Text role="alert" style={[styles.messageText, { color: colors.text }]}>
+          <Text role="alert" style={[text.body, styles.messageText, { color: colors.text }]}>
             The map couldn’t load. Check your connection, then refresh the page.
           </Text>
         </View>
@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
+    padding: spacing.l,
   },
-  messageText: { fontSize: textSize(17), textAlign: 'center' },
+  messageText: { textAlign: 'center' },
 });

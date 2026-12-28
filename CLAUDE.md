@@ -22,12 +22,13 @@ thinking. PLAN.md has the checklist. Work on one task at a time.
 
 ## Where things live
 - `src/app/`      screens only
+- `src/components/`  pieces that screens share, like the trip card
 - `src/trips/`    trip format and rules (add, move, reorder, trail length);
                   plain functions, tested, no screen or storage code
 - `src/storage/`  saving and loading; the only place that knows how data is stored
 - `src/map/`      the map; the only place that imports MapLibre
 - `src/search/`   place search; the only place that calls Photon
-- `src/theme/`    colours, type, spacing
+- `src/theme/`    colours, type, spacing. Use these instead of one-off values.
 
 Screens use what these folders expose, never the library behind them.
 A lint rule enforces this, so storage or maps can be swapped in one folder.

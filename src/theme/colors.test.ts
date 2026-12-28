@@ -1,0 +1,41 @@
+import { darkColors, lightColors } from './colors';
+import type { Colors } from './colors';
+
+/** How bright a colour looks to people, from 0 to 1 (the WCAG formula). */
+function brightness(hex: string) {
+  const [red, green, blue] = [1, 3, 5].map((start) => {
+    const channel = parseInt(hex.slice(start, start + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+function contrast(first: string, second: string) {
+  const [darker, lighter] = [brightness(first), brightness(second)].sort((a, b) => a - b);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+const pairs: [text: keyof Colors, behind: keyof Colors][] = [
+  ['text', 'background'],
+  ['text', 'card'],
+  ['secondaryText', 'background'],
+  ['secondaryText', 'card'],
+  ['accent', 'background'],
+  ['accent', 'card'],
+  ['onAccent', 'accent'],
+];
+
+test('the contrast formula matches its known limits', () => {
+  expect(contrast('#000000', '#FFFFFF')).toBeCloseTo(21);
+  expect(contrast('#B3261E', '#B3261E')).toBeCloseTo(1);
+});
+
+// 4.5 to 1 is the accessibility minimum for normal-sized text.
+describe.each([
+  ['light', lightColors],
+  ['dark', darkColors],
+])('%s mode is readable', (_mode, colors) => {
+  test.each(pairs)('%s on %s', (text, behind) => {
+    expect(contrast(colors[text], colors[behind])).toBeGreaterThanOrEqual(4.5);
+  });
+});
