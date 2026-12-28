@@ -1,54 +1,42 @@
-import { useTheme } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Link } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MapView } from '@/map';
-import type { Coordinates, MapStop } from '@/map';
-import { textSize } from '@/theme/textSize';
+import { TripCard } from '@/components/TripCard';
+import { spacing, text, useColors } from '@/theme';
 
-// Fixed places for the map test. Real trips replace these in step 3.
-const TEST_STOPS: MapStop[] = [
-  { id: 'belem-tower', name: 'Belém Tower', latitude: 38.6916, longitude: -9.216 },
-  { id: 'lx-factory', name: 'LX Factory', latitude: 38.7035, longitude: -9.1789 },
-  { id: 'sao-jorge-castle', name: 'São Jorge Castle', latitude: 38.7139, longitude: -9.1335 },
-];
-
-/** For now the home screen is just the map, so it's easy to test on a phone. */
-export default function HomeScreen() {
-  const [spot, setSpot] = useState<Coordinates | null>(null);
-  const { colors } = useTheme();
+/** The home screen. One sample trip stands in until you can create your own. */
+export default function TripsScreen() {
+  const colors = useColors();
   const insets = useSafeAreaInsets();
 
   return (
-    <MapView stops={TEST_STOPS} markedSpot={spot} onTap={setSpot}>
-      {/* Sits above the map credit, and lets touches through to the map. */}
-      <View style={[styles.cardArea, { bottom: insets.bottom + 32 }]}>
-        <View style={[styles.card, { backgroundColor: colors.card }]}>
-          <Text role="status" style={[styles.cardText, { color: colors.text }]}>
-            {spot
-              ? `${spot.latitude.toFixed(5)}, ${spot.longitude.toFixed(5)}`
-              : 'Tap the map to get a location'}
-          </Text>
-        </View>
-      </View>
-    </MapView>
+    <ScrollView
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={[
+        styles.content,
+        { paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + spacing.xl },
+      ]}
+    >
+      <Text role="heading" aria-level={1} style={[text.largeTitle, { color: colors.text }]}>
+        Trips
+      </Text>
+      <Link href="/map" asChild>
+        <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
+          <TripCard name="Lisbon" dates="12–15 May 2027" days={4} places={3} stamp="Sample" />
+        </Pressable>
+      </Link>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  cardArea: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    alignItems: 'center',
-    pointerEvents: 'none',
+  // The width limit keeps cards a comfortable size on an iPad or computer.
+  content: {
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
+    paddingHorizontal: spacing.m,
+    gap: spacing.m,
   },
-  card: {
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 16,
-    boxShadow: '0 2px 12px rgba(0, 0, 0, 0.2)',
-  },
-  cardText: { fontSize: textSize(17), fontVariant: ['tabular-nums'], textAlign: 'center' },
 });
