@@ -1,7 +1,8 @@
 # Plan
 
-**Version 1:** create a trip with dates, add places to each day, reorder them,
-and see them on a map. Saved on the device. No login, no paid APIs.
+**Version 1:** create a trip, with dates or without them yet, add places to each
+day, reorder them, and see them on a map. Saved on the device. No login, no paid
+APIs.
 
 **What it should show**
 - *Product and design:* a clear problem, small scope, familiar iPhone behaviour,
@@ -36,35 +37,57 @@ needs one extra file, which is copied into `public/` on every install.
 - [x] Colours (light and dark), type and spacing, shown on one sample trip card.
       *Check: readable in both modes and with larger text turned on.*
 - [ ] Parchment map style, plus a night version, with an X on the day's last stop.
-      *Check: it matches the trip card, and street names are still easy to read.*
+      *Check: it matches the trip card, street names are still easy to read, and
+      it works full screen and as a small map in the corner.*
 - [ ] Trip format, written up in `docs/trip-format.md`, and its rules as plain
-      functions with tests.
+      functions with tests. Dates can be empty, and so can a place's location.
 - [ ] Storage: one interface and an on-device version.
-- [ ] Trip list and "new trip" form with dates.
-- [ ] Edit and delete a trip. Shortening it moves leftover places to Ideas.
-- [ ] "Load sample trip" button (each preview link starts empty). The same trips
+- [ ] Trip cards as travel passes, one kind for each group: a red stub for Now, a
+      countdown for Upcoming, a dashed outline for Possible, and a torn, stamped
+      pass for Past.
+      *Check: with larger text, the stub drops below the main part.*
+- [ ] Trip list on one page, grouped into Now, Upcoming, Possible and Past. Empty
+      groups are hidden, and Past shows the latest few with "See all".
+- [ ] "New trip" form. Leaving the dates empty makes it a Possible trip.
+- [ ] Edit and delete a trip. Shortening it, or removing its dates, moves leftover
+      places to Maybe.
+- [ ] "Load sample trips" button (each preview link starts empty). The same trips
       later become test data for the optimizer.
 
 ## 4. Trip screen
-- [ ] Full map with a pull-up sheet: three resting heights and a grabber you can
-      drag or tap, as in Apple's sheet guidance. Only the grabber area drags it.
-- [ ] Day tabs, with Ideas first.
-- [ ] Add a place by tapping the map and naming it.
-- [ ] Add a place by searching.
-- [ ] Numbered pins and a dashed trail for the chosen day.
+The plan is a list, and the map helps from the corner.
+
+- [ ] The trip as one list: each day in order, then Maybe.
+- [ ] Add a place by searching, then choose a day or Maybe.
+- [ ] Add a place by name only, like "Dinner with Ana". It has no pin, and can be
+      given a location later.
+- [ ] Small map in the lower right corner. It follows the day you're reading and
+      shows search results while you search. The whole map is one button.
+      *Check: every place and "Add" button can be scrolled clear of it.*
+      *Before building: read OpenStreetMap's credit rules for small maps. If in
+      doubt, the small map gets its own short credit.*
+- [ ] Tap the small map to open it full screen, with numbered pins, the dashed
+      trail and a way to switch days. Remove the tap-to-get-a-location test.
 - [ ] Trail length for the day, updating as you reorder.
-- [ ] Move a place to another day or to Ideas; remove it with undo.
-- [ ] Reorder with up/down buttons.
-- [ ] Reorder by dragging.
-      *Check: the list, sheet and map never fight over one finger.*
+- [ ] Move a place to another day or to Maybe; remove it with undo.
+- [ ] Reorder with "Move up" and "Move down".
+- [ ] Reorder by dragging a handle on the left. The small map hides while you drag.
+      *Check: scrolling and dragging never fight over one finger.*
 
 ## 5. Make it feel like an expedition
-- [ ] Boarding-pass trip cards.
+- [ ] Globe at the top of the trip list, with a pin for each trip. Each group has
+      its own shape and colour. It spins once, then rests on the current or next
+      trip. Flick it to spin it, or tap a pin for the trip's name. The key beside
+      it jumps to each group. Reduce Motion gets no spin.
+      *Check: it's smooth on an iPhone, and swiping up on it still scrolls.*
+- [ ] Ticket moment: the first time you open the app after a trip ends, its stub
+      tears off, a stamp lands, and its pin turns into an X. It plays once for
+      each trip. Reduce Motion gets a simple fade.
 - [ ] Animated welcome: something small, like a plane, circles the globe a couple
-      of times and leaves a dashed trail, then the view flies down into the home
-      screen. It plays on the first visit, a tap skips it, and Reduce Motion gets
-      a simple fade.
-      *Check: no jump or flash as the globe becomes the home screen.*
+      of times and leaves a dashed trail, then the globe settles into its place at
+      the top of the trip list. It plays on the first visit, a tap skips it, and
+      Reduce Motion gets a simple fade.
+      *Check: no jump or flash as the welcome becomes the trip list.*
 - [ ] Clear empty, offline and "search is down" messages.
 - [ ] Apple design review: check every screen against the HIG, including
       VoiceOver, larger text, contrast and Reduce Motion.
@@ -76,13 +99,19 @@ needs one extra file, which is copied into `public/` on every install.
 without help, close Safari, and find it still there.
 
 ## The data, in one picture
-    Trip   id, name, start date, end date
-    Stop   id, trip id, name, latitude, longitude,
-           day number (empty = Ideas), position in that day
+    Trip   id, name, start date, end date (both empty = Possible),
+           whether its ticket moment has played
+    Stop   id, trip id, name, latitude, longitude (both empty = name only),
+           day number (empty = Maybe), position in that day
 
 - Stops store "day 2", not "13 May". Moving the whole trip by a week keeps the plan.
 - These are already two database tables, so Supabase can use the same shape.
-- An optimizer only has to change "position". It never touches anything else.
+- Now, Upcoming, Possible and Past are worked out from the dates, never saved, so
+  they can't go out of date.
+- A trip without dates has no days yet, so all its places are in Maybe.
+- A trip's pin on the globe is its first place that has a location.
+- An optimizer only has to change "position". It never touches anything else, and
+  it skips places without a location.
 
 ## Decisions
 | Choice | Why | What we give up |
@@ -91,18 +120,23 @@ without help, close Safari, and find it still there.
 | Static site on Vercel | No server to run; every PR gets a link | No server features until accounts arrive |
 | MapLibre + OpenFreeMap | Free, open, no key, and we can restyle it | No uptime promise |
 | North always stays up | Nobody gets lost, and no compass button is needed | You can't rotate or tilt the map |
-| Photon search + map tap | Free, no key; tapping still works if search is down | Light use only; replace it if the app grows |
+| Photon search, plus adding by name | Free, no key; you can still write a place down if search is down | Light use only; replace it if the app grows. No adding by tapping the map |
 | Save on the device | No login, instant, private | One device only; Safari may clear a site's data after 7 days of Safari use without a visit |
 | Storage behind an interface | Supabase can replace it in one folder | A little more code up front |
 | One documented trip format | App, backups, database and Python all agree | Changes need a version number and an upgrade step |
 | IDs made on the device | Trips made offline can sync later without clashing | IDs are long and unreadable |
 | Straight-line trail length | Free, instant, and a fair "before" number for the optimizer | Not real walking distance |
 | Automatic checks on every PR | Mistakes and broken folder rules show up before merging, with no computer needed | A short wait on each PR, and more tools to keep updated |
-| Fixed dates + Ideas list | Matches how people plan: "maybe" comes before "Tuesday" | One extra concept to teach |
-| Welcome uses our own map as the globe | It zooms into the real map with no cut, needs no new library, and hides loading time | Less freedom than a custom animation, and it waits for the map to load |
+| Days, plus a Maybe list | Matches how people plan: "maybe" comes before "Tuesday" | One extra concept to teach |
+| A trip can have no dates | "Someday" trips get a home, and dates alone sort every trip | Every screen has to cope with a trip that has no days |
+| Our own small globe, not the map library | One globe for the welcome and the trip list, so there's no cut. The world outline is about 20 KB and works offline | We look after the drawing code, and it can't zoom into the real map |
 | Colours named by job ("text", "accent"), with a contrast test | Light and dark share one set, and a change can't quietly become unreadable | Any new pair of colours has to be added to the test |
 | Titles in the phone's own serif font | A hint of a travel journal, with nothing to download | Looks slightly different on each kind of phone |
-| Pull-up sheet | The map stays the hero; iPhone users already know it | Hardest interaction in version 1 |
+| List first, small map in the corner | Planning is the job and the map is feedback. It also removes the hardest interaction, a sheet you drag over a map | The big map is no longer the first thing you see |
+| Trip groups on one page, not in tabs | The current trip comes first and nothing is hidden. Most people have too few trips to fill tabs | A longer page as trips add up |
+| Trip cards as travel passes | The shape of the pass shows its group. Only real details: no made-up seats or barcodes | Taller than plain cards, so fewer fit on screen |
+| Globe at the top of the trip list | A strong first impression, and its key doubles as shortcuts | Only the current trip fits on the first screen, and pins that are close together overlap |
+| A shape and a colour for each trip group | Red alone can't separate four groups, and shapes work for people who can't tell the colours apart | A looser colour rule, for trip groups only |
 | Apple's guidelines first, theme second | Feels familiar straight away, and carries over to the app | Less room for decoration; may feel a little foreign on Android |
 | Real Apple controls only in the later app | Imitations on the web look slightly off and age badly | The web version looks simpler than the app will |
 | Buttons before dragging | Works for everyone, and is a safety net | Two ways to do one thing |
@@ -110,14 +144,18 @@ without help, close Safari, and find it still there.
 The dashed trail is a straight line between stops, not walking directions.
 
 ## Later, not now
-1. Python route optimizer: a small API that suggests a better order for a day.
+1. Expenses: who paid for what, on any trip, and a short list of payments that
+   settles everyone up. One person can enter everything, so it needs no accounts.
+2. Python route optimizer: a small API that suggests a better order for a day.
    Try every order on short days (the exact answer) and a faster shortcut on long
    ones, then report distance saved, speed, and how close the shortcut gets.
    In the app it's a suggestion you can accept or undo, never automatic.
-2. Supabase accounts: a Postgres database where each person can only read their
+3. Supabase accounts: a Postgres database where each person can only read their
    own trips, then sync, then planning with friends
-3. Places visited: collected boarding passes and visa stamps (illustrated, never
-   scans of real documents, which hold personal data)
-4. XP and badges
-5. Budget tracking
-6. iPhone app, with native tab bar, sheets and maps
+4. Photos on the map, placed by the location saved in each photo. They come after
+   accounts because they'd soon fill the space a browser allows. Test first:
+   iPhones can remove the location when you give a photo to a website.
+5. Passport: past trips as a collection of passes and visa stamps (illustrated,
+   never scans of real documents, which hold personal data)
+6. XP and badges
+7. iPhone app, with native tab bar, sheets and maps
