@@ -12,14 +12,14 @@ and see them on a map. Saved on the device. No login, no paid APIs.
 Each checkbox is one small pull request with its own preview link.
 
 ## 0. Setup (in the browser, no code)
-- [ ] Make this repo public. Vercel's free plan won't deploy a private repo
+- [x] Make this repo public. Vercel's free plan won't deploy a private repo
       when someone other than the account owner writes the commits.
-- [ ] Sign in to Vercel with GitHub and import this repo.
-- [ ] Sign in to Vercel once in Safari on the iPhone. Previews are private to
+- [x] Sign in to Vercel with GitHub and import this repo.
+- [x] Sign in to Vercel once in Safari on the iPhone. Previews are private to
       the account by default.
 
 ## 1. Blank app, live
-- [ ] Expo app with one screen showing the name, plus `vercel.json`.
+- [x] Expo app with one screen showing the name, plus `vercel.json`.
       *Check: the preview opens on the iPhone, and refreshing an inner page works.*
 - [ ] Automatic type, lint and test checks on every PR.
 

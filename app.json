@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "Trvlin Again",
+    "slug": "trvlin-again",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "trvlin",
+    "userInterfaceStyle": "automatic",
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": ["expo-router"]
+  }
+}
