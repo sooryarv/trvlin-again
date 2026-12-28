@@ -1,0 +1,118 @@
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+
+import { MIN_TOUCH, spacing, text, textSize, useColors } from '@/theme';
+import { hasLocation } from '@/trips';
+import type { Stop } from '@/trips';
+
+import { StopBadge } from './StopBadge';
+
+type Props = {
+  title: string;
+  /** Small text beside the title, like the date and the trail length. */
+  note: string;
+  stops: Stop[];
+  isMaybe?: boolean;
+  onAdd: (name: string) => void;
+  onChoose: (stop: Stop) => void;
+};
+
+/** One day of a trip, or Maybe: its places in order, and a line for adding more. */
+export function DaySection({ title, note, stops, isMaybe = false, onAdd, onChoose }: Props) {
+  const colors = useColors();
+  // Only places with a pin count, so the numbers match the map.
+  const pinned = stops.filter(hasLocation).map(({ id }) => id);
+
+  return (
+    <View style={styles.section}>
+      <View style={[styles.heading, { borderColor: colors.line }]}>
+        <Text role="heading" aria-level={2} style={[text.title, { color: colors.text }]}>
+          {title}
+        </Text>
+        <Text style={[text.footnote, { color: colors.secondaryText }]}>{note}</Text>
+      </View>
+
+      {stops.map((stop) => (
+        <Pressable
+          key={stop.id}
+          role="button"
+          onPress={() => onChoose(stop)}
+          style={({ pressed }) => [
+            styles.row,
+            { borderColor: colors.line },
+            pressed && styles.pressed,
+          ]}
+        >
+          <StopBadge number={pinned.indexOf(stop.id) + 1} isMaybe={isMaybe} />
+          <View style={styles.words}>
+            <Text style={[text.body, { color: colors.text }]}>{stop.name}</Text>
+            {!hasLocation(stop) && (
+              <Text style={[text.footnote, { color: colors.secondaryText }]}>No pin</Text>
+            )}
+          </View>
+        </Pressable>
+      ))}
+      <AddLine to={title} onAdd={onAdd} />
+    </View>
+  );
+}
+
+/** Type a name and press return. The line stays ready for the next one. */
+function AddLine({ to, onAdd }: { to: string; onAdd: (name: string) => void }) {
+  const colors = useColors();
+  const [name, setName] = useState('');
+
+  function add() {
+    if (name.trim()) onAdd(name.trim());
+    setName('');
+  }
+
+  return (
+    <View style={styles.addRow}>
+      <View style={styles.indent} />
+      <TextInput
+        aria-label={`Add a place to ${to}`}
+        placeholder="Add a place"
+        placeholderTextColor={colors.secondaryText}
+        value={name}
+        onChangeText={setName}
+        onSubmitEditing={add}
+        // Tapping away keeps what was typed, instead of quietly losing it.
+        onBlur={add}
+        // Stay here after return. Phone apps and the website each have their own name for it.
+        submitBehavior="submit"
+        blurOnSubmit={false}
+        enterKeyHint="done"
+        style={[text.body, styles.add, { color: colors.text }]}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  section: { marginTop: spacing.l },
+  heading: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    columnGap: spacing.m,
+    paddingBottom: spacing.s,
+    borderBottomWidth: 2,
+    borderStyle: 'dashed',
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.m,
+    minHeight: 60,
+    paddingVertical: spacing.s,
+    borderBottomWidth: 1,
+  },
+  pressed: { opacity: 0.6 },
+  words: { flex: 1 },
+  addRow: { flexDirection: 'row', gap: spacing.m },
+  // As wide as a badge, so the line starts under the names.
+  indent: { width: textSize(28) },
+  add: { flex: 1, minHeight: MIN_TOUCH + spacing.xs },
+});

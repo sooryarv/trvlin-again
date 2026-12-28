@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { spacing, text, useColors } from '@/theme';
+import { text, textSize, useColors } from '@/theme';
 
 /**
  * The mark beside a place: its number on that day's map, a plain ring in Maybe,
@@ -35,9 +35,9 @@ const styles = StyleSheet.create({
   badge: {
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: 28,
-    minHeight: 28,
-    paddingHorizontal: spacing.xs,
+    // Grows with the number inside it, so it stays round with large text.
+    minWidth: textSize(28),
+    minHeight: textSize(28),
     borderWidth: 2,
     borderRadius: 999,
   },

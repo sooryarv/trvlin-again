@@ -58,8 +58,8 @@ The plan is a list, and the map helps from the corner.
 
 - [x] The trip as one list: each day in order, then Maybe.
 - [ ] Add a place by searching, then choose a day or Maybe.
-- [ ] Add a place by name only, like "Dinner with Ana". It has no pin, and can be
-      given a location later.
+- [x] Add a place by name only, like "Dinner with Ana". It has no pin.
+- [ ] Give a place without a pin a location, by searching for it.
 - [ ] Small map in the lower right corner. It follows the day you're reading and
       shows search results while you search. The whole map is one button.
       *Check: every place and "Add" button can be scrolled clear of it.*
@@ -75,9 +75,9 @@ The plan is a list, and the map helps from the corner.
       stays smooth.*
 - [ ] Tap the small map to open it full screen, with numbered pins, the dashed
       trail and a way to switch days. Remove the tap-to-get-a-location test.
-- [ ] Trail length for the day, updating as you reorder.
-- [ ] Move a place to another day or to Maybe; remove it with undo.
-- [ ] Reorder with "Move up" and "Move down".
+- [x] Trail length for the day, updating as you reorder.
+- [x] Move a place to another day or to Maybe; remove it with undo.
+- [x] Reorder with "Move up" and "Move down".
 - [ ] Reorder by dragging a handle on the left. The small map hides while you drag.
       *Check: scrolling and dragging never fight over one finger.*
 
