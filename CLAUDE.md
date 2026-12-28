@@ -1,0 +1,67 @@
+# Trvlin Again
+
+A mobile-first travel planner that makes trips feel like an expedition.
+Web first, built with Expo so it can become a phone app later.
+It should show two things: product and design thinking, and data and back-end
+thinking. PLAN.md has the checklist. Work on one task at a time.
+
+## How we work
+- One small task = one branch = one pull request with a Vercel preview link.
+- Every PR says, in plain words: what changed, why this way, what we gave up,
+  and what to check on an iPhone. If it touches data, explain that choice too.
+- Testing happens on an iPhone through preview links. Never ask for a step
+  that needs a computer terminal.
+- Tick the task in PLAN.md in the same PR. Add big choices to its Decisions table.
+- Ask before adding a dependency, a paid service, or anything under "Later".
+
+## Stack
+- Latest stable Expo SDK (58 at the start), Expo Router, TypeScript in strict mode
+- MapLibre with OpenFreeMap tiles; Photon for place search. No API keys.
+- Hosted on Vercel as a static site
+- Read the docs for the installed Expo version before using an Expo API.
+
+## Where things live
+- `src/app/`      screens only
+- `src/trips/`    trip format and rules (add, move, reorder, trail length);
+                  plain functions, tested, no screen or storage code
+- `src/storage/`  saving and loading; the only place that knows how data is stored
+- `src/map/`      the map; the only place that imports MapLibre
+- `src/search/`   place search; the only place that calls Photon
+- `src/theme/`    colours, type, spacing
+
+Screens use what these folders expose, never the library behind them.
+A lint rule enforces this, so storage or maps can be swapped in one folder.
+
+## Rules
+- Trip dates are `YYYY-MM-DD` text, not timestamps (avoids time zone bugs).
+- The trip format is shared by the app, backup files and later Python. It has a
+  version number. Changing it means updating `docs/trip-format.md`, the version
+  and the code that upgrades old saved trips.
+- Every trip and stop has a unique ID made on the device.
+- Say "straight line" wherever we show a distance that isn't a real route.
+- Never silently delete a place. If its day disappears, move it to Ideas.
+- Search runs when the user submits, not on every keystroke (Photon is a
+  shared free server).
+- Keep the map credit (OpenFreeMap, OpenMapTiles, OpenStreetMap) visible.
+- No secrets in the repo.
+
+## Design
+Follow Apple's Human Interface Guidelines (HIG) on web and in the later app.
+**Apple guides how it behaves; the treasure map styles the content.**
+If they clash, the HIG wins.
+- Content first: the map is the hero, and controls stay quiet and few.
+- Familiar patterns: resizable sheet with a grabber, back at top left, swipe
+  actions, undo instead of "Are you sure?" where possible.
+- Touch targets at least 44x44. Everything draggable also works with buttons.
+- Text grows with the reader's text size setting. Respect safe areas, light and
+  dark mode, and Reduce Motion. Never use colour alone to carry meaning.
+- Use the device's system font. Don't bundle Apple's fonts or icons on the web;
+  their licences don't allow it.
+- On web, match Apple's behaviour, not its materials: no imitation Liquid Glass.
+  In the later app, use real native controls, which bring it for free.
+- Accents: parchment tones, ink lines, dashed trails, one stamp-red accent.
+  Trip cards borrow from boarding passes. If decoration hurts reading, drop it.
+  Original artwork only.
+
+## Commands
+Added in step 1: start, typecheck, lint, test, build.
