@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "trips": [
+    {
+      "id": "5b0a6c1e-6f0e-4c39-9a55-0f2f7c7f6a01",
+      "name": "Lisbon",
+      "startDate": "2027-05-12",
+      "endDate": "2027-05-15",
+      "ticketMomentPlayed": false
+    },
+    {
+      "id": "c2a4d8f7-1b7d-4a53-8f6e-3d5b9e1c4b02",
+      "name": "Patagonia",
+      "startDate": null,
+      "endDate": null,
+      "ticketMomentPlayed": false
+    }
+  ],
+  "stops": [
+    {
+      "id": "0e8f2b7a-93d4-4f0b-b1a6-7c6d5e4f3a11",
+      "tripId": "5b0a6c1e-6f0e-4c39-9a55-0f2f7c7f6a01",
+      "name": "Belém Tower",
+      "latitude": 38.6916,
+      "longitude": -9.216,
+      "day": 1,
+      "position": 0
+    },
+    {
+      "id": "7d1c9e5f-2a6b-4c8d-9e0f-1a2b3c4d5e12",
+      "tripId": "5b0a6c1e-6f0e-4c39-9a55-0f2f7c7f6a01",
+      "name": "Dinner with Ana",
+      "latitude": null,
+      "longitude": null,
+      "day": null,
+      "position": 0
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+export { dateOfDay, dayCount, daysBetween, groupOf, isDate, today, TRIP_GROUPS } from './dates';
+export type { TripGroup } from './dates';
+export { hasLocation, straightLineKm, trailKm } from './distance';
+export { newId } from './newId';
+export { readTripData, TripDataError, writeTripData } from './readTripData';
+export { addStop, moveStop, removeStop, stopsOn } from './stops';
+export type { NewStop } from './stops';
+export { addTrip, deleteTrip, editTrip } from './trips';
+export type { NewTrip } from './trips';
+export { FORMAT_VERSION, NO_TRIPS } from './types';
+export type { DateText, Stop, Trip, TripData } from './types';

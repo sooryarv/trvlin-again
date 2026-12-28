@@ -38,7 +38,7 @@ needs one extra file, which is copied into `public/` on every install.
       *Check: readable in both modes and with larger text turned on.*
 - [x] Parchment map style, plus a night version.
       *Check: it matches the trip card, and street names are still easy to read.*
-- [ ] Trip format, written up in `docs/trip-format.md`, and its rules as plain
+- [x] Trip format, written up in `docs/trip-format.md`, and its rules as plain
       functions with tests. Dates can be empty, and so can a place's location.
 - [ ] Storage: one interface and an on-device version.
 - [ ] Trip cards as travel passes, one kind for each group: a red stub for Now, a

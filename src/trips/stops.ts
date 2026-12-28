@@ -1,0 +1,53 @@
+import type { Stop, TripData } from './types';
+
+type Day = Stop['day'];
+
+const byPosition = (a: Stop, b: Stop) => a.position - b.position;
+
+/** The places on one day of a trip, in order. An empty day means Maybe. */
+export function stopsOn(data: TripData, tripId: string, day: Day): Stop[] {
+  return data.stops.filter((stop) => stop.tripId === tripId && stop.day === day).sort(byPosition);
+}
+
+export type NewStop = Omit<Stop, 'position'>;
+
+/** Adds a place at the end of its day. */
+export function addStop(data: TripData, stop: NewStop): TripData {
+  const position = stopsOn(data, stop.tripId, stop.day).length;
+  return { ...data, stops: [...data.stops, { ...stop, position }] };
+}
+
+/** Moves a place to a spot in a day, or within its own day. Everything else shuffles along. */
+export function moveStop(data: TripData, stopId: string, day: Day, position: number): TripData {
+  const stop = data.stops.find(({ id }) => id === stopId);
+  if (!stop) return data;
+
+  const others = stopsOn(data, stop.tripId, day).filter(({ id }) => id !== stopId);
+  const target = Math.max(0, Math.min(position, others.length));
+  const newDay = [...others.slice(0, target), { ...stop, day }, ...others.slice(target)];
+  const oldDay =
+    stop.day === day
+      ? []
+      : stopsOn(data, stop.tripId, stop.day).filter(({ id }) => id !== stopId);
+  return replaceStops(data, [...inOrder(newDay), ...inOrder(oldDay)]);
+}
+
+/** Removes a place and closes the gap. To undo, go back to the data from before. */
+export function removeStop(data: TripData, stopId: string): TripData {
+  const stop = data.stops.find(({ id }) => id === stopId);
+  if (!stop) return data;
+
+  const rest = stopsOn(data, stop.tripId, stop.day).filter(({ id }) => id !== stopId);
+  const without = { ...data, stops: data.stops.filter(({ id }) => id !== stopId) };
+  return replaceStops(without, inOrder(rest));
+}
+
+/** Numbers a list from 0, so there are never gaps or ties. */
+export function inOrder(stops: Stop[]): Stop[] {
+  return stops.map((stop, position) => ({ ...stop, position }));
+}
+
+function replaceStops(data: TripData, changed: Stop[]): TripData {
+  const byId = new Map(changed.map((stop) => [stop.id, stop]));
+  return { ...data, stops: data.stops.map((stop) => byId.get(stop.id) ?? stop) };
+}
