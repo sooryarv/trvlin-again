@@ -1,5 +1,6 @@
 import { addStop, firstPinned, moveStop, removeStop, stopsOn } from './stops';
-import { addTrip, deleteTrip, editTrip } from './trips';
+import { addTrip, deleteTrip, editTrip, mergeTrips } from './trips';
+import { writeTripData } from './readTripData';
 import { NO_TRIPS } from './types';
 import type { TripData } from './types';
 
@@ -106,6 +107,24 @@ test('deleting a trip takes its places with it and leaves other trips alone', ()
   const data = deleteTrip(sample(), 'lisbon');
   expect(data.trips.map(({ id }) => id)).toEqual(['kyoto']);
   expect(data.stops.map(({ id }) => id)).toEqual(['temple']);
+});
+
+test('a backup brings back its trips and leaves newer ones alone', () => {
+  const backup = sample();
+  let now = deleteTrip(removeStop(editTrip(backup, 'lisbon', { name: 'Oops' }), 'castle'), 'kyoto');
+  now = addTrip(now, { id: 'rome', name: 'Rome', startDate: null, endDate: null });
+  const merged = mergeTrips(now, backup);
+  expect(merged.trips.map(({ name }) => name)).toEqual(['Lisbon', 'Rome', 'Kyoto']);
+  expect(plan(merged)).toEqual(plan(backup));
+  expect(plan(merged, 'kyoto')).toEqual(plan(backup, 'kyoto'));
+});
+
+test('a place that has moved to another trip’s ID is refused, not doubled', () => {
+  const [first, ...rest] = sample().stops;
+  const clash = { ...sample(), trips: [{ ...sample().trips[0], id: 'other' }], stops: [{ ...first, tripId: 'other' }] };
+  expect(() => writeTripData(mergeTrips({ ...sample(), stops: [first, ...rest] }, clash))).toThrow(
+    'same ID',
+  );
 });
 
 test('no rule changes the data it was given, so undo can go back to it', () => {

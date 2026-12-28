@@ -39,7 +39,7 @@ export function readTripData(text: string): TripData {
   const tripIds = unique(trips, 'trips');
   unique(stops, 'stops');
   for (const stop of stops) {
-    check(tripIds.has(stop.tripId), `"${stop.name}" belongs to a trip that isn't here.`);
+    check(tripIds.has(stop.tripId), `“${stop.name}” belongs to a trip that isn’t here.`);
   }
   return tidy({ version: FORMAT_VERSION, trips, stops });
 }
@@ -55,12 +55,12 @@ function readTrip(raw: unknown): Trip {
   const { id, name, startDate, endDate, ticketMomentPlayed } = fields(raw, 'A trip');
   check(isText(id), 'A trip has no ID.');
   check(isText(name), 'A trip has no name.');
-  check(typeof ticketMomentPlayed === 'boolean', `"${name}" is missing ticketMomentPlayed.`);
+  check(typeof ticketMomentPlayed === 'boolean', `“${name}” is missing ticketMomentPlayed.`);
   if (startDate === null && endDate === null) {
     return { id, name, startDate, endDate, ticketMomentPlayed };
   }
-  check(isDate(startDate) && isDate(endDate), `"${name}" needs two real dates, or none.`);
-  check(startDate <= endDate, `"${name}" ends before it starts.`);
+  check(isDate(startDate) && isDate(endDate), `“${name}” needs two real dates, or none.`);
+  check(startDate <= endDate, `“${name}” ends before it starts.`);
   return { id, name, startDate, endDate, ticketMomentPlayed };
 }
 
@@ -69,14 +69,14 @@ function readStop(raw: unknown): Stop {
   check(isText(id), 'A place has no ID.');
   check(isText(tripId), 'A place has no trip.');
   check(isText(name), 'A place has no name.');
-  check(day === null || isCount(day, 1), `"${name}" has a day that isn't a number from 1.`);
-  check(isCount(position, 0), `"${name}" has a position that isn't a number from 0.`);
+  check(day === null || isCount(day, 1), `“${name}” has a day that isn’t a number from 1.`);
+  check(isCount(position, 0), `“${name}” has a position that isn’t a number from 0.`);
   if (latitude === null && longitude === null) {
     return { id, tripId, name, latitude, longitude, day, position };
   }
   check(
     isWithin(latitude, 90) && isWithin(longitude, 180),
-    `"${name}" needs a real latitude and longitude, or neither.`,
+    `“${name}” needs a real latitude and longitude, or neither.`,
   );
   return { id, tripId, name, latitude, longitude, day, position };
 }

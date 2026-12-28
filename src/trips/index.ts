@@ -17,7 +17,7 @@ export { readTripData, TripDataError, writeTripData } from './readTripData';
 export { addSampleTrips } from './sampleTrips';
 export { addStop, firstPinned, moveStop, removeStop, stopsOn } from './stops';
 export type { NewStop } from './stops';
-export { addTrip, deleteTrip, editTrip, leftOverStops } from './trips';
+export { addTrip, deleteTrip, editTrip, leftOverStops, mergeTrips } from './trips';
 export type { NewTrip } from './trips';
 export { FORMAT_VERSION, NO_TRIPS } from './types';
 export type { DateText, Stop, Trip, TripData } from './types';

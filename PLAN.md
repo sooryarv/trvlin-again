@@ -101,7 +101,7 @@ The plan is a list, and the map helps from the corner.
 - [ ] Clear empty, offline and "search is down" messages.
 - [ ] Apple design review: check every screen against the HIG, including
       VoiceOver, larger text, contrast and Reduce Motion.
-- [ ] Home Screen icon, plus export and import of trips as a backup file.
+- [x] Home Screen icon, plus export and import of trips as a backup file.
 - [ ] README as a short case study: the problem, design choices and screenshots,
       then the data model and what comes next.
 
@@ -138,6 +138,7 @@ without help, close Safari, and find it still there.
 | Refuse data we can't read, with a reason | A wrong guess could quietly ruin a trip, and the original stays untouched | A damaged file needs fixing before it opens |
 | Undo goes back to the trips from just before | One small piece of code covers every change, so nothing needs an "Are you sure?" | Only the last change can be undone, for 10 seconds |
 | The browser's own date picker | iPhone users already know it, and it needs no library | It looks different in each browser, and the phone app needs its own |
+| Opening a backup adds to your trips | It can never wipe out newer ones, and it can be undone | A trip that's in both goes back to how it is in the backup |
 | IDs made on the device | Trips made offline can sync later without clashing | IDs are long and unreadable |
 | Straight-line trail length | Free, instant, and a fair "before" number for the optimizer | Not real walking distance |
 | Automatic checks on every PR | Mistakes and broken folder rules show up before merging, with no computer needed | A short wait on each PR, and more tools to keep updated |

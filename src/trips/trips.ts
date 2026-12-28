@@ -31,6 +31,22 @@ export function deleteTrip(data: TripData, tripId: string): TripData {
   };
 }
 
+/**
+ * Adds trips from a backup. A trip that's already here goes back to how it is in
+ * the backup, and trips that aren't in the backup stay as they are.
+ */
+export function mergeTrips(data: TripData, backup: TripData): TripData {
+  const ids = new Set(backup.trips.map(({ id }) => id));
+  return {
+    ...data,
+    trips: [
+      ...data.trips.map((trip) => backup.trips.find(({ id }) => id === trip.id) ?? trip),
+      ...backup.trips.filter(({ id }) => !data.trips.some((trip) => trip.id === id)),
+    ],
+    stops: [...data.stops.filter(({ tripId }) => !ids.has(tripId)), ...backup.stops],
+  };
+}
+
 /** Places on days the trip no longer has, in the order they were planned. */
 export function leftOverStops(data: TripData, tripId: string, dates: Dates): Stop[] {
   const length = dayCount(dates);

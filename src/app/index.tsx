@@ -2,6 +2,7 @@ import { Link, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Backup } from '@/components/Backup';
 import { Button } from '@/components/Button';
 import { count } from '@/components/dateRange';
 import { GROUP_NAMES, GroupMark } from '@/components/GroupMark';
@@ -100,6 +101,8 @@ export default function TripsScreen() {
           </View>
         );
       })}
+
+      <Backup today={today} />
     </Screen>
   );
 }
