@@ -3,3 +3,35 @@
   right: env(safe-area-inset-right);
   bottom: env(safe-area-inset-bottom);
 }
+
+/* MapLibre moves pins with `transform`, so never set or animate it here. */
+.map-pin {
+  box-sizing: border-box;
+  border-style: solid;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Grows with the reader's text size, but never so much that it hides the map. */
+.stop-pin {
+  /* Stay above the marked spot, so tapping a stop never hides its number. */
+  z-index: 1;
+  --size: clamp(32px, 1.9rem, 52px);
+  width: var(--size);
+  height: var(--size);
+  border-width: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 calc(var(--size) / 2) / 1 system-ui, sans-serif;
+}
+
+/* A hollow ring, so it differs from a stop by shape and not only by colour. */
+.spot-pin {
+  width: 24px;
+  height: 24px;
+  border-width: 5px;
+  background: rgb(255 253 247 / 70%);
+}
