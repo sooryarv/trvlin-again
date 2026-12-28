@@ -26,7 +26,7 @@ Each checkbox is one small pull request with its own preview link.
 ## 2. Map test (the riskiest part, so it goes early)
 - [x] Full-screen map using free tiles.
       *Check: smooth pinch and pan, and map credit visible.*
-- [ ] Three fixed pins, a dashed trail, and tap-to-get-a-location.
+- [x] Three fixed pins, a dashed trail, and tap-to-get-a-location.
       *Check: pins stay put while zooming.*
 
 **Decided:** MapLibre 6 works with Expo's bundler, so we don't need version 5. It
