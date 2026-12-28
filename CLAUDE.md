@@ -39,8 +39,10 @@ A lint rule enforces this, so storage or maps can be swapped in one folder.
   version number. Changing it means updating `docs/trip-format.md`, the version
   and the code that upgrades old saved trips.
 - Every trip and stop has a unique ID made on the device.
+- A trip's dates and a place's location can both be empty. Work out Now, Upcoming,
+  Possible and Past from the dates; never save them.
 - Say "straight line" wherever we show a distance that isn't a real route.
-- Never silently delete a place. If its day disappears, move it to Ideas.
+- Never silently delete a place. If its day disappears, move it to Maybe.
 - Search runs when the user submits, not on every keystroke (Photon is a
   shared free server).
 - Keep the map credit (OpenFreeMap, OpenMapTiles, OpenStreetMap) visible.
@@ -50,9 +52,10 @@ A lint rule enforces this, so storage or maps can be swapped in one folder.
 Follow Apple's Human Interface Guidelines (HIG) on web and in the later app.
 **Apple guides how it behaves; the treasure map styles the content.**
 If they clash, the HIG wins.
-- Content first: the map is the hero, and controls stay quiet and few.
-- Familiar patterns: resizable sheet with a grabber, back at top left, swipe
-  actions, undo instead of "Are you sure?" where possible.
+- Content first: the plan is the hero, the map helps from the corner, and controls
+  stay quiet and few.
+- Familiar patterns: back at top left, swipe actions, undo instead of "Are you
+  sure?" where possible.
 - Touch targets at least 44x44. Everything draggable also works with buttons.
 - Text grows with the reader's text size setting. Respect safe areas, light and
   dark mode, and Reduce Motion. Never use colour alone to carry meaning.
@@ -61,8 +64,12 @@ If they clash, the HIG wins.
 - On web, match Apple's behaviour, not its materials: no imitation Liquid Glass.
   In the later app, use real native controls, which bring it for free.
 - Accents: parchment tones, ink lines, dashed trails, one stamp-red accent.
-  Trip cards borrow from boarding passes. If decoration hurts reading, drop it.
-  Original artwork only.
+  If decoration hurts reading, drop it. Original artwork only.
+- Trip groups are the one exception to a single accent. Each has a colour and a
+  shape: Now is a red target, Upcoming a teal dot, Possible a dashed ochre ring,
+  Past an ink X.
+- Trip cards are travel passes. Show only real details (no made-up seats or
+  barcodes), and don't assume a plane.
 
 ## Commands
 - `npm start`          run the app in a browser
