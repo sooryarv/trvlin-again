@@ -76,6 +76,8 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     flexShrink: 1,
     flexBasis: textSize(120),
+    // On a wide screen this makes two even columns, instead of three and a leftover.
+    maxWidth: textSize(280),
   },
   entry: {
     flexDirection: 'row',
