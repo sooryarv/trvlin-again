@@ -120,7 +120,7 @@ without help, close Safari, and find it still there.
 | Expo, web first | One codebase; a link is the fastest way to test and share | Some web polish takes extra work |
 | Static site on Vercel | No server to run; every PR gets a link | No server features until accounts arrive |
 | MapLibre + OpenFreeMap | Free, open, no key, and we can restyle it | No uptime promise |
-| Our own map style instead of a ready-made one | It matches the app in light and dark, and loads about half as much map data | We look after it: 34 layers, and shops and bus stops aren't shown |
+| Our own map style instead of a ready-made one | It matches the app in light and dark, and loads about half as much map data | We look after it: 35 layers, and shops and bus stops aren't shown |
 | North always stays up | Nobody gets lost, and no compass button is needed | You can't rotate or tilt the map |
 | Photon search, plus adding by name | Free, no key; you can still write a place down if search is down | Light use only; replace it if the app grows. No adding by tapping the map |
 | Save on the device | No login, instant, private | One device only; Safari may clear a site's data after 7 days of Safari use without a visit |

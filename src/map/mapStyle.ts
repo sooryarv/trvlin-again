@@ -124,8 +124,7 @@ function ground(map: MapColors): LayerSpecification[] {
       paint: { 'fill-color': map.water },
     },
     {
-      // Soft ink along the shore, like an old chart. Lakes don't get it, because
-      // the data counts fountains as lakes and they'd turn into blots.
+      // Soft ink along the shore, like an old chart.
       ...world,
       id: 'shore-shade',
       type: 'line',
@@ -144,7 +143,18 @@ function ground(map: MapColors): LayerSpecification[] {
       id: 'shore',
       type: 'line',
       'source-layer': 'water',
-      filter: both(kind('ocean', 'river', 'lake'), notInTunnel),
+      filter: both(kind('ocean', 'river'), notInTunnel),
+      layout: round,
+      paint: { 'line-color': map.coast, 'line-width': byZoom(4, 0.5, 11, 0.7, 15, 1.5) },
+    },
+    {
+      // Stops before the zoom where the data starts to include fountains.
+      ...world,
+      id: 'lake-shore',
+      type: 'line',
+      'source-layer': 'water',
+      maxzoom: 14,
+      filter: both(kind('lake'), notInTunnel),
       layout: round,
       paint: { 'line-color': map.coast, 'line-width': byZoom(4, 0.5, 11, 0.7, 15, 1.5) },
     },
@@ -386,7 +396,11 @@ function names(map: MapColors, textScale: number): LayerSpecification[] {
       ...text,
       id: 'water-names',
       'source-layer': 'water_name',
-      filter: ['==', ['geometry-type'], 'Point'],
+      // Lakes stop before the zoom where the data starts to include fountains.
+      filter: both(
+        ['==', ['geometry-type'], 'Point'],
+        ['any', ['!', kind('lake')], ['<', ['zoom'], 14]],
+      ),
       layout: {
         ...spot,
         'text-font': ['Noto Sans Italic'],
