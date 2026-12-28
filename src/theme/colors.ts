@@ -1,5 +1,8 @@
 import { useColorScheme } from 'react-native';
 
+import { darkMapColors, lightMapColors } from './mapColors';
+import type { MapColors } from './mapColors';
+
 /** Colours are named by their job, not their look, so both modes can share them. */
 export type Colors = {
   background: string;
@@ -12,6 +15,8 @@ export type Colors = {
   accent: string;
   /** Text on top of the accent. */
   onAccent: string;
+  /** What the map is drawn with. */
+  map: MapColors;
 };
 
 /** Ink on parchment. The two backgrounds are repeated in `public/index.html`. */
@@ -23,6 +28,7 @@ export const lightColors: Colors = {
   line: '#CDBFA5',
   accent: '#B3261E',
   onAccent: '#FFFBF2',
+  map: lightMapColors,
 };
 
 /** The same map by lantern light: warm darks, never pure black. */
@@ -34,6 +40,7 @@ export const darkColors: Colors = {
   line: '#5C5145',
   accent: '#F58B80',
   onAccent: '#2A1512',
+  map: darkMapColors,
 };
 
 /** The colours for the phone's current light or dark setting. */

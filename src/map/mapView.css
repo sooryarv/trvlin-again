@@ -1,21 +1,22 @@
+/* `MapView.web.tsx` sets --ink, --paper, --stamp and --on-stamp for light or dark. */
+
 /* Keep the map credit clear of the iPhone's rounded corners and home bar. */
 .maplibregl-ctrl-bottom-right {
   right: env(safe-area-inset-right);
   bottom: env(safe-area-inset-bottom);
 }
 
-/* The map is always light for now, so its credit is dark text in both modes. */
 .maplibregl-ctrl.maplibregl-ctrl-attrib {
-  color: #2a2622;
-  background-color: rgb(255 251 242 / 85%);
+  color: var(--ink);
+  background-color: var(--paper);
+}
+
+.maplibregl-ctrl.maplibregl-ctrl-attrib a {
+  color: inherit;
 }
 
 /* MapLibre moves pins with `transform`, so never set or animate it here. */
 .map-pin {
-  box-sizing: border-box;
-  border-style: solid;
-  border-radius: 50%;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
   -webkit-user-select: none;
   user-select: none;
 }
@@ -27,10 +28,22 @@
   --size: clamp(32px, 1.9rem, 52px);
   width: var(--size);
   height: var(--size);
-  border-width: 2px;
+}
+
+.stop-pin,
+.spot-pin {
+  box-sizing: border-box;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
+}
+
+.stop-pin {
   display: flex;
   align-items: center;
   justify-content: center;
+  color: var(--on-stamp);
+  background: var(--stamp);
   font: 700 calc(var(--size) / 2) / 1 system-ui, sans-serif;
 }
 
@@ -38,6 +51,6 @@
 .spot-pin {
   width: 24px;
   height: 24px;
-  border-width: 5px;
-  background: rgb(255 253 247 / 70%);
+  border: 5px solid var(--ink);
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
 }

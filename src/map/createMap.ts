@@ -1,9 +1,9 @@
 import { getVersion, LngLatBounds, Map, Marker, setWorkerUrl } from 'maplibre-gl';
 import type { GeoJSONSource } from 'maplibre-gl';
 
-import { lightColors } from '@/theme';
+import type { Colors } from '@/theme';
 
-import { MAP_STYLE_URL, START_VIEW } from './mapStyle';
+import { mapStyle, START_VIEW, TRAIL } from './mapStyle';
 import { trailBetween } from './trail';
 import type { Coordinates, MapStop } from './types';
 
@@ -12,14 +12,12 @@ import type { Coordinates, MapStop } from './types';
 // The version stops browsers from reusing an old copy after an update.
 setWorkerUrl(`/maplibre-gl-worker.mjs?v=${getVersion()}`);
 
-const TRAIL = 'trail';
-
-// The map itself is always light for now, so its pins and trail are too.
-const { text: ink, card: paper, accent: stampRed } = lightColors;
-
 type Options = {
   /** The map opens with all of these in view. */
   stops: MapStop[];
+  colors: Colors;
+  /** 1 is the normal text size. */
+  textScale: number;
   onTap: (location: Coordinates) => void;
   onReady: () => void;
   /** The map never appeared, so there's nothing to look at. */
@@ -30,16 +28,21 @@ type Options = {
 export type MapHandle = {
   showStops: (stops: MapStop[]) => void;
   markSpot: (spot: Coordinates | null) => void;
+  /** Switches between the day and night maps, without moving the view. */
+  setColors: (colors: Colors) => void;
   remove: () => void;
 };
 
 /** Draws a map inside an element. */
 export function createMap(container: HTMLElement, options: Options): MapHandle {
+  const { textScale } = options;
+  let shownColors = options.colors;
+  let trail = trailBetween(options.stops);
   let map: Map;
   try {
     map = new Map({
       container,
-      style: MAP_STYLE_URL,
+      style: mapStyle({ colors: options.colors, trail, textScale }),
       ...openingView(options.stops),
       // Always show the credit in full. The map data's licence asks for it.
       attributionControl: { compact: false },
@@ -50,31 +53,17 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
   } catch {
     // The browser can't draw maps at all, for example with WebGL turned off.
     options.onFail();
-    return { showStops: () => {}, markSpot: () => {}, remove: () => {} };
+    return { showStops: () => {}, markSpot: () => {}, setColors: () => {}, remove: () => {} };
   }
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
 
   let pins: Marker[] = [];
   let spot: Marker | null = null;
-  let trail = trailBetween(options.stops);
 
   // The trail is part of the map drawing, so it has to wait for the map's style.
-  map.on('style.load', () => {
-    map.addSource(TRAIL, { type: 'geojson', data: trail });
-    const line = { type: 'line', source: TRAIL, layout: { 'line-join': 'round' } } as const;
-    // A pale edge under the dashes keeps them readable over roads and water.
-    map.addLayer({
-      ...line,
-      id: 'trail-edge',
-      paint: { 'line-color': paper, 'line-width': 7, 'line-opacity': 0.8 },
-    });
-    map.addLayer({
-      ...line,
-      id: 'trail-dashes',
-      paint: { 'line-color': ink, 'line-width': 3, 'line-dasharray': [2.5, 1.5] },
-    });
-  });
+  const drawTrail = () => map.getSource<GeoJSONSource>(TRAIL)?.setData(trail);
+  map.on('style.load', drawTrail);
 
   map.on('click', (event) => {
     // The map repeats sideways, so bring the longitude back within -180 to 180.
@@ -82,15 +71,21 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
     options.onTap({ latitude: lat, longitude: lng });
   });
 
-  // One missing tile is fine. Failing before the map first appears is not.
+  // One missing tile is fine. Not reaching the map data at all is not.
   let isReady = false;
+  let hasFailed = false;
   map.on('load', () => {
+    // MapLibre also says "load" after giving up on the map data.
+    if (hasFailed) return;
     isReady = true;
     options.onReady();
   });
   map.on('error', (event) => {
     console.warn('Map problem:', event.error?.message);
-    if (!isReady && !('sourceId' in event)) options.onFail();
+    if (!isReady && !('tile' in event)) {
+      hasFailed = true;
+      options.onFail();
+    }
   });
 
   const place = (element: HTMLElement, { latitude, longitude }: Coordinates) =>
@@ -102,11 +97,16 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
       pins.forEach((pin) => pin.remove());
       pins = stops.map((stop, index) => place(stopPin(index + 1, stop.name), stop));
       trail = trailBetween(stops);
-      map.getSource<GeoJSONSource>(TRAIL)?.setData(trail);
+      drawTrail();
     },
     markSpot(location) {
       spot?.remove();
       spot = location && place(pinElement('spot-pin', 'Marked spot'), location);
+    },
+    setColors(colors) {
+      if (colors === shownColors) return;
+      shownColors = colors;
+      map.setStyle(mapStyle({ colors, trail, textScale }));
     },
     remove: () => map.remove(),
   };
@@ -123,18 +123,16 @@ function openingView(stops: MapStop[]) {
 }
 
 function stopPin(number: number, name: string) {
+  // VoiceOver reads this instead of just a number.
   const pin = pinElement('stop-pin', `Stop ${number}: ${name}`);
   pin.textContent = String(number);
-  pin.style.color = paper;
-  pin.style.backgroundColor = stampRed;
   return pin;
 }
 
+/** An element for a pin. `mapView.css` draws it, in the colours `MapView` sets. */
 function pinElement(className: string, label: string) {
   const pin = document.createElement('div');
   pin.className = `map-pin ${className}`;
-  pin.style.borderColor = className === 'stop-pin' ? paper : ink;
-  // VoiceOver reads this instead of just a number.
   pin.setAttribute('role', 'img');
   pin.setAttribute('aria-label', label);
   return pin;

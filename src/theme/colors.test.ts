@@ -1,5 +1,6 @@
 import { darkColors, lightColors } from './colors';
 import type { Colors } from './colors';
+import type { MapColors } from './mapColors';
 
 /** How bright a colour looks to people, from 0 to 1 (the WCAG formula). */
 function brightness(hex: string) {
@@ -15,7 +16,9 @@ function contrast(first: string, second: string) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-const pairs: [text: keyof Colors, behind: keyof Colors][] = [
+type AppColor = Exclude<keyof Colors, 'map'>;
+
+const pairs: [text: AppColor, behind: AppColor][] = [
   ['text', 'background'],
   ['text', 'card'],
   ['secondaryText', 'background'],
@@ -23,6 +26,20 @@ const pairs: [text: keyof Colors, behind: keyof Colors][] = [
   ['accent', 'background'],
   ['accent', 'card'],
   ['onAccent', 'accent'],
+];
+
+// Street and place names can end up on top of any of these.
+const mapPairs: [text: keyof MapColors, behind: keyof MapColors][] = [
+  ['label', 'land'],
+  ['label', 'park'],
+  ['label', 'sand'],
+  ['label', 'ice'],
+  ['label', 'building'],
+  ['label', 'water'],
+  ['label', 'street'],
+  ['label', 'mainRoad'],
+  ['label', 'motorway'],
+  ['waterLabel', 'water'],
 ];
 
 test('the contrast formula matches its known limits', () => {
@@ -37,5 +54,9 @@ describe.each([
 ])('%s mode is readable', (_mode, colors) => {
   test.each(pairs)('%s on %s', (text, behind) => {
     expect(contrast(colors[text], colors[behind])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test.each(mapPairs)('map %s on %s', (text, behind) => {
+    expect(contrast(colors.map[text], colors.map[behind])).toBeGreaterThanOrEqual(4.5);
   });
 });
