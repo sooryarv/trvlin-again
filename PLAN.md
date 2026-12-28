@@ -84,11 +84,11 @@ The plan is a list, and the map helps from the corner.
       *Check: scrolling and dragging never fight over one finger.*
 
 ## 5. Make it feel like an expedition
-- [ ] Pixel globe at the top of the trip list, in the same 16-bit look, with a pin
+- [x] Pixel globe at the top of the trip list, in the same 16-bit look, with a pin
       for each trip. Each group has its own shape and colour. It spins once, then
       rests on the current or next trip. Flick it to spin it, or tap a pin for the
-      trip's name. The key beside it jumps to each group. Reduce Motion gets no
-      spin.
+      trip's name, which opens the trip. The key beside it jumps to each group.
+      Reduce Motion gets no spin.
       *Check: it's smooth on an iPhone, and swiping up on it still scrolls.*
 - [ ] Ticket moment: the first time you open the app after a trip ends, its stub
       tears off, a stamp lands, and its pin turns into an X. It plays once for

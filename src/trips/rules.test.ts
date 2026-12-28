@@ -1,4 +1,4 @@
-import { addStop, moveStop, removeStop, stopsOn } from './stops';
+import { addStop, firstPinned, moveStop, removeStop, stopsOn } from './stops';
 import { addTrip, deleteTrip, editTrip } from './trips';
 import { NO_TRIPS } from './types';
 import type { TripData } from './types';
@@ -89,6 +89,17 @@ test('removing the dates moves every place to Maybe, in the order they were plan
 test('moving a trip to other dates or renaming it leaves the plan alone', () => {
   const later = { name: 'Lisbon again', startDate: '2027-06-01', endDate: '2027-06-02' };
   expect(plan(editTrip(sample(), 'lisbon', later))).toEqual(plan(sample()));
+});
+
+test('a trip sits on the globe at its first place with a location', () => {
+  const pin = (data: TripData, id: string) => ({
+    ...data,
+    stops: data.stops.map((stop) => (stop.id === id ? { ...stop, latitude: 1, longitude: 2 } : stop)),
+  });
+  expect(firstPinned(sample(), 'lisbon')).toBeUndefined();
+  const inMaybe = pin(sample(), 'dinner');
+  expect(firstPinned(inMaybe, 'lisbon')?.id).toBe('dinner');
+  expect(firstPinned(pin(pin(inMaybe, 'garden'), 'castle'), 'lisbon')?.id).toBe('castle');
 });
 
 test('deleting a trip takes its places with it and leaves other trips alone', () => {

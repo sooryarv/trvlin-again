@@ -16,7 +16,7 @@ function contrast(first: string, second: string) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-type AppColor = Exclude<keyof Colors, 'map' | 'groups'>;
+type AppColor = Exclude<keyof Colors, 'map' | 'groups' | 'globe'>;
 
 const pairs: [text: AppColor, behind: AppColor][] = [
   ['text', 'background'],

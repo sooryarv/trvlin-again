@@ -1,16 +1,20 @@
 import { Link, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { count } from '@/components/dateRange';
 import { GROUP_NAMES, GroupMark } from '@/components/GroupMark';
 import { Screen } from '@/components/Screen';
+import type { Scroller } from '@/components/Screen';
+import { TripGlobe } from '@/components/TripGlobe';
 import { TripPass } from '@/components/TripPass';
+import { useReduceMotion } from '@/components/useReduceMotion';
 import { useToday } from '@/components/useToday';
 import { changeTrips, useTrips } from '@/storage';
 import { spacing, text, useColors } from '@/theme';
 import { addSampleTrips, groupTrips } from '@/trips';
+import type { TripGroup } from '@/trips';
 
 /** Past trips add up, so only the latest few show at first. */
 const PAST_SHOWN = 2;
@@ -22,11 +26,20 @@ export default function TripsScreen() {
   const today = useToday();
   const { data } = useTrips();
   const [showAllPast, setShowAllPast] = useState(false);
+  const reduceMotion = useReduceMotion();
+  const scroller = useRef<Scroller>(null);
+  /** How far down the page each group starts. */
+  const tops = useRef<Partial<Record<TripGroup, number>>>({});
   const newTrip = () => router.push('/trip/new');
   const groups = groupTrips(data.trips, today);
 
+  function jumpTo(group: TripGroup) {
+    scroller.current?.scrollTo({ y: tops.current[group] ?? 0, animated: !reduceMotion });
+  }
+
   return (
     <Screen
+      scroller={scroller}
       right={
         groups.length > 0 && (
           <Button label="New trip" bold onPress={newTrip} />
@@ -36,6 +49,8 @@ export default function TripsScreen() {
       <Text role="heading" aria-level={1} style={[text.largeTitle, { color: colors.text }]}>
         Trips
       </Text>
+
+      <TripGlobe data={data} groups={groups} onJump={jumpTo} />
 
       {groups.length === 0 && (
         <View style={styles.empty}>
@@ -54,7 +69,11 @@ export default function TripsScreen() {
         const isLong = group === 'past' && trips.length > PAST_SHOWN;
         const shown = isLong && !showAllPast ? trips.slice(0, PAST_SHOWN) : trips;
         return (
-          <View key={group} style={styles.group}>
+          <View
+            key={group}
+            onLayout={({ nativeEvent }) => (tops.current[group] = nativeEvent.layout.y)}
+            style={styles.group}
+          >
             <View style={styles.heading}>
               <GroupMark group={group} />
               <Text role="heading" aria-level={2} style={[text.title, { color: colors.text }]}>

@@ -27,6 +27,7 @@ thinking. PLAN.md has the checklist. Work on one task at a time.
                   plain functions, tested, no screen or storage code
 - `src/storage/`  saving and loading; the only place that knows how data is stored
 - `src/map/`      the map; the only place that imports MapLibre
+- `src/globe/`    the pixel globe, drawn by us on a canvas
 - `src/search/`   place search; the only place that calls Photon
 - `src/theme/`    colours, type, spacing. Use these instead of one-off values.
 

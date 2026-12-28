@@ -1,3 +1,4 @@
+import { hasLocation } from './distance';
 import type { Stop, TripData } from './types';
 
 type Day = Stop['day'];
@@ -7,6 +8,16 @@ const byPosition = (a: Stop, b: Stop) => a.position - b.position;
 /** The places on one day of a trip, in order. An empty day means Maybe. */
 export function stopsOn(data: TripData, tripId: string, day: Day): Stop[] {
   return data.stops.filter((stop) => stop.tripId === tripId && stop.day === day).sort(byPosition);
+}
+
+/** Where a trip goes on the globe: its first place with a location, looking in Maybe last. */
+export function firstPinned(data: TripData, tripId: string) {
+  const last = Infinity;
+  return data.stops
+    .filter((stop) => stop.tripId === tripId)
+    .filter(hasLocation)
+    .sort((a, b) => (a.day ?? last) - (b.day ?? last) || byPosition(a, b))
+    .at(0);
 }
 
 export type NewStop = Omit<Stop, 'position'>;

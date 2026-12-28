@@ -1,18 +1,23 @@
-import type { ReactNode } from 'react';
+import type { ComponentRef, ReactNode, Ref } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MIN_TOUCH, spacing, useColors } from '@/theme';
+
+/** What a screen can hold on to if it needs to scroll its page. */
+export type Scroller = ComponentRef<typeof ScrollView>;
 
 type Props = {
   children: ReactNode;
   /** Buttons at the top: going back on the left, the main action on the right. */
   left?: ReactNode;
   right?: ReactNode;
+  /** For scrolling to a part of the page. */
+  scroller?: Ref<Scroller>;
 };
 
 /** A page that scrolls, with room for the notch and the Home bar. */
-export function Screen({ children, left, right }: Props) {
+export function Screen({ children, left, right, scroller }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
 
@@ -25,6 +30,7 @@ export function Screen({ children, left, right }: Props) {
         </View>
       )}
       <ScrollView
+        ref={scroller}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.width,
