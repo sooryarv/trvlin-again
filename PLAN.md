@@ -67,6 +67,12 @@ The plan is a list, and the map helps from the corner.
       doubt, the small map gets its own short credit.*
       *Also needed: tighter framing and smaller pins. Tried at this size, today's
       full credit covers over a third of the map and the pins overlap.*
+- [ ] Pixel look for the small map, like a 16-bit adventure game: sand, sea, parks,
+      main roads, the dashed trail and a dot for each stop. No little objects. It's
+      drawn from the live map, by day and night, and fades into the detailed map as
+      it opens.
+      *Check: a few different cities are easy to recognise, and scrolling the list
+      stays smooth.*
 - [ ] Tap the small map to open it full screen, with numbered pins, the dashed
       trail and a way to switch days. Remove the tap-to-get-a-location test.
 - [ ] Trail length for the day, updating as you reorder.
@@ -76,10 +82,11 @@ The plan is a list, and the map helps from the corner.
       *Check: scrolling and dragging never fight over one finger.*
 
 ## 5. Make it feel like an expedition
-- [ ] Globe at the top of the trip list, with a pin for each trip. Each group has
-      its own shape and colour. It spins once, then rests on the current or next
-      trip. Flick it to spin it, or tap a pin for the trip's name. The key beside
-      it jumps to each group. Reduce Motion gets no spin.
+- [ ] Pixel globe at the top of the trip list, in the same 16-bit look, with a pin
+      for each trip. Each group has its own shape and colour. It spins once, then
+      rests on the current or next trip. Flick it to spin it, or tap a pin for the
+      trip's name. The key beside it jumps to each group. Reduce Motion gets no
+      spin.
       *Check: it's smooth on an iPhone, and swiping up on it still scrolls.*
 - [ ] Ticket moment: the first time you open the app after a trip ends, its stub
       tears off, a stamp lands, and its pin turns into an X. It plays once for
@@ -137,6 +144,7 @@ without help, close Safari, and find it still there.
 | List first, small map in the corner | Planning is the job and the map is feedback. It also removes the hardest interaction, a sheet you drag over a map | The big map is no longer the first thing you see |
 | Trip groups on one page, not in tabs | The current trip comes first and nothing is hidden. Most people have too few trips to fill tabs | A longer page as trips add up |
 | Trip cards as travel passes | The shape of the pass shows its group. Only real details: no made-up seats or barcodes | Taller than plain cards, so fewer fit on screen |
+| Pixel art for the globe and small map only | It gives the app its own character where you glance. Text, buttons and the full map stay smooth, so what you read stays clear | Tiny islands and small details disappear, and we look after a second map look |
 | Globe at the top of the trip list | A strong first impression, and its key doubles as shortcuts | Only the current trip fits on the first screen, and pins that are close together overlap |
 | A shape and a colour for each trip group | Red alone can't separate four groups, and shapes work for people who can't tell the colours apart | A looser colour rule, for trip groups only |
 | Apple's guidelines first, theme second | Feels familiar straight away, and carries over to the app | Less room for decoration; may feel a little foreign on Android |
