@@ -64,4 +64,8 @@ If they clash, the HIG wins.
   Original artwork only.
 
 ## Commands
-Added in step 1: start, typecheck, lint, test, build.
+- `npm start`          run the app in a browser
+- `npm run typecheck`  check the types
+- `npm run build`      build the site into `dist/`, the same way Vercel does
+
+Lint and test arrive with the next task in step 1.

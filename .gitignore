@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+expo-env.d.ts
+.metro-health-check*
+
+# Vercel
+.vercel
+
+# Generated phone app folders
+/ios
+/android
+
+# Secrets and signing keys
+.env*
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+
+# Other
+.DS_Store
+npm-debug.*
+*.tsbuildinfo

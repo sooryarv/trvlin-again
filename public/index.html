@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- viewport-fit=cover lets us use the full iPhone screen, around the notch. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Follow the phone's light or dark mode from the first frame, so nothing flashes white. -->
+    <meta name="color-scheme" content="light dark" />
+    <title>%WEB_TITLE%</title>
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      /* The app scrolls its own lists, so the page itself stays still. */
+      body {
+        margin: 0;
+        overflow: hidden;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      /* On iPhone and iPad, 1rem follows the text size set in Settings.
+         Other devices keep the browser's own default. */
+      @supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+        html {
+          font: -apple-system-body;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>Trvlin Again needs JavaScript to run.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
