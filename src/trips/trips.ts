@@ -1,6 +1,7 @@
 import { dayCount } from './dates';
+import type { Dates } from './dates';
 import { inOrder, stopsOn } from './stops';
-import type { Trip, TripData } from './types';
+import type { Stop, Trip, TripData } from './types';
 
 export type NewTrip = Pick<Trip, 'id' | 'name' | 'startDate' | 'endDate'>;
 
@@ -30,15 +31,21 @@ export function deleteTrip(data: TripData, tripId: string): TripData {
   };
 }
 
+/** Places on days the trip no longer has, in the order they were planned. */
+export function leftOverStops(data: TripData, tripId: string, dates: Dates): Stop[] {
+  const length = dayCount(dates);
+  return data.stops
+    .filter((stop) => stop.tripId === tripId && stop.day !== null && stop.day > length)
+    .sort((a, b) => a.day! - b.day! || a.position - b.position);
+}
+
 /** Puts every place on a day that exists, and numbers each day from 0. */
 export function tidy(data: TripData): TripData {
   const stops = data.trips.flatMap((trip) => {
-    const length = dayCount(trip);
-    const days = Array.from({ length }, (_, index) => stopsOn(data, trip.id, index + 1));
-    const leftOver = data.stops
-      .filter((stop) => stop.tripId === trip.id && stop.day !== null && stop.day > length)
-      .sort((a, b) => a.day! - b.day! || a.position - b.position)
-      .map((stop) => ({ ...stop, day: null }));
+    const days = Array.from({ length: dayCount(trip) }, (_, index) =>
+      stopsOn(data, trip.id, index + 1),
+    );
+    const leftOver = leftOverStops(data, trip.id, trip).map((stop) => ({ ...stop, day: null }));
     const maybe = [...stopsOn(data, trip.id, null), ...leftOver];
     return [...days, maybe].flatMap(inOrder);
   });

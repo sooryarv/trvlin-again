@@ -16,7 +16,7 @@ function contrast(first: string, second: string) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-type AppColor = Exclude<keyof Colors, 'map'>;
+type AppColor = Exclude<keyof Colors, 'map' | 'groups'>;
 
 const pairs: [text: AppColor, behind: AppColor][] = [
   ['text', 'background'],
@@ -54,6 +54,11 @@ describe.each([
 ])('%s mode is readable', (_mode, colors) => {
   test.each(pairs)('%s on %s', (text, behind) => {
     expect(contrast(colors[text], colors[behind])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test.each(Object.entries(colors.groups))('the %s group', (_group, color) => {
+    expect(contrast(color, colors.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(color, colors.card)).toBeGreaterThanOrEqual(4.5);
   });
 
   test.each(mapPairs)('map %s on %s', (text, behind) => {

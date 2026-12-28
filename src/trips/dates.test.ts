@@ -1,4 +1,14 @@
-import { dateOfDay, dayCount, daysBetween, groupOf, isDate, today } from './dates';
+import {
+  dateOfDay,
+  dayCount,
+  daysBetween,
+  groupOf,
+  groupTrips,
+  isDate,
+  today,
+  withStart,
+} from './dates';
+import type { Trip } from './types';
 
 const lisbon = { startDate: '2027-05-12', endDate: '2027-05-15' };
 const idea = { startDate: null, endDate: null };
@@ -34,4 +44,43 @@ test('the group comes from the dates, and the first and last day are both Now', 
   expect(groupOf(lisbon, '2027-05-15')).toBe('now');
   expect(groupOf(lisbon, '2027-05-16')).toBe('past');
   expect(groupOf(idea, '2027-05-12')).toBe('possible');
+});
+
+test('a new start date keeps the length of the trip', () => {
+  expect(withStart(lisbon, '2027-05-30')).toEqual({
+    startDate: '2027-05-30',
+    endDate: '2027-06-02',
+  });
+  expect(withStart(idea, '2027-05-30')).toEqual({
+    startDate: '2027-05-30',
+    endDate: '2027-05-30',
+  });
+  expect(withStart(lisbon, null)).toEqual(idea);
+});
+
+test('trips are grouped and sorted, and empty groups are left out', () => {
+  const trip = (id: string, startDate: string | null, endDate = startDate): Trip => ({
+    id,
+    name: id,
+    startDate,
+    endDate,
+    ticketMomentPlayed: false,
+  });
+  const trips = [
+    trip('later', '2027-09-01'),
+    trip('older', '2024-01-01'),
+    trip('b-idea', null),
+    trip('soon', '2027-06-01'),
+    trip('recent', '2026-01-01'),
+    trip('a-idea', null),
+  ];
+  const shown = groupTrips(trips, '2027-05-12').map(({ group, trips: members }) => [
+    group,
+    members.map(({ id }) => id).join(' '),
+  ]);
+  expect(shown).toEqual([
+    ['upcoming', 'soon later'],
+    ['possible', 'b-idea a-idea'],
+    ['past', 'recent older'],
+  ]);
 });

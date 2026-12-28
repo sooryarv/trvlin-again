@@ -11,3 +11,4 @@ export function useTrips() {
 }
 
 export const { change: changeTrips, undo, forgetUndo } = store;
+export type { TripState } from './tripStore';

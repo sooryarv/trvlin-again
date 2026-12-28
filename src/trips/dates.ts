@@ -24,7 +24,12 @@ export function daysBetween(from: DateText, to: DateText): number {
   return toDays(to) - toDays(from);
 }
 
-type Dates = Pick<Trip, 'startDate' | 'endDate'>;
+export type Dates = Pick<Trip, 'startDate' | 'endDate'>;
+
+/** The date some days later, or earlier with a minus number. */
+export function addDays(date: DateText, days: number): DateText {
+  return fromDays(toDays(date) + days);
+}
 
 /** How many days a trip lasts, counting both ends. A trip without dates has none yet. */
 export function dayCount({ startDate, endDate }: Dates): number {
@@ -33,7 +38,16 @@ export function dayCount({ startDate, endDate }: Dates): number {
 
 /** The date of day 1, day 2 and so on. */
 export function dateOfDay({ startDate }: Dates, day: number): DateText | null {
-  return startDate ? fromDays(toDays(startDate) + day - 1) : null;
+  return startDate ? addDays(startDate, day - 1) : null;
+}
+
+/**
+ * Picks a new start date. The end moves with it, so the trip keeps its length,
+ * just like moving an event in a calendar. Clearing one date clears both.
+ */
+export function withStart(dates: Dates, startDate: DateText | null): Dates {
+  if (!startDate) return { startDate: null, endDate: null };
+  return { startDate, endDate: addDays(startDate, Math.max(0, dayCount(dates) - 1)) };
 }
 
 /** The order the groups appear in. */
@@ -47,4 +61,20 @@ export function groupOf({ startDate, endDate }: Dates, on: DateText): TripGroup 
   if (endDate < on) return 'past';
   if (startDate > on) return 'upcoming';
   return 'now';
+}
+
+type Group = { group: TripGroup; trips: Trip[] };
+
+/**
+ * Sorts trips into their groups and leaves out the empty ones. The soonest trip
+ * comes first, except in Past, where the latest does. Trips without dates stay
+ * in the order they were added.
+ */
+export function groupTrips(trips: Trip[], on: DateText): Group[] {
+  return TRIP_GROUPS.map((group) => {
+    const members = trips.filter((trip) => groupOf(trip, on) === group);
+    const byStart = (a: Trip, b: Trip) => (a.startDate ?? '').localeCompare(b.startDate ?? '');
+    members.sort(group === 'past' ? (a, b) => byStart(b, a) : byStart);
+    return { group, trips: members };
+  }).filter(({ trips: members }) => members.length > 0);
 }
