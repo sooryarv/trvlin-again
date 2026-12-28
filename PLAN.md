@@ -40,7 +40,7 @@ needs one extra file, which is copied into `public/` on every install.
       *Check: it matches the trip card, and street names are still easy to read.*
 - [x] Trip format, written up in `docs/trip-format.md`, and its rules as plain
       functions with tests. Dates can be empty, and so can a place's location.
-- [ ] Storage: one interface and an on-device version.
+- [x] Storage: one interface and an on-device version.
 - [ ] Trip cards as travel passes, one kind for each group: a red stub for Now, a
       countdown for Upcoming, a dashed outline for Possible, and a torn, stamped
       pass for Past.
