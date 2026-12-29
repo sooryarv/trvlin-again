@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import type { Href } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { MIN_TOUCH, spacing, text, useColors } from '@/theme';
+import { iconSize, MIN_TOUCH, spacing, text, useColors } from '@/theme';
 
 /** "‹ Trips" at the top left, as on an iPhone. */
 export function BackLink({ to, label }: { to: Href; label: string }) {
@@ -35,10 +35,10 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
   // Two sides of a small square, turned to point left.
   chevron: {
-    width: 11,
-    height: 11,
-    borderLeftWidth: 2.5,
-    borderBottomWidth: 2.5,
+    width: iconSize(11),
+    height: iconSize(11),
+    borderLeftWidth: iconSize(2.5),
+    borderBottomWidth: iconSize(2.5),
     transform: [{ rotate: '45deg' }],
   },
 });

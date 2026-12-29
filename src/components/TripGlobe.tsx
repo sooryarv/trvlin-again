@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: textSize(400),
   },
-  pair: { flexDirection: 'row', flexBasis: textSize(150) },
+  pair: { flexDirection: 'row', flexShrink: 1, flexBasis: textSize(150) },
   entry: {
     alignItems: 'center',
     justifyContent: 'center',

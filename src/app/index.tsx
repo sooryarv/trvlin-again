@@ -7,6 +7,7 @@ import { Backup } from '@/components/Backup';
 import { Button } from '@/components/Button';
 import { count } from '@/components/dateRange';
 import { GroupMark } from '@/components/GroupMark';
+import { PageTitle } from '@/components/PageTitle';
 import { Screen } from '@/components/Screen';
 import type { Scroller } from '@/components/Screen';
 import { TripGlobe } from '@/components/TripGlobe';
@@ -76,9 +77,7 @@ export default function TripsScreen() {
       }
     >
       <View ref={page}>
-        <Text role="heading" aria-level={1} style={[text.largeTitle, { color: colors.text }]}>
-          Trips
-        </Text>
+        <PageTitle tab="Trvlin Again">Trips</PageTitle>
 
         <TripGlobe data={data} groups={groups} ended={back} onJump={jumpTo} />
 

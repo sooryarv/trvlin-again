@@ -3,6 +3,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MIN_TOUCH, spacing, text, useColors } from '@/theme';
 
+import { useFocusBack } from './useFocusBack';
+
 export type Action = { label: string; onPress: () => void; isDestructive?: boolean };
 
 type Props = { title: string; actions: Action[]; onClose: () => void };
@@ -11,24 +13,27 @@ type Props = { title: string; actions: Action[]; onClose: () => void };
 export function ActionSheet({ title, actions, onClose }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  useFocusBack();
 
   return (
     // It fades instead of sliding, so it suits Reduce Motion as well.
-    <Modal transparent animationType="fade" onRequestClose={onClose}>
+    <Modal transparent animationType="fade" aria-label={title} onRequestClose={onClose}>
       <View style={styles.screen}>
         <View
-          role="dialog"
-          aria-modal
-          aria-label={title}
           style={[
             styles.sheet,
             { backgroundColor: colors.card, paddingBottom: insets.bottom + spacing.s },
           ]}
         >
-          <Text role="heading" style={[text.title, styles.title, { color: colors.text }]}>
-            {title}
-          </Text>
           <ScrollView>
+            {/* It scrolls too, so a long name in large text always leaves room for the choices. */}
+            <Text
+              role="heading"
+              aria-level={2}
+              style={[text.title, styles.title, { color: colors.text }]}
+            >
+              {title}
+            </Text>
             {actions.map(({ label, onPress, isDestructive }) => (
               <Pressable
                 key={label}

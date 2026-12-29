@@ -154,7 +154,7 @@ function Note({ day, note, onPress }: NoteProps) {
       {note || 'Add a note'}
     </Text>
   );
-  if (!onPress) return <View style={styles.words}>{words}</View>;
+  if (!onPress) return <View style={styles.beside}>{words}</View>;
 
   return (
     <Pressable
@@ -170,14 +170,14 @@ function Note({ day, note, onPress }: NoteProps) {
 
 type LabelProps = { stop: Stop; number: number; isChosen: boolean };
 
-/** A place's mark and name. */
+/** A place's mark and name. With very large text, the name goes underneath and gets the whole width. */
 function PlaceLabel({ stop, number, isChosen }: LabelProps) {
   const colors = useColors();
 
   return (
-    <>
+    <View style={styles.label}>
       <StopBadge number={number} isMaybe={stop.day === null} />
-      <View style={styles.words}>
+      <View style={styles.name}>
         <Text style={[isChosen ? text.headline : text.body, { color: colors.text }]}>
           {stop.name}
         </Text>
@@ -185,7 +185,7 @@ function PlaceLabel({ stop, number, isChosen }: LabelProps) {
           <Text style={[text.footnote, { color: colors.secondaryText }]}>No pin</Text>
         )}
       </View>
-    </>
+    </View>
   );
 }
 
@@ -242,18 +242,42 @@ const styles = StyleSheet.create({
   // Reaches past the text on both sides, without moving it.
   chosen: { marginHorizontal: spacing.s, paddingHorizontal: spacing.s, borderRadius: 10 },
   nothing: { paddingVertical: spacing.m, marginHorizontal: spacing.m },
-  words: { flex: 1 },
+  label: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: spacing.m,
+    rowGap: spacing.xs,
+  },
+  // Room for a long word, like "Monastery". Without it, this wraps to the next line.
+  name: { flexGrow: 1, flexShrink: 1, flexBasis: textSize(105) },
+  // The same for the note, which then goes under the title.
+  beside: { flexGrow: 1, flexShrink: 1, flexBasis: textSize(105) },
   // Tall enough to tap, by reaching into the space around the title.
   note: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: textSize(105),
     justifyContent: 'center',
     minHeight: MIN_TOUCH,
     paddingVertical: spacing.s,
     marginVertical: -spacing.s,
   },
   pressed: { opacity: 0.6 },
-  addRow: { flexDirection: 'row', gap: spacing.m, marginHorizontal: spacing.m },
-  // As wide as a badge, so the line starts under the names.
+  addRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: spacing.m,
+    marginHorizontal: spacing.m,
+  },
+  // As wide as a badge, so the line starts under the names, wherever they are.
   indent: { width: textSize(28) },
-  add: { flex: 1, minHeight: MIN_TOUCH + spacing.xs },
+  add: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: textSize(105),
+    minWidth: 0,
+    minHeight: MIN_TOUCH + spacing.xs,
+  },
 });

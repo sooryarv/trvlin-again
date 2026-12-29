@@ -151,7 +151,7 @@ function Detail({ label, value }: { label: string; value: string }) {
   const colors = useColors();
 
   return (
-    <View>
+    <View style={styles.detail}>
       <Text style={[text.footnote, { color: colors.secondaryText }]}>{label}</Text>
       <Text style={[text.body, { color: colors.text }]}>{value}</Text>
     </View>
@@ -234,6 +234,8 @@ const styles = StyleSheet.create({
     rowGap: 6,
   },
   details: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.l, rowGap: spacing.xs },
+  // Very long dates in very large text go onto a second line.
+  detail: { flexShrink: 1 },
   stub: { flexGrow: 1, flexShrink: 0, flexBasis: textSize(104) },
   stubPaper: { flexGrow: 1, borderWidth: 1, borderRadius: CORNER },
   gone: { opacity: 0 },
@@ -257,7 +259,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 0,
     borderTopRightRadius: 0,
   } as object,
-  trail: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 14, marginVertical: spacing.s },
+  trail: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 14, marginVertical: spacing.s },
   trailLine: { flex: 1, justifyContent: 'center', height: 14 },
   dashes: { borderTopWidth: 2, borderStyle: 'dashed' },
   ink: { position: 'absolute', height: 3, borderRadius: 2, alignItems: 'flex-end', justifyContent: 'center' },

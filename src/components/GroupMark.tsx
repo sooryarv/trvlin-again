@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { useColors } from '@/theme';
+import { iconSize, useColors } from '@/theme';
 import type { TripGroup } from '@/trips';
 
 export const GROUP_NAMES: Record<TripGroup, string> = {
@@ -32,28 +32,35 @@ export function GroupMark({ group }: { group: TripGroup }) {
   );
 }
 
-/** An X drawn as two crossed bars. */
+/** An X drawn as two crossed bars. Like every icon, it grows with the reader's text. */
 export function Cross({ size, color }: { size: number; color: string }) {
-  const bar = { width: size, height: size / 5, borderRadius: size / 10, backgroundColor: color };
+  const bar = {
+    top: iconSize(size * 0.4),
+    width: iconSize(size),
+    height: iconSize(size / 5),
+    borderRadius: size,
+    backgroundColor: color,
+  };
   return (
-    <View style={[styles.cross, { width: size, height: size }]}>
-      <View style={[styles.bar, bar, { top: size * 0.4 }, styles.falling]} />
-      <View style={[styles.bar, bar, { top: size * 0.4 }, styles.rising]} />
+    <View style={[styles.cross, { width: iconSize(size), height: iconSize(size) }]}>
+      <View style={[styles.bar, bar, styles.falling]} />
+      <View style={[styles.bar, bar, styles.rising]} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   mark: {
-    width: 16,
-    height: 16,
+    flexShrink: 0,
+    width: iconSize(16),
+    height: iconSize(16),
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderRadius: 8,
+    borderWidth: iconSize(2),
+    borderRadius: 999,
   },
   dashed: { borderStyle: 'dashed' },
-  bullseye: { width: 6, height: 6, borderRadius: 3 },
+  bullseye: { width: iconSize(6), height: iconSize(6), borderRadius: 999 },
   cross: { flexShrink: 0 },
   bar: { position: 'absolute' },
   falling: { transform: [{ rotate: '45deg' }] },

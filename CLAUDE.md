@@ -71,6 +71,8 @@ If they clash, the HIG wins.
 - Touch targets at least 44x44. Everything draggable also works with buttons.
 - Text grows with the reader's text size setting. Respect safe areas, light and
   dark mode, and Reduce Motion. Never use colour alone to carry meaning.
+- Every page has one `PageTitle`. It names the browser tab and tells VoiceOver which page
+  opened. Icons beside words get their size from `iconSize`, so they grow with the text.
 - Use the device's system font. Don't bundle Apple's fonts or icons on the web;
   their licences don't allow it.
 - On web, match Apple's behaviour, not its materials: no imitation Liquid Glass.

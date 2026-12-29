@@ -1,5 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
+import { iconSize as at } from '@/theme';
+
 type Props = { color: string };
 
 /** A trash can, drawn from plain shapes so there are no icon files to download. */
@@ -31,7 +33,7 @@ export function DayIcon({ color }: Props) {
 /** Three lines, for something you can drag up and down. */
 export function HandleIcon({ color }: Props) {
   return (
-    <View style={[styles.icon, styles.lines]}>
+    <View style={[styles.icon, styles.fixed, styles.lines]}>
       {[0, 1, 2].map((line) => (
         <View key={line} style={[styles.dragLine, { backgroundColor: color }]} />
       ))}
@@ -42,7 +44,7 @@ export function HandleIcon({ color }: Props) {
 /** Two corners pulling apart: opens something to its full size. */
 export function OpenIcon({ color }: Props) {
   return (
-    <View style={styles.icon}>
+    <View style={[styles.icon, styles.fixed]}>
       <View style={[styles.corner, styles.topCorner, { borderColor: color }]} />
       <View style={[styles.corner, styles.bottomCorner, { borderColor: color }]} />
       <View style={[styles.pull, { backgroundColor: color }]} />
@@ -61,47 +63,55 @@ export function SearchIcon({ color }: Props) {
 }
 
 const styles = StyleSheet.create({
-  icon: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: at(22), height: at(22), alignItems: 'center', justifyContent: 'center' },
+  // These two keep their size: one sits on the small map, the other must leave room for names.
+  fixed: { width: 22, height: 22 },
   handle: {
-    width: 8,
-    height: 3,
-    borderWidth: 1.5,
+    width: at(8),
+    height: at(3),
+    borderWidth: at(1.5),
     borderBottomWidth: 0,
-    borderTopLeftRadius: 2,
-    borderTopRightRadius: 2,
+    borderTopLeftRadius: at(2),
+    borderTopRightRadius: at(2),
   },
-  lid: { width: 18, height: 2, borderRadius: 1 },
+  lid: { width: at(18), height: at(2), borderRadius: at(1) },
   can: {
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     alignItems: 'center',
-    width: 14,
-    height: 14,
-    marginTop: 1,
-    borderWidth: 1.5,
+    width: at(14),
+    height: at(14),
+    marginTop: at(1),
+    borderWidth: at(1.5),
     borderTopWidth: 0,
-    borderBottomLeftRadius: 3,
-    borderBottomRightRadius: 3,
+    borderBottomLeftRadius: at(3),
+    borderBottomRightRadius: at(3),
   },
-  rib: { width: 1.5, height: 7, borderRadius: 1 },
-  page: { width: 18, height: 18, borderWidth: 1.5, borderRadius: 4, overflow: 'hidden' },
-  header: { height: 4 },
+  rib: { width: at(1.5), height: at(7), borderRadius: at(1) },
+  page: {
+    width: at(18),
+    height: at(18),
+    borderWidth: at(1.5),
+    borderRadius: at(4),
+    overflow: 'hidden',
+  },
+  header: { height: at(4) },
   lens: {
     position: 'absolute',
-    top: 3,
-    left: 3,
-    width: 13,
-    height: 13,
-    borderWidth: 2,
-    borderRadius: 7,
+    top: at(3),
+    left: at(3),
+    width: at(13),
+    height: at(13),
+    borderWidth: at(2),
+    borderRadius: at(7),
   },
   grip: {
     position: 'absolute',
-    top: 16,
-    left: 13,
-    width: 7,
-    height: 2,
-    borderRadius: 1,
+    top: at(16),
+    left: at(13),
+    width: at(7),
+    height: at(2),
+    borderRadius: at(1),
     transform: [{ rotate: '45deg' }],
   },
   lines: { gap: 4 },
@@ -110,5 +120,5 @@ const styles = StyleSheet.create({
   topCorner: { top: 4, right: 4, borderTopWidth: 2, borderRightWidth: 2 },
   bottomCorner: { bottom: 4, left: 4, borderBottomWidth: 2, borderLeftWidth: 2 },
   pull: { width: 17, height: 2, transform: [{ rotate: '-45deg' }] },
-  date: { width: 5, height: 5, borderRadius: 1, marginTop: 2, marginLeft: 7 },
+  date: { width: at(5), height: at(5), borderRadius: at(1), marginTop: at(2), marginLeft: at(7) },
 });

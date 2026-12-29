@@ -14,6 +14,7 @@ import { DaySection } from '@/components/DaySection';
 import { DragList } from '@/components/DragList';
 import { useLastDayOnMap } from '@/components/lastDayOnMap';
 import { NoTrip } from '@/components/NoTrip';
+import { PageTitle } from '@/components/PageTitle';
 import {
   dropPlace,
   otherDays,
@@ -102,9 +103,7 @@ export default function TripScreen() {
       left={<BackLink to="/" label="Trips" />}
       right={<Button label="Edit" onPress={() => router.push(`/trip/${id}/edit`)} />}
     >
-      <Text role="heading" aria-level={1} style={[text.largeTitle, { color: colors.text }]}>
-        {trip.name}
-      </Text>
+      <PageTitle>{trip.name}</PageTitle>
       <Text style={[text.body, { color: colors.secondaryText }]}>
         {trip.startDate && trip.endDate
           ? `${dateRange(trip.startDate, trip.endDate)}, ${count(dayCount(trip), 'day')}`
