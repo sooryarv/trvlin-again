@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { MIN_TOUCH, spacing, text, textSize, useColors } from '@/theme';
 import { hasLocation } from '@/trips';
@@ -17,8 +17,12 @@ import { SwipeRow } from './SwipeRow';
 
 type Props = {
   day: Day;
-  /** Small text beside the title, like the date and the trail length. */
+  /** The date and the trail length. */
+  facts: string;
+  /** What the day is about, in someone's own words. Empty if they wrote nothing. */
   note: string;
+  /** Asked to change the note. Leave this out where it's only for reading. */
+  onNote?: () => void;
   stops: Stop[];
   /** Every day of the trip, for moving a place to another one. */
   days: Day[];
@@ -38,7 +42,9 @@ type Props = {
 /** One day of a trip, or Maybe, as a card: its places in order, and a line for adding more. */
 export function DaySection({
   day,
+  facts,
   note,
+  onNote,
   stops,
   days,
   chosenId = null,
@@ -66,7 +72,8 @@ export function DaySection({
   return (
     <ListCard
       title={dayName(day)}
-      note={note}
+      beside={(note || onNote) && <Note day={dayName(day)} note={note} onPress={onNote} />}
+      note={facts}
       data={{ day: dayInAddress(day) }}
       onListStart={onListStart}
     >
@@ -134,6 +141,30 @@ export function DaySection({
         />
       )}
     </ListCard>
+  );
+}
+
+type NoteProps = { day: string; note: string; onPress?: () => void };
+
+/** What a day is about, beside its title. Tap it to change it. */
+function Note({ day, note, onPress }: NoteProps) {
+  const colors = useColors();
+  const words = (
+    <Text style={[text.body, { color: note ? colors.text : colors.secondaryText }]}>
+      {note || 'Add a note'}
+    </Text>
+  );
+  if (!onPress) return <View style={styles.words}>{words}</View>;
+
+  return (
+    <Pressable
+      role="button"
+      aria-label={note ? `${note}, note for ${day}` : `Add a note to ${day}`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.note, pressed && styles.pressed]}
+    >
+      {words}
+    </Pressable>
   );
 }
 
@@ -212,6 +243,15 @@ const styles = StyleSheet.create({
   chosen: { marginHorizontal: spacing.s, paddingHorizontal: spacing.s, borderRadius: 10 },
   nothing: { paddingVertical: spacing.m, marginHorizontal: spacing.m },
   words: { flex: 1 },
+  // Tall enough to tap, by reaching into the space around the title.
+  note: {
+    flex: 1,
+    justifyContent: 'center',
+    minHeight: MIN_TOUCH,
+    paddingVertical: spacing.s,
+    marginVertical: -spacing.s,
+  },
+  pressed: { opacity: 0.6 },
   addRow: { flexDirection: 'row', gap: spacing.m, marginHorizontal: spacing.m },
   // As wide as a badge, so the line starts under the names.
   indent: { width: textSize(28) },

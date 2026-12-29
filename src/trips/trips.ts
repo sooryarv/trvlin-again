@@ -11,7 +11,8 @@ export function addTrip(data: TripData, trip: NewTrip): TripData {
 
 /**
  * Changes a trip's name or dates. If the trip gets shorter or loses its dates,
- * places on the missing days move to Maybe.
+ * places on the missing days move to Maybe. Notes for those days wait, out of sight,
+ * until the trip has the days again.
  */
 export function editTrip(
   data: TripData,
@@ -22,12 +23,13 @@ export function editTrip(
   return tidy({ ...data, trips });
 }
 
-/** Deletes a trip and its places. To undo, go back to the data from before. */
+/** Deletes a trip, its places and its notes. To undo, go back to the data from before. */
 export function deleteTrip(data: TripData, tripId: string): TripData {
   return {
     ...data,
     trips: data.trips.filter(({ id }) => id !== tripId),
     stops: data.stops.filter((stop) => stop.tripId !== tripId),
+    days: data.days.filter((day) => day.tripId !== tripId),
   };
 }
 
@@ -44,6 +46,7 @@ export function mergeTrips(data: TripData, backup: TripData): TripData {
       ...backup.trips.filter(({ id }) => !data.trips.some((trip) => trip.id === id)),
     ],
     stops: [...data.stops.filter(({ tripId }) => !ids.has(tripId)), ...backup.stops],
+    days: [...data.days.filter(({ tripId }) => !ids.has(tripId)), ...backup.days],
   };
 }
 

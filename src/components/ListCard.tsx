@@ -5,7 +5,9 @@ import { spacing, text, useColors } from '@/theme';
 
 type Props = {
   title: string;
-  /** Small text beside the title. */
+  /** Goes right beside the title, and moves the small text to its own line. */
+  beside?: ReactNode;
+  /** Small text at the other end of the title. */
   note?: string;
   /** On the website, notes about the card that other code can find it by. */
   data?: Record<string, string>;
@@ -15,8 +17,13 @@ type Props = {
 };
 
 /** A titled card with a list in it. Rows reach both edges, so they set themselves in. */
-export function ListCard({ title, note, data, onListStart, children }: Props) {
+export function ListCard({ title, beside, note, data, onListStart, children }: Props) {
   const colors = useColors();
+  const heading = (
+    <Text role="heading" aria-level={2} style={[text.title, { color: colors.text }]}>
+      {title}
+    </Text>
+  );
 
   return (
     <View
@@ -27,9 +34,14 @@ export function ListCard({ title, note, data, onListStart, children }: Props) {
         onLayout={({ nativeEvent: { layout } }) => onListStart?.(layout.y + layout.height)}
         style={[styles.heading, { borderColor: colors.line }]}
       >
-        <Text role="heading" aria-level={2} style={[text.title, { color: colors.text }]}>
-          {title}
-        </Text>
+        {beside ? (
+          <View style={styles.titleLine}>
+            {heading}
+            {beside}
+          </View>
+        ) : (
+          heading
+        )}
         {note && <Text style={[text.footnote, { color: colors.secondaryText }]}>{note}</Text>}
       </View>
       {children}
@@ -38,6 +50,12 @@ export function ListCard({ title, note, data, onListStart, children }: Props) {
 }
 
 const styles = StyleSheet.create({
+  titleLine: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    columnGap: spacing.m,
+    width: '100%',
+  },
   card: {
     paddingTop: spacing.m,
     paddingBottom: spacing.xs,

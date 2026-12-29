@@ -4,10 +4,10 @@ import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { spacing } from '@/theme';
-import { stopsOn } from '@/trips';
+import { dayNote, stopsOn } from '@/trips';
 import type { Stop, Trip, TripData } from '@/trips';
 
-import { dayName, dayNote, daysOf } from './dayNames';
+import { dayFacts, dayName, daysOf } from './dayNames';
 import type { Day } from './dayNames';
 import { DaySection } from './DaySection';
 import { DayTabs } from './DayTabs';
@@ -204,7 +204,8 @@ export function PlanSheet({
             >
               <DaySection
                 day={other}
-                note={dayNote(trip, other, stopsOn(data, trip.id, other))}
+                facts={dayFacts(trip, other, stopsOn(data, trip.id, other))}
+                note={dayNote(data, trip.id, other)}
                 stops={stopsOn(data, trip.id, other)}
                 days={days}
                 swipedId={swipedId}

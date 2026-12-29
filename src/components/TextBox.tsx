@@ -6,18 +6,41 @@ import { MIN_TOUCH, spacing, text, useColors } from '@/theme';
 
 import { Button } from './Button';
 
-type Props = { name: string; onSave: (name: string) => void; onClose: () => void };
+type Props = {
+  title: string;
+  /** What VoiceOver calls the box, when the title alone isn't clear enough. */
+  accessibilityLabel?: string;
+  /** What the field is called, and an example of what to type there. */
+  field: string;
+  example?: string;
+  value: string;
+  /** The most characters it takes. The box then shows how many are used. */
+  limit?: number;
+  /** Whether an empty field is a real answer. Otherwise it keeps what was there. */
+  canBeEmpty?: boolean;
+  onSave: (value: string) => void;
+  onClose: () => void;
+};
 
-/** A small box for changing a name. It sits near the top, clear of the keyboard. */
-export function RenameBox({ name, onSave, onClose }: Props) {
+/** A small box for one short text. It sits near the top, clear of the keyboard. */
+export function TextBox({
+  title,
+  accessibilityLabel = title,
+  field,
+  example,
+  value,
+  limit,
+  canBeEmpty = false,
+  onSave,
+  onClose,
+}: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const [draft, setDraft] = useState(name);
+  const [draft, setDraft] = useState(value);
 
   function save() {
     const next = draft.trim();
-    // An empty box keeps the old name, because every place needs one.
-    if (next && next !== name) onSave(next);
+    if ((next || canBeEmpty) && next !== value) onSave(next);
     onClose();
   }
 
@@ -27,14 +50,17 @@ export function RenameBox({ name, onSave, onClose }: Props) {
         <View
           role="dialog"
           aria-modal
-          aria-label={`Rename ${name}`}
+          aria-label={accessibilityLabel}
           style={[styles.box, { backgroundColor: colors.card }]}
         >
           <Text role="heading" style={[text.title, { color: colors.text }]}>
-            Rename
+            {title}
           </Text>
           <TextInput
-            aria-label="Name"
+            aria-label={field}
+            placeholder={example}
+            placeholderTextColor={colors.secondaryText}
+            maxLength={limit}
             autoFocus
             selectTextOnFocus
             value={draft}
@@ -43,11 +69,16 @@ export function RenameBox({ name, onSave, onClose }: Props) {
             enterKeyHint="done"
             style={[
               text.body,
-              styles.name,
+              styles.field,
               { color: colors.text, borderColor: colors.line, backgroundColor: colors.background },
             ]}
           />
           <View style={styles.buttons}>
+            {limit !== undefined && (
+              <Text style={[text.footnote, styles.used, { color: colors.secondaryText }]}>
+                {draft.length} of {limit}
+              </Text>
+            )}
             <Button label="Cancel" onPress={onClose} />
             <Button label="Save" bold onPress={save} />
           </View>
@@ -72,11 +103,17 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.s,
     borderRadius: 18,
   },
-  name: {
+  field: {
     minHeight: MIN_TOUCH + spacing.xs,
     paddingHorizontal: spacing.m,
     borderWidth: 1,
     borderRadius: 10,
   },
-  buttons: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.l },
+  buttons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: spacing.l,
+  },
+  used: { flex: 1 },
 });

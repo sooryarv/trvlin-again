@@ -1,5 +1,5 @@
 import { changeTrips } from '@/storage';
-import { moveStop, pinStop, removeStop, renameStop } from '@/trips';
+import { moveStop, pinStop, removeStop, renameStop, setDayNote } from '@/trips';
 import type { Stop } from '@/trips';
 
 import type { Action } from './ActionSheet';
@@ -29,6 +29,15 @@ export function renamePlace({ id }: Stop, name: string) {
 
 export function pinPlace({ id, name }: Stop, where: { latitude: number; longitude: number }) {
   void changeTrips((latest) => pinStop(latest, id, where), `${name} now has a pin`);
+}
+
+/** An empty note removes the one that was there. */
+export function writeNote(tripId: string, day: number, note: string) {
+  const what = note.trim() ? 'saved' : 'removed';
+  void changeTrips(
+    (latest) => setDayNote(latest, tripId, day, note),
+    `${dayName(day)} note ${what}`,
+  );
 }
 
 /** One step up or down in its own day. The buttons that do the same as dragging. */

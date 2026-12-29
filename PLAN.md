@@ -96,7 +96,7 @@ The plan is a list, and the map helps from the corner.
       the list over the map. Undo covers both.
       *Check: swiping sideways never fights with scrolling.*
 - [x] Rename a place.
-- [ ] A short note beside each day's title, like "Beach day" or the part of the city
+- [x] A short note beside each day's title, like "Beach day" or the part of the city
       you're in. It has a length limit, so it stays a label.
 - [x] Reorder by dragging a three-line handle on the right, on the trip page and in
       the list over the map. Up or down from there drags, and left swipes. Drag to another day too, or to one with nothing on it. The
@@ -114,11 +114,6 @@ The plan is a list, and the map helps from the corner.
 - [ ] Ticket moment: the first time you open the app after a trip ends, its stub
       tears off, a stamp lands, and its pin turns into an X. It plays once for
       each trip. Reduce Motion gets a simple fade.
-- [ ] Animated welcome: something small, like a plane, circles the globe a couple
-      of times and leaves a dashed trail, then the globe settles into its place at
-      the top of the trip list. It plays on the first visit, a tap skips it, and
-      Reduce Motion gets a simple fade.
-      *Check: no jump or flash as the welcome becomes the trip list.*
 - [x] Clear empty and offline messages. A new trip says where to start. Without a
       connection, your pins and trail stay on both maps. The full map says what's
       wrong with a "Try again" button, and both maps retry by themselves once you're
@@ -141,9 +136,10 @@ without help, close Safari, and find it still there.
            whether its ticket moment has played
     Stop   id, trip id, name, latitude, longitude (both empty = name only),
            day number (empty = Maybe), position in that day
+    Day    trip id, day number, note (only days that have one)
 
 - Stops store "day 2", not "13 May". Moving the whole trip by a week keeps the plan.
-- These are already two database tables, so Supabase can use the same shape.
+- These are already three database tables, so Supabase can use the same shape.
 - Now, Upcoming, Possible and Past are worked out from the dates, never saved, so
   they can't go out of date.
 - A trip without dates has no days yet, so all its places are in Maybe.
@@ -195,6 +191,7 @@ without help, close Safari, and find it still there.
 | Bookings go in the days, with a thin timeline on top (planned) | The timeline shows the whole trip and the days show what happens when. Each thing is said once | Day 1 starts lower, and adding a place by name takes one more tap |
 | Every screen's code loads at the start | Opening a screen for the first time used to flash blank for 0.3 seconds | 7 KB more on the first visit, about 2% |
 | A pin keeps your name for the place | "Dinner with Ana" says more than the restaurant's name | The plan doesn't say which restaurant the pin is on |
+| A day's note is short, free text | It says what the day is about in your own words, and the app never guesses anything from it | 30 characters. It can't tell the app which city you're in; stays will do that later |
 | Swipe left only for Move and Remove | It's how iPhone apps delete. We tried both ways, and the same buttons on both sides felt odd | Swiping right does nothing for now. That leaves it free for something else |
 | Drag handles on the right, where you also swipe | Everything you do to a place starts in one area, and Apple puts its handles there too | One spot has to tell two moves apart, so a place lifts after a few points of movement, not on touch. The small map covers a few handles until you scroll |
 | The map opens and closes in pixel blocks | It turns two very different maps into one place, and it's where the game feeling belongs: between screens, never over what you read | It takes about 0.6 seconds, a little longer than a plain fade |
@@ -245,4 +242,8 @@ The dashed trail is a straight line between stops, not walking directions.
     separate pages. Apple's own apps do this for short tasks.
 12. A date picker in our own style. Today's is the iPhone's own, which people
     already know and which works with VoiceOver, so ours has to match that.
-13. iPhone app, with native tab bar, sheets and maps
+13. iPhone app, with native tab bar, sheets and maps. The animated welcome comes with
+    it: something small, like a plane, circles the globe a couple of times and leaves
+    a dashed trail, then the globe settles into its place at the top of the trip list.
+    It plays the first time you open the app, a tap skips it, and Reduce Motion gets a
+    simple fade. On the web it would mostly stand between people and their trips.

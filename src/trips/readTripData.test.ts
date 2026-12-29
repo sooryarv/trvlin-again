@@ -17,6 +17,13 @@ test('the example in the docs opens, and saving it changes nothing', () => {
   expect(JSON.parse(writeTripData(data))).toEqual(example);
 });
 
+test('trips saved before days had notes still open, with every trip and place as it was', () => {
+  const { trips, stops } = example;
+  const data = readTripData(JSON.stringify({ version: 1, trips, stops }));
+  expect(data).toEqual({ ...readTripData(JSON.stringify(example)), days: [] });
+  expect(JSON.parse(writeTripData(data)).version).toBe(2);
+});
+
 test('having no trips is fine', () => {
   expect(readTripData(writeTripData(NO_TRIPS))).toEqual(NO_TRIPS);
 });
@@ -35,6 +42,11 @@ test.each<[string, (file: any) => void]>([
   ['day 0', (file) => (file.stops[0].day = 0)],
   ['half a position', (file) => (file.stops[0].position = 0.5)],
   ['no list of places', (file) => delete file.stops],
+  ['no list of days', (file) => delete file.days],
+  ['a note that is empty', (file) => (file.days[0].note = ' ')],
+  ['a note for day 0', (file) => (file.days[0].day = 0)],
+  ['a note for a missing trip', (file) => (file.days[0].tripId = 'gone')],
+  ['two notes for one day', (file) => file.days.push(file.days[0])],
   ['a trip that is just text', (file) => (file.trips[0] = 'Lisbon')],
 ])('refuses %s', (_, change) => {
   expect(() => readTripData(changed(change))).toThrow(TripDataError);
@@ -52,7 +64,7 @@ test('says when the file is from a newer app, which is not the same as broken', 
       return (error as TripDataError).isNewer;
     }
   };
-  expect(isNewer(2)).toBe(true);
+  expect(isNewer(3)).toBe(true);
   expect(isNewer(0)).toBe(false);
 });
 

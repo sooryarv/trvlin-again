@@ -1,7 +1,7 @@
 import { isDate } from './dates';
 import { tidy } from './trips';
 import { FORMAT_VERSION } from './types';
-import type { Stop, Trip, TripData } from './types';
+import type { Stop, Trip, TripData, TripDay } from './types';
 
 /** Why some saved data can't be opened. `isNewer` means the app is out of date. */
 export class TripDataError extends Error {
@@ -31,17 +31,25 @@ export function readTripData(text: string): TripData {
   if (file.version > FORMAT_VERSION) {
     throw new TripDataError('These trips were saved by a newer version of the app.', true);
   }
-  // When version 2 exists, upgrade version 1 here before reading on.
-  if (file.version !== FORMAT_VERSION) throw new TripDataError('Unknown trip format version.');
+  if (file.version !== 1 && file.version !== FORMAT_VERSION) {
+    throw new TripDataError('Unknown trip format version.');
+  }
 
   const trips = list(file.trips, 'trips').map(readTrip);
   const stops = list(file.stops, 'stops').map(readStop);
+  // Version 1 is the same, without notes for days.
+  const days = file.version === 1 ? [] : list(file.days, 'days').map(readDay);
   const tripIds = unique(trips, 'trips');
   unique(stops, 'stops');
   for (const stop of stops) {
     check(tripIds.has(stop.tripId), `“${stop.name}” belongs to a trip that isn’t here.`);
   }
-  return tidy({ version: FORMAT_VERSION, trips, stops });
+  for (const { tripId, note } of days) {
+    check(tripIds.has(tripId), `The note “${note}” belongs to a trip that isn’t here.`);
+  }
+  const noted = new Set(days.map(({ tripId, day }) => `${day} ${tripId}`));
+  check(noted.size === days.length, 'A day has two notes.');
+  return tidy({ version: FORMAT_VERSION, trips, stops, days });
 }
 
 /** Turns trips into text. It throws if that text couldn't be opened again. */
@@ -79,6 +87,14 @@ function readStop(raw: unknown): Stop {
     `“${name}” needs a real latitude and longitude, or neither.`,
   );
   return { id, tripId, name, latitude, longitude, day, position };
+}
+
+function readDay(raw: unknown): TripDay {
+  const { tripId, day, note } = fields(raw, 'A day');
+  check(isText(tripId), 'A day has no trip.');
+  check(isText(note), 'A day has an empty note.');
+  check(isCount(day, 1), `The note “${note}” has a day that isn’t a number from 1.`);
+  return { tripId, day, note };
 }
 
 function check(passes: boolean, message: string): asserts passes {

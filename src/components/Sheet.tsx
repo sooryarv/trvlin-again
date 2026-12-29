@@ -23,7 +23,7 @@ type Props = {
 };
 
 /** How much of the content shows at the smallest size, as a hint that there's more. */
-const PEEK = 108;
+const PEEK = 126;
 /** Always left clear at the top, for the back button and a glimpse of the map. */
 const CLEAR_ABOVE = 96;
 /** A finger that moves less than this is a tap. */
