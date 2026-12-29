@@ -59,8 +59,7 @@ The plan is a list, and the map helps from the corner.
 - [x] The trip as one list: each day in order, then Maybe.
 - [x] Add a place by searching, then choose a day or Maybe. The search field stays in
       view as you scroll, and results take the place of the plan until you're done.
-      *Check: real answers arrive on an iPhone. Photon can't be reached from where
-      this is built, so it was tested with made-up answers in the same format.*
+      *Check: real answers arrive on an iPhone.*
 - [x] Add a place by name only, like "Dinner with Ana". It has no pin.
 - [ ] Give a place without a pin a location, by searching for it.
 - [ ] Small map in the lower right corner. It follows the day you're reading and
@@ -145,8 +144,8 @@ without help, close Safari, and find it still there.
 | MapLibre + OpenFreeMap | Free, open, no key, and we can restyle it | No uptime promise |
 | Our own map style instead of a ready-made one | It matches the app in light and dark, and loads about half as much map data | We look after it: 35 layers, and shops and bus stops aren't shown |
 | North always stays up | Nobody gets lost, and no compass button is needed | You can't rotate or tilt the map |
-| Search sends only the words | Photon never learns which trip you're planning or where | Places near your trip don't come first, so you may need to add the city |
-| Photon search, plus adding by name | Free, no key; you can still write a place down if search is down | Light use only; replace it if the app grows. No adding by tapping the map |
+| Search sends only the words | The search service never learns which trip you're planning or where | Places near your trip don't come first, so you may need to add the city |
+| Nominatim search, plus adding by name | Free, no key, and rules that fit how we search. We started with Photon, but it turns our site's searches away | One search a second and no searching as you type. Fussier about typos. Replace it if the app grows. No adding by tapping the map |
 | Save on the device | No login, instant, private | One device only; Safari may clear a site's data after 7 days of Safari use without a visit |
 | Storage behind an interface | Supabase can replace it in one folder | A little more code up front |
 | One documented trip format | App, backups, database and Python all agree | Changes need a version number and an upgrade step |
@@ -186,20 +185,25 @@ The dashed trail is a straight line between stops, not walking directions.
    Try every order on short days (the exact answer) and a faster shortcut on long
    ones, then report distance saved, speed, and how close the shortcut gets.
    In the app it's a suggestion you can accept or undo, never automatic.
-3. Supabase accounts: a Postgres database where each person can only read their
+3. Our own place search, for a set of cities. A Python script takes a download of
+   OpenStreetMap's data (never Nominatim, whose rules forbid it), keeps the places travellers care about, cleans them up and saves one small
+   file per city. The app searches that file on the phone, so it's instant, works
+   offline and nobody can turn it away. Measure it: how often is the right place in
+   the top three? Nominatim stays as the backup for everywhere else.
+4. Supabase accounts: a Postgres database where each person can only read their
    own trips, then sync, then planning with friends
-4. Photos on the map, placed by the location saved in each photo. They come after
+5. Photos on the map, placed by the location saved in each photo. They come after
    accounts because they'd soon fill the space a browser allows. Test first:
    iPhones can remove the location when you give a photo to a website.
-5. Passport: past trips as a collection of passes and visa stamps (illustrated,
+6. Passport: past trips as a collection of passes and visa stamps (illustrated,
    never scans of real documents, which hold personal data)
-6. XP and badges
-7. Home base: a home icon that marks where you live, for example on the globe. How
+7. XP and badges
+8. Home base: a home icon that marks where you live, for example on the globe. How
    you set it, and where else it shows, is still to decide.
-8. Livelier buttons: "Map", "Edit" and "New trip" are plain text today. Give them
+9. Livelier buttons: "Map", "Edit" and "New trip" are plain text today. Give them
    some of the app's character while they still clearly read as buttons.
-9. "New trip" and "Edit" as small boxes over the page you're on, instead of
-   separate pages. Apple's own apps do this for short tasks.
-10. A date picker in our own style. Today's is the iPhone's own, which people
+10. "New trip" and "Edit" as small boxes over the page you're on, instead of
+    separate pages. Apple's own apps do this for short tasks.
+11. A date picker in our own style. Today's is the iPhone's own, which people
     already know and which works with VoiceOver, so ours has to match that.
-11. iPhone app, with native tab bar, sheets and maps
+12. iPhone app, with native tab bar, sheets and maps

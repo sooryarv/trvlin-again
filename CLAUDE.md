@@ -16,7 +16,7 @@ thinking. PLAN.md has the checklist. Work on one task at a time.
 
 ## Stack
 - Latest stable Expo SDK (58 at the start), Expo Router, TypeScript in strict mode
-- MapLibre with OpenFreeMap tiles; Photon for place search. No API keys.
+- MapLibre with OpenFreeMap tiles; Nominatim for place search. No API keys.
 - Hosted on Vercel as a static site
 - Read the docs for the installed Expo version before using an Expo API.
 
@@ -28,7 +28,7 @@ thinking. PLAN.md has the checklist. Work on one task at a time.
 - `src/storage/`  saving and loading; the only place that knows how data is stored
 - `src/map/`      the map; the only place that imports MapLibre
 - `src/globe/`    the pixel globe, drawn by us on a canvas
-- `src/search/`   place search; the only place that calls Photon
+- `src/search/`   place search; the only place that calls Nominatim
 - `src/theme/`    colours, type, spacing. Use these instead of one-off values.
 
 Screens use what these folders expose, never the library behind them.
@@ -44,8 +44,9 @@ A lint rule enforces this, so storage or maps can be swapped in one folder.
   Possible and Past from the dates; never save them.
 - Say "straight line" wherever we show a distance that isn't a real route.
 - Never silently delete a place. If its day disappears, move it to Maybe.
-- Search runs when the user submits, not on every keystroke (Photon is a
-  shared free server).
+- Search runs when the user submits, not on every keystroke, and at most once a
+  second. Repeated searches use the answer we have, and requests say which site is
+  asking. Nominatim's rules: https://operations.osmfoundation.org/policies/nominatim/
 - Show the map credit (OpenFreeMap, OpenMapTiles, OpenStreetMap) in full when a map
   first opens. A pane may slide over it, if lowering the pane shows it again.
 - No secrets in the repo.
