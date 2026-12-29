@@ -11,13 +11,15 @@ import { count, dateRange } from '@/components/dateRange';
 import { dayInAddress, dayName, dayNote, dayOnMap, daysOf } from '@/components/dayNames';
 import type { Day } from '@/components/dayNames';
 import { DaySection } from '@/components/DaySection';
+import { DragList } from '@/components/DragList';
 import { NoTrip } from '@/components/NoTrip';
 import {
-  movePlace,
+  dropPlace,
   otherDays,
   pinPlace,
   removePlace,
   renamePlace,
+  upAndDown,
 } from '@/components/placeActions';
 import { PlaceSearch } from '@/components/PlaceSearch';
 import type { NewPlace } from '@/components/PlaceSearch';
@@ -42,6 +44,7 @@ export default function TripScreen() {
   const [renaming, setRenaming] = useState<Stop | null>(null);
   const [pinning, setPinning] = useState<Stop | null>(null);
   const [swipedId, setSwipedId] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const trip = data.trips.find((other) => other.id === id);
   const days = trip ? daysOf(trip) : [null];
   const reading = useDayInView(days, spacing.m);
@@ -63,19 +66,10 @@ export default function TripScreen() {
 
   /** Everything you can do with a place. Swiping and dragging are quicker ways, not the only ones. */
   function actionsFor(stop: Stop): Action[] {
-    const { name, day, position } = stop;
-    const move = (to: number, message: string) => () => movePlace(stop, day, to, message);
-    const last = stopsOn(data, id, day).length - 1;
-
     return [
       ...(hasLocation(stop) ? [] : [{ label: 'Add a pin', onPress: () => startPinning(stop) }]),
       { label: 'Rename', onPress: () => setRenaming(stop) },
-      ...(position > 0
-        ? [{ label: 'Move up', onPress: move(position - 1, `${name} moved up`) }]
-        : []),
-      ...(position < last
-        ? [{ label: 'Move down', onPress: move(position + 1, `${name} moved down`) }]
-        : []),
+      ...upAndDown(stop, stopsOn(data, id, stop.day).length),
       ...otherDays(stop, days, (other) => `Move to ${dayName(other)}`),
       { label: 'Remove', isDestructive: true, onPress: () => removePlace(stop) },
     ];
@@ -117,17 +111,28 @@ export default function TripScreen() {
           goBack();
         }}
       >
-        <View style={styles.days} onLayout={reading.onListLayout}>
+        <DragList
+          onMove={(stop, day, position) => {
+            reading.setDay(day);
+            dropPlace(stop, day, position);
+          }}
+          onDragging={(isOn) => {
+            setIsDragging(isOn);
+            setSwipedId(null);
+          }}
+          covered={SEARCH_BAR}
+          onLayout={reading.onListLayout}
+          style={styles.days}
+        >
           {days.map((day) => (
             <View key={day} onLayout={(event) => reading.onDayLayout(day, event)}>
               <DaySection
-                title={dayName(day)}
+                day={day}
                 note={dayNote(trip, day, stopsOn(data, id, day))}
                 stops={stopsOn(data, id, day)}
                 days={days}
                 swipedId={swipedId}
                 onSwipe={setSwipedId}
-                isMaybe={day === null}
                 onAdd={(name) => add({ name, latitude: null, longitude: null }, day)}
                 onChoose={(stop) => {
                   setChosen(stop);
@@ -136,11 +141,12 @@ export default function TripScreen() {
               />
             </View>
           ))}
-        </View>
+        </DragList>
         {shownDay !== undefined && (
           <CornerMap
             day={shownDay}
             stops={stopsOn(data, id, shownDay)}
+            isHidden={isDragging}
             onOpen={() => router.push(`/trip/${id}/map?day=${dayInAddress(shownDay)}`)}
           />
         )}
@@ -163,6 +169,9 @@ export default function TripScreen() {
     </Screen>
   );
 }
+
+/** About how much of the top of the page the search field covers, in points. */
+const SEARCH_BAR = 60;
 
 const styles = StyleSheet.create({
   days: { gap: spacing.m, marginTop: spacing.s },

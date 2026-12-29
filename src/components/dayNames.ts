@@ -30,6 +30,11 @@ export function dayInAddress(day: Day): string {
   return String(day ?? 'maybe');
 }
 
+/** The other way round. Anything that isn't a number is Maybe. */
+export function dayFromAddress(address: string | undefined): Day {
+  return Number(address) || null;
+}
+
 /** A day with its date, for picking one from a list: "Day 1 · Wed 12 May". */
 export function dayLabel(trip: Trip, day: Day): string {
   const date = day === null ? null : dateOfDay(trip, day);

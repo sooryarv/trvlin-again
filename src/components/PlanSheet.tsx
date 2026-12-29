@@ -11,6 +11,8 @@ import { dayName, dayNote, daysOf } from './dayNames';
 import type { Day } from './dayNames';
 import { DaySection } from './DaySection';
 import { DayTabs } from './DayTabs';
+import { DragList } from './DragList';
+import { dropPlace } from './placeActions';
 import type { Scroller } from './Screen';
 import { Sheet } from './Sheet';
 import { partInView } from './sheetHeights';
@@ -53,8 +55,9 @@ export function PlanSheet({ data, trip, day, chosenId, onDay, onChoose, onSettle
   const days = daysOf(trip);
 
   const scroller = useRef<Scroller>(null);
-  /** How tall each day is, and how far down its day each place is. */
+  /** How tall each day is, where its places begin, and how tall each place is. */
   const heights = useRef<Record<string, number>>({});
+  const starts = useRef<Record<string, number>>({});
   const rows = useRef<Record<string, number>>({});
   const view = useRef({ offset: 0, height: 0 });
   /** Whether the list should stay at the chosen day. True until someone scrolls it by hand. */
@@ -68,6 +71,19 @@ export function PlanSheet({ data, trip, day, chosenId, onDay, onChoose, onSettle
       .slice(0, days.indexOf(wanted))
       .reduce<number>((sum, before) => sum + (heights.current[dayName(before)] ?? 0), 0);
 
+  /** How far down its day a place is. Added up each time, because places can change order. */
+  function rowIn(wanted: Day, stopId: string | null) {
+    const stops = stopsOn(data, trip.id, wanted);
+    const index = stops.findIndex((stop) => stop.id === stopId);
+    if (index < 0) return undefined;
+    return stops
+      .slice(0, index)
+      .reduce(
+        (sum, before) => sum + (rows.current[before.id] ?? 0),
+        starts.current[dayName(wanted)] ?? 0,
+      );
+  }
+
   function resize(next: SheetSize) {
     // Too small to scroll by hand, so go back to showing the chosen day.
     if (next === 'small') isHeld.current = true;
@@ -76,7 +92,7 @@ export function PlanSheet({ data, trip, day, chosenId, onDay, onChoose, onSettle
 
   function goTo(wanted: Day, stopId: string | null, canSlide: boolean) {
     isByHand.current = false;
-    const row = stopId === null ? undefined : rows.current[stopId];
+    const row = rowIn(wanted, stopId);
     // A place gets the top spot when the pane is small, and otherwise keeps some company above it.
     const above = size === 'small' ? 0 : ROW;
     const start = GAP - spacing.s;
@@ -95,7 +111,7 @@ export function PlanSheet({ data, trip, day, chosenId, onDay, onChoose, onSettle
   // A pin tapped on the map brings its place into view, unless it's there already.
   const showChosen = useEffectEvent(() => {
     if (chosenId === null) return;
-    const top = topOf(day) + GAP + (rows.current[chosenId] ?? 0) - view.current.offset;
+    const top = topOf(day) + GAP + (rowIn(day, chosenId) ?? 0) - view.current.offset;
     if (size !== 'small' && top >= 0 && top < view.current.height - ROW) return;
     goTo(day, chosenId, true);
   });
@@ -153,34 +169,47 @@ export function PlanSheet({ data, trip, day, chosenId, onDay, onChoose, onSettle
         }}
         contentContainerStyle={{ paddingHorizontal: spacing.m }}
       >
-        {days.map((other) => (
-          <View
-            key={other}
-            onLayout={({ nativeEvent }) => {
-              heights.current[dayName(other)] = nativeEvent.layout.height;
-              hold();
-            }}
-            // The last day also clears the Home bar.
-            style={{ paddingTop: GAP, paddingBottom: other === null ? insets.bottom + spacing.m : 0 }}
-          >
-            <DaySection
-              title={dayName(other)}
-              note={dayNote(trip, other, stopsOn(data, trip.id, other))}
-              stops={stopsOn(data, trip.id, other)}
-              days={days}
-              swipedId={swipedId}
-              onSwipe={setSwipedId}
-              isMaybe={other === null}
-              chosenId={chosenId}
-              onChoose={(stop) => {
-                onChoose(stop);
-                // At its tallest the pane hides the map, so make room to see the place.
-                if (size === 'tall') resize('half');
+        <DragList
+          canDrag={size !== 'small'}
+          onMove={dropPlace}
+          onDragging={() => {
+            setSwipedId(null);
+            // Dropping a place somewhere shouldn't take the list back to the chosen day.
+            isHeld.current = false;
+          }}
+        >
+          {days.map((other) => (
+            <View
+              key={other}
+              onLayout={({ nativeEvent }) => {
+                heights.current[dayName(other)] = nativeEvent.layout.height;
+                hold();
               }}
-              onRowLayout={(stop, y) => (rows.current[stop.id] = y)}
-            />
-          </View>
-        ))}
+              // The last day also clears the Home bar.
+              style={{
+                paddingTop: GAP,
+                paddingBottom: other === null ? insets.bottom + spacing.m : 0,
+              }}
+            >
+              <DaySection
+                day={other}
+                note={dayNote(trip, other, stopsOn(data, trip.id, other))}
+                stops={stopsOn(data, trip.id, other)}
+                days={days}
+                swipedId={swipedId}
+                onSwipe={setSwipedId}
+                chosenId={chosenId}
+                onChoose={(stop) => {
+                  onChoose(stop);
+                  // At its tallest the pane hides the map, so make room to see the place.
+                  if (size === 'tall') resize('half');
+                }}
+                onListStart={(y) => (starts.current[dayName(other)] = y)}
+                onRowLayout={(stop, height) => (rows.current[stop.id] = height)}
+              />
+            </View>
+          ))}
+        </DragList>
       </ScrollView>
     </Sheet>
   );

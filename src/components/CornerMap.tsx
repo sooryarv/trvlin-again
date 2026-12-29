@@ -19,6 +19,8 @@ type Props = {
   day: Day;
   stops: Stop[];
   onOpen: () => void;
+  /** Out of the way for now, while something else needs the space. */
+  isHidden: boolean;
 };
 
 const EDGE = 4;
@@ -28,7 +30,7 @@ const WIDTH = SMALL_MAP.width + EDGE * 2;
  * One day on a small map that stays in the lower right corner of a page. Put it last:
  * its own place is after the list, so everything above can be scrolled clear of it.
  */
-export function CornerMap({ day, stops, onOpen }: Props) {
+export function CornerMap({ day, stops, onOpen, isHidden }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
@@ -44,11 +46,12 @@ export function CornerMap({ day, stops, onOpen }: Props) {
     <View
       style={[
         styles.corner,
+        isHidden && styles.hidden,
         { marginRight: -Math.min(beside, WIDTH + spacing.m) },
         web({
           position: 'sticky',
           bottom,
-          transition: reduceMotion ? undefined : 'bottom 200ms ease-out',
+          transition: reduceMotion ? undefined : 'bottom 200ms ease-out, opacity 200ms ease-out',
         }),
       ]}
     >
@@ -95,6 +98,7 @@ const styles = StyleSheet.create({
     // In front of the search field too, which it can touch when a phone is on its side.
     zIndex: 3,
   },
+  hidden: { opacity: 0, pointerEvents: 'none' },
   card: {
     width: WIDTH,
     padding: EDGE,

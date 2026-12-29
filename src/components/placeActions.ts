@@ -8,8 +8,15 @@ import type { Day } from './dayNames';
 
 // Each of these shows a message that offers to undo it.
 
-export function movePlace({ id }: Stop, day: Day, position: number, message: string) {
+function movePlace({ id }: Stop, day: Day, position: number, message: string) {
   void changeTrips((latest) => moveStop(latest, id, day, position), message);
+}
+
+/** After dragging. Says which way it went, or which day. */
+export function dropPlace(stop: Stop, day: Day, position: number) {
+  const way = position < stop.position ? 'up' : 'down';
+  const where = day === stop.day ? way : `to ${dayName(day)}`;
+  movePlace(stop, day, position, `${stop.name} moved ${where}`);
 }
 
 export function removePlace({ id, name }: Stop) {
@@ -22,6 +29,18 @@ export function renamePlace({ id }: Stop, name: string) {
 
 export function pinPlace({ id, name }: Stop, where: { latitude: number; longitude: number }) {
   void changeTrips((latest) => pinStop(latest, id, where), `${name} now has a pin`);
+}
+
+/** One step up or down in its own day. The buttons that do the same as dragging. */
+export function upAndDown(stop: Stop, howMany: number): Action[] {
+  const step = (label: string, by: number) => ({
+    label,
+    onPress: () => dropPlace(stop, stop.day, stop.position + by),
+  });
+  return [
+    ...(stop.position > 0 ? [step('Move up', -1)] : []),
+    ...(stop.position < howMany - 1 ? [step('Move down', 1)] : []),
+  ];
 }
 
 /** Every other day a place could go to, and Maybe. */

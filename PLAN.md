@@ -92,8 +92,10 @@ The plan is a list, and the map helps from the corner.
       the list over the map. Undo covers both.
       *Check: swiping sideways never fights with scrolling.*
 - [x] Rename a place.
-- [ ] Reorder by dragging a three-line handle on the left, on the trip page and in
-      the list over the map. The small map hides while you drag.
+- [x] Reorder by dragging a three-line handle on the left, on the trip page and in
+      the list over the map. Drag to another day too, or to one with nothing on it. The
+      other places move apart, and a dashed outline shows where it lands. Holding a
+      place at the edge scrolls the list. The small map hides while you drag.
       *Check: scrolling and dragging never fight over one finger.*
 
 ## 5. Make it feel like an expedition
@@ -173,6 +175,7 @@ without help, close Safari, and find it still there.
 | Apple's guidelines first, theme second | Feels familiar straight away, and carries over to the app | Less room for decoration; may feel a little foreign on Android |
 | Real Apple controls only in the later app | Imitations on the web look slightly off and age badly | The web version looks simpler than the app will |
 | Buttons before dragging | Works for everyone, and is a safety net | Two ways to do one thing |
+| Dragging is our own code | The ready-made drag tools don't promise to work on the website, and ours is small enough to explain | We have to test it ourselves. The phone app will use Apple's own |
 | The small map is the real map, read once and repainted as pixels | It works for any city, and nothing has to be drawn by hand | A second, hidden map uses some memory while a trip is open |
 | The map's code loads after the plan | It's almost half the app. The list never waits for it | The small map is plain sand for a moment |
 | Every screen's code loads at the start | Opening a screen for the first time used to flash blank for 0.3 seconds | 7 KB more on the first visit, about 2% |
