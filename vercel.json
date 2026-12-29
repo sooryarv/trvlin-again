@@ -4,5 +4,8 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "cleanUrls": true,
-  "rewrites": [{ "source": "/:path*", "destination": "/" }]
+  "rewrites": [
+    { "source": "/photon-test", "destination": "https://photon.komoot.io/api/" },
+    { "source": "/:path*", "destination": "/" }
+  ]
 }
