@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { paperMarks } from '@/paper';
 import { spacing, text, textSize, useColors } from '@/theme';
 import { dayCount, daysBetween, groupOf } from '@/trips';
 import type { DateText, Trip } from '@/trips';
@@ -24,13 +25,14 @@ export function TripPass({ trip, places, today }: Props) {
   const [isNow, isIdea, isPast] = [group === 'now', group === 'possible', group === 'past'];
 
   const line = { borderColor: isIdea ? colors.secondaryText : colors.line };
-  const paper = { backgroundColor: isIdea ? 'transparent' : colors.card };
+  const paper = { backgroundColor: isIdea ? colors.background : colors.card };
   const outline = isIdea && styles.dashed;
   const stubText = isNow ? colors.onAccent : colors.text;
 
   return (
     <View style={styles.pass}>
       <View
+        {...paperMarks.card}
         style={[styles.main, line, paper, outline, stacked ? styles.mainAbove : styles.mainBeside]}
       >
         <View style={styles.top}>
@@ -52,6 +54,7 @@ export function TripPass({ trip, places, today }: Props) {
 
       {/* A past pass keeps the empty space where its stub was. */}
       <View
+        {...(stub && paperMarks.card)}
         onLayout={({ nativeEvent }) => setStacked(nativeEvent.layout.y > 1)}
         style={[
           styles.stub,

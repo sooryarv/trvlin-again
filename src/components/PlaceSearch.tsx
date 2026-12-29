@@ -4,6 +4,7 @@ import type { ComponentRef, ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 
+import { paperMarks } from '@/paper';
 import { usePlaceSearch } from '@/search';
 import type { FoundPlace, PlaceSearch as Search } from '@/search';
 import { MIN_TOUCH, spacing, text, useColors } from '@/theme';
@@ -70,9 +71,15 @@ export function PlaceSearch({
     onEnd();
   }
 
+  const canClose = isFocused || words !== '' || search.status !== 'off' || pinning !== null;
+
   return (
     <>
-      <View style={[styles.bar, { backgroundColor: colors.background }]}>
+      <View
+        {...paperMarks.card}
+        // The field covers what scrolls under it. The button beside it needs some paper for that.
+        style={[styles.bar, canClose && { backgroundColor: colors.background }]}
+      >
         <View
           style={[
             styles.field,
@@ -100,7 +107,7 @@ export function PlaceSearch({
             style={[text.body, styles.words, { color: colors.text }]}
           />
         </View>
-        {(isFocused || words !== '' || search.status !== 'off' || pinning) && (
+        {canClose && (
           <Button label={search.status === 'off' || pinning ? 'Cancel' : 'Done'} onPress={close} />
         )}
       </View>
@@ -285,7 +292,8 @@ const styles = StyleSheet.create({
     gap: spacing.m,
     marginTop: spacing.s,
     paddingVertical: spacing.s,
-    ...web<ViewStyle>({ position: 'sticky', top: 0, zIndex: 2 }),
+    // The space above the field scrolls away, so the days go straight under the field.
+    ...web<ViewStyle>({ position: 'sticky', top: -spacing.s, zIndex: 2 }),
   },
   field: {
     flex: 1,
@@ -295,6 +303,8 @@ const styles = StyleSheet.create({
     paddingLeft: spacing.m,
     borderWidth: 1.5,
     borderRadius: 14,
+    // Lifts it off the days, which are the same colour.
+    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.14)',
   },
   words: {
     flex: 1,

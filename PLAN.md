@@ -122,7 +122,7 @@ The plan is a list, and the map helps from the corner.
       itself on the phone. With a connection you always get the newest version first, and
       then that one becomes the copy.
       *Check: it opens in Airplane Mode after closing Safari, and an update still arrives.*
-- [ ] A treasure-map background: pixel parchment with burnt edges, fold lines, a faint
+- [x] A treasure-map background: pixel parchment with burnt edges, fold lines, a faint
       coastline, and a dashed trail that leads to an X at the bottom of the page. The
       globe sits in a pixel compass. The burnt edges stay still and the map moves with
       the plan. It has a night version. Cards stay plain, and the trip maps don't change.

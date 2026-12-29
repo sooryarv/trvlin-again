@@ -1,3 +1,4 @@
+import { ditherAt, speckle, toBytes } from '@/theme';
 import type { Colors } from '@/theme';
 
 /** What each big pixel of a small map shows. */
@@ -7,10 +8,6 @@ type Kind = (typeof Ground)[keyof typeof Ground];
 /** How many big pixels there are across and down. They're always listed row by row. */
 export type Grid = { width: number; height: number };
 type Dot = [x: number, y: number];
-
-/** The dot pattern old games used to blend two colours. */
-const DITHER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
-export const ditherAt = (x: number, y: number) => DITHER[(y % 4) * 4 + (x % 4)];
 
 /** Water with fewer pixels than this is a pond or a fountain, and would only look like a mistake. */
 const SMALLEST_WATER = 14;
@@ -205,16 +202,3 @@ const square = (size: number): Dot[] =>
 /** The same, without the corners. That's as round as it gets with this few pixels. */
 const disc = (size: number): Dot[] =>
   square(size).filter(([x, y]) => size === 3 || Math.abs(x) + Math.abs(y) < size - 1);
-
-/** A number from 0 to 1 that looks random but is always the same for a pixel. */
-export function speckle(x: number, y: number): number {
-  const mixed = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
-  return mixed - Math.floor(mixed);
-}
-
-const toBytes = (color: string) => [
-  parseInt(color.slice(1, 3), 16),
-  parseInt(color.slice(3, 5), 16),
-  parseInt(color.slice(5, 7), 16),
-  255,
-];

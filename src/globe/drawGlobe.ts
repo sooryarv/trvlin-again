@@ -1,3 +1,4 @@
+import { ditherAt, PIXEL } from '@/theme';
 import type { Colors } from '@/theme';
 import type { TripGroup } from '@/trips';
 
@@ -7,8 +8,6 @@ import type { GlobeView } from './sphere';
 import { spreadPins } from './spreadPins';
 import type { GlobePin } from './types';
 
-/** How many points wide each square pixel is. */
-export const PIXEL = 2;
 /** Room around the globe for pins on its edge, in our big pixels. */
 export const MARGIN = 2.5;
 
@@ -60,9 +59,6 @@ const NEIGHBOURS: Dot[] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 /** The order pins are drawn in, so the current trip ends up on top. */
 const LAYERS: TripGroup[] = ['past', 'possible', 'upcoming', 'now'];
-
-/** The dot pattern old games used to blend two colours. */
-const DITHER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 
 const COASTS = coastlines.map((coast) => ({ coast, points: wrapAround(coast) }));
 
@@ -212,7 +208,7 @@ function shadeBall(size: number, radius: number): Uint8Array {
       const up = (middle - y - 0.5) / radius;
       const towards = Math.sqrt(Math.max(0, 1 - right ** 2 - up ** 2));
       const shade = (1 - (towards * 0.74 - right * 0.45 + up * 0.5)) * 2.1;
-      const tone = Math.floor(shade + DITHER[(y & 3) * 4 + (x & 3)]);
+      const tone = Math.floor(shade + ditherAt(x, y));
       const isRim = NEIGHBOURS.some(([dx, dy]) => !isBall(x + dx, y + dy));
       pixels[y * size + x] = isRim ? RIM : Math.max(0, Math.min(2, tone));
     }

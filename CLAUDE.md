@@ -28,6 +28,9 @@ thinking. PLAN.md has the checklist. Work on one task at a time.
 - `src/storage/`  saving and loading; the only place that knows how data is stored
 - `src/map/`      the map; the only place that imports MapLibre
 - `src/globe/`    the pixel globe, drawn by us on a canvas
+- `src/paper/`    the treasure map behind every page, drawn by us too: the parchment, the
+                  compass, and a trail that keeps clear of words. Mark a new card or icon
+                  that sits right on the paper with `paperMarks`
 - `src/search/`   place search; the only place that calls Nominatim
 - `src/offline/`  the copy of the app that opens without a connection. The build lists
                   its files with `scripts/makeOfflineCopy.mjs`
