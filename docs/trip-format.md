@@ -14,7 +14,7 @@ day with a note.
 | `id` | text | Unique, and made on the device |
 | `name` | text | Never empty |
 | `startDate`, `endDate` | `YYYY-MM-DD`, or null | Both set, or both null for a trip without dates. The end can't be before the start |
-| `ticketMomentPlayed` | true or false | Whether the end-of-trip animation has played |
+| `ticketMomentPlayed` | true or false | Whether the end-of-trip animation has played. Also true for a trip that was already over when it was added |
 
 ## Stops
 | Field | Type | Meaning |

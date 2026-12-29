@@ -62,7 +62,7 @@ export function createTripStore(storage: TextStorage) {
     }
   }
 
-  async function save(change: Change, undoMessage: string | null) {
+  async function save(change: Change, undoMessage: string | null, isQuiet = false) {
     // A failed save leaves changes that are only on screen, so keep those.
     if (!state.saveFailed) await readSaved();
     // Never save over trips we couldn't open.
@@ -77,6 +77,11 @@ export function createTripStore(storage: TextStorage) {
       lastText = text;
     } catch {
       saveFailed = true;
+    }
+    if (isQuiet) {
+      // Undo still goes back to before the last real change, but keeps this one.
+      beforeChange &&= change(beforeChange);
+      return set({ data, saveFailed });
     }
     beforeChange = before;
     set({ data, saveFailed, undoMessage });
@@ -96,6 +101,8 @@ export function createTripStore(storage: TextStorage) {
     /** Makes a change and saves it. Give it a message to offer undo. */
     change: (change: Change, undoMessage: string | null = null) =>
       inTurn(() => save(change, undoMessage)),
+    /** A change nobody made by hand, like "this animation has played". Undo isn't about it. */
+    changeQuietly: (change: Change) => inTurn(() => save(change, null, true)),
     /** Goes back to just before the last change, if nothing has happened since. */
     undo: () => inTurn(() => save((data) => (state.undoMessage && beforeChange) || data, null)),
     forgetUndo: () => set({ undoMessage: null }),

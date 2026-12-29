@@ -96,7 +96,7 @@ const SAMPLES: Sample[] = [
   },
   {
     name: 'Porto',
-    starts: -450,
+    starts: -5,
     days: [
       [
         ['Livraria Lello', 41.1469, -8.6148],
@@ -118,7 +118,8 @@ export function addSampleTrips(data: TripData, on: DateText): TripData {
       ...days.map((places, index): [number, Place[]] => [index + 1, places]),
       [null, maybe],
     ];
-    const trip = addTrip(result, { id: tripId, name, startDate, endDate });
+    // As if each was planned before it began, so the one that just ended gets its ticket moment.
+    const trip = addTrip(result, { id: tripId, name, startDate, endDate }, startDate ?? on);
     return lists.reduce(
       (withPlaces, [day, places]) =>
         places.reduce(

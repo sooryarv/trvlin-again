@@ -66,6 +66,8 @@ export type Scene = {
   view: GlobeView;
   pins: GlobePin[];
   chosenId: string | null;
+  /** A ring that spreads from a pin that just turned into an X. `part` goes from 0 to 1. */
+  ring: { id: string; part: number } | null;
   colors: Colors;
 };
 
@@ -79,7 +81,7 @@ export type PlacedPin = { pin: GlobePin; x: number; y: number };
 export function drawGlobe(
   canvas: CanvasRenderingContext2D,
   mask: CanvasRenderingContext2D,
-  { view, pins, chosenId, colors }: Scene,
+  { view, pins, chosenId, ring, colors }: Scene,
 ): PlacedPin[] {
   const size = canvas.canvas.width;
   const middle = size / 2;
@@ -119,6 +121,9 @@ export function drawGlobe(
       canvas.fillRect(x, Math.floor(home.y + (spot.y - home.y) * part), 1, 1);
     }
   }
+
+  const ringed = placed.find(({ pin }) => pin.id === ring?.id);
+  if (ring && ringed) paintRing(canvas, ringed.spot, ring.part, colors.groups[ringed.pin.group]);
 
   for (const { pin, spot } of placed) {
     const [x, y] = [Math.floor(spot.x), Math.floor(spot.y)];
@@ -251,4 +256,22 @@ function paintBall(
     }
   }
   canvas.putImageData(picture, 0, 0);
+}
+
+/** A ring that grows and loses more and more of its pixels. */
+function paintRing(
+  canvas: CanvasRenderingContext2D,
+  spot: { x: number; y: number },
+  part: number,
+  color: string,
+) {
+  const radius = 5 + 13 * (1 - (1 - part) ** 2);
+  canvas.fillStyle = color;
+  for (let y = -Math.ceil(radius); y <= radius; y++) {
+    for (let x = -Math.ceil(radius); x <= radius; x++) {
+      const isOnRing = Math.abs(Math.hypot(x, y) - radius) < 1;
+      const [left, top] = [Math.floor(spot.x) + x, Math.floor(spot.y) + y];
+      if (isOnRing && ditherAt(left, top) > part) canvas.fillRect(left, top, 1, 1);
+    }
+  }
 }

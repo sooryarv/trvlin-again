@@ -10,6 +10,6 @@ export function useTrips() {
   return useSyncExternalStore(store.subscribe, store.getState, store.getState);
 }
 
-export const { change: changeTrips, undo, forgetUndo } = store;
+export const { change: changeTrips, changeQuietly, undo, forgetUndo } = store;
 export { canBackUp, chooseBackup, saveBackup } from './backup';
 export type { TripState } from './tripStore';
