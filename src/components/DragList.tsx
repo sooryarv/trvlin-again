@@ -28,6 +28,3 @@ export function useRoom(_: Day) {
     lifted: (_stop: Stop): StyleProp<ViewStyle> => null,
   };
 }
-
-/** How far a handle pushes a row's text to the right. */
-export const HANDLE_SPACE = 0;

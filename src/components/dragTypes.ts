@@ -21,6 +21,8 @@ export type DragListProps = {
 
 export type DragHandleProps = {
   stop: Stop;
+  /** Its row is swiped open, so the handle is halfway across, where people scroll. */
+  isOff: boolean;
   /** What the row looks like, for the copy that follows the finger. */
   children: ReactNode;
 };
