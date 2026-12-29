@@ -27,8 +27,12 @@ type Props = {
   /** For a row that opens with a tap as well, so VoiceOver can say so. */
   canTapOpen?: boolean;
   isCurrent?: boolean;
-  onLayout?: (y: number) => void;
+  onLayout?: (height: number) => void;
+  /** On the website, notes about the row that other code can find it by. */
+  data?: Record<string, string>;
   style?: StyleProp<ViewStyle>;
+  /** For the whole row, with the buttons behind it. */
+  outerStyle?: StyleProp<ViewStyle>;
   children: ReactNode;
 };
 
@@ -46,7 +50,9 @@ export function SwipeRow({
   canTapOpen = false,
   isCurrent = false,
   onLayout,
+  data,
   style,
+  outerStyle,
   children,
 }: Props) {
   const colors = useColors();
@@ -107,8 +113,9 @@ export function SwipeRow({
     <View
       ref={row}
       {...swiping}
-      onLayout={({ nativeEvent }) => onLayout?.(nativeEvent.layout.y)}
-      style={[styles.row, styles.upAndDown]}
+      {...{ dataSet: data }}
+      onLayout={({ nativeEvent }) => onLayout?.(nativeEvent.layout.height)}
+      style={[styles.row, styles.upAndDown, outerStyle]}
     >
       <View
         style={[

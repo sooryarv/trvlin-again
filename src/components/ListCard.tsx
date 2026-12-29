@@ -7,16 +7,26 @@ type Props = {
   title: string;
   /** Small text beside the title. */
   note?: string;
+  /** On the website, notes about the card that other code can find it by. */
+  data?: Record<string, string>;
+  /** Told how far down the card its list begins. */
+  onListStart?: (y: number) => void;
   children: ReactNode;
 };
 
 /** A titled card with a list in it. Rows reach both edges, so they set themselves in. */
-export function ListCard({ title, note, children }: Props) {
+export function ListCard({ title, note, data, onListStart, children }: Props) {
   const colors = useColors();
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
-      <View style={[styles.heading, { borderColor: colors.line }]}>
+    <View
+      {...{ dataSet: data }}
+      style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}
+    >
+      <View
+        onLayout={({ nativeEvent: { layout } }) => onListStart?.(layout.y + layout.height)}
+        style={[styles.heading, { borderColor: colors.line }]}
+      >
         <Text role="heading" aria-level={2} style={[text.title, { color: colors.text }]}>
           {title}
         </Text>

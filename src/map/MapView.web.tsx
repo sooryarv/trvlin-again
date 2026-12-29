@@ -3,14 +3,16 @@ import './mapView.css';
 
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { spacing, text, useColors } from '@/theme';
+import { useColors } from '@/theme';
 import type { Colors } from '@/theme';
 
-import { createMap } from './createMap';
-import type { MapHandle } from './createMap';
+import type { createMap, MapHandle } from './createMap';
+import { growSmallMap } from './growSmallMap';
+import { loadMapCode } from './loadMapCode';
 import type { MapStop, MapViewProps } from './types';
+import { whenBack } from './whenBack';
 
 const NO_STOPS: MapStop[] = [];
 
@@ -36,36 +38,69 @@ export function MapView({
   isTrail = true,
   chosenId = null,
   covered = 0,
+  coveredTop = 0,
   leastCovered = covered,
   onChoose,
+  failure,
   children,
 }: MapViewProps) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapHandle>(null);
   const [failed, setFailed] = useState(false);
+  /** Goes up by one each time the map is started again. */
+  const [attempt, setAttempt] = useState(0);
   const colors = useColors();
 
   // These read the newest props without redrawing the whole map when they change.
-  const opening = useEffectEvent(() => ({
-    stops,
-    isTrail,
-    covered,
-    colors,
-    textScale: textScale(),
-  }));
   const choose = useEffectEvent((stop: MapStop) => onChoose?.(stop));
+  const start = useEffectEvent((create: typeof createMap) => {
+    if (!container.current) return;
+    let showFullMap = () => {};
+    const handle = create(container.current, {
+      stops,
+      isTrail,
+      covered,
+      coveredTop,
+      colors,
+      textScale: textScale(),
+      onChoose: (stop) => choose(stop),
+      onReady: () => {
+        setFailed(false);
+        showFullMap();
+      },
+      onFail: () => {
+        setFailed(true);
+        showFullMap();
+      },
+      onBlank: setFailed,
+    });
+    handle.showStops(stops, isTrail);
+    handle.choose(chosenId);
+    map.current = handle;
+    showFullMap = growSmallMap(container.current, handle.view());
+  });
 
   useEffect(() => {
-    if (!container.current) return;
-    const handle = createMap(container.current, {
-      ...opening(),
-      onChoose: (stop) => choose(stop),
-      onReady: () => setFailed(false),
-      onFail: () => setFailed(true),
-    });
-    map.current = handle;
-    return () => handle.remove();
-  }, []);
+    let isGone = false;
+    loadMapCode().then(
+      (code) => {
+        if (!isGone) start(code.createMap);
+      },
+      () => setFailed(true),
+    );
+    return () => {
+      isGone = true;
+      map.current?.remove();
+      map.current = null;
+    };
+  }, [attempt]);
+
+  function tryAgain() {
+    setFailed(false);
+    setAttempt((before) => before + 1);
+  }
+  const back = useEffectEvent(tryAgain);
+  useEffect(() => (failed ? whenBack(() => back()) : undefined), [failed]);
 
   // In this order, so a new day is framed for the space it's about to have.
   useEffect(() => map.current?.setCovered(covered), [covered]);
@@ -90,31 +125,12 @@ export function MapView({
           } as CSSProperties
         }
       />
-      {failed ? (
-        <View
-          style={[
-            styles.message,
-            { backgroundColor: colors.background, paddingBottom: covered + spacing.l },
-          ]}
-        >
-          <Text role="alert" style={[text.body, styles.messageText, { color: colors.text }]}>
-            The map couldn’t load. Check your connection, then refresh the page.
-          </Text>
-        </View>
-      ) : (
-        children
-      )}
+      {failed && failure?.(tryAgain)}
+      {children}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  message: {
-    ...StyleSheet.absoluteFill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.l,
-  },
-  messageText: { textAlign: 'center' },
 });

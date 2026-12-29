@@ -63,29 +63,28 @@ The plan is a list, and the map helps from the corner.
 - [x] Add a place by name only, like "Dinner with Ana". It has no pin.
 - [x] Give a place without a pin a location, by searching for it: tap the place, then
       "Add a pin". It keeps the name you gave it.
-- [ ] Small map in the lower right corner. It follows the day you're reading and
-      shows search results while you search. The whole map is one button.
-      Its credit is short and sits just under the map: "© OpenMapTiles
-      OpenStreetMap", each a link. Search results already have their own credit line.
+- [x] Small map in the lower right corner. It follows the day you're reading, and a
+      day without pins keeps the one before it. The whole map is one button. It steps
+      aside while you search and makes room for the Undo message. Its credit is short
+      and sits just under the map: "© OpenMapTiles", "© OpenStreetMap", each a link.
       *Check: every place and "Add" button can be scrolled clear of it.*
-      *Also needed: tighter framing and smaller pins, which overlap at this size,
-      and the credit rule in `CLAUDE.md` updated to allow the short version.*
-- [ ] Pixel look for the small map, like a 16-bit adventure game: sand, sea, parks,
+- [x] Pixel look for the small map, like a 16-bit adventure game: sand, sea, parks,
       main roads, the dashed trail and a dot for each stop. No little objects. It's
-      drawn from the live map, by day and night, and fades into the detailed map as
-      it opens.
+      drawn from the live map, by day and night. A new day appears a few pixels at a
+      time.
       *Check: a few different cities are easy to recognise, and scrolling the list
       stays smooth.*
 - [x] Full-screen map with numbered pins, the dashed trail and a way to switch
-      days. It replaces the tap-to-get-a-location test. Until the small map
-      exists, a "Map" button on the trip opens it.
+      days. It replaces the tap-to-get-a-location test.
 - [x] The whole trip as a list you can pull up over the map. It rests as a strip at
       the bottom, at half the screen, or nearly full, and remembers where you left
       it until the app closes. Each day is its own card. Scroll to a day and the map
       shows it. Tap a place or its pin and both stand out.
       *Check: dragging the pane, scrolling the list and moving the map never fight
       over one finger.*
-- [ ] Tap the small map to open the full-screen one, and take away the button.
+- [x] Tap the small map to open the full-screen one, on the same day. It grows until
+      its stops are where the full map's pins are, then fades into it. The "Map" button
+      is gone.
 - [x] Trail length for the day, updating as you reorder.
 - [x] Move a place to another day or to Maybe; remove it with undo.
 - [x] Reorder with "Move up" and "Move down".
@@ -93,8 +92,10 @@ The plan is a list, and the map helps from the corner.
       the list over the map. Undo covers both.
       *Check: swiping sideways never fights with scrolling.*
 - [x] Rename a place.
-- [ ] Reorder by dragging a three-line handle on the left, on the trip page and in
-      the list over the map. The small map hides while you drag.
+- [x] Reorder by dragging a three-line handle on the left, on the trip page and in
+      the list over the map. Drag to another day too, or to one with nothing on it. The
+      other places move apart, and a dashed outline shows where it lands. Holding a
+      place at the edge scrolls the list. The small map hides while you drag.
       *Check: scrolling and dragging never fight over one finger.*
 
 ## 5. Make it feel like an expedition
@@ -112,7 +113,10 @@ The plan is a list, and the map helps from the corner.
       the top of the trip list. It plays on the first visit, a tap skips it, and
       Reduce Motion gets a simple fade.
       *Check: no jump or flash as the welcome becomes the trip list.*
-- [ ] Clear empty and offline messages. Search already says what went wrong.
+- [x] Clear empty and offline messages. A new trip says where to start. Without a
+      connection, your pins and trail stay on both maps. The full map says what's
+      wrong with a "Try again" button, and both maps retry by themselves once you're
+      back online. Search already says what went wrong.
 - [ ] Apple design review: check every screen against the HIG, including
       VoiceOver, larger text, contrast and Reduce Motion.
 - [x] Home Screen icon, plus export and import of trips as a backup file.
@@ -174,6 +178,10 @@ without help, close Safari, and find it still there.
 | Apple's guidelines first, theme second | Feels familiar straight away, and carries over to the app | Less room for decoration; may feel a little foreign on Android |
 | Real Apple controls only in the later app | Imitations on the web look slightly off and age badly | The web version looks simpler than the app will |
 | Buttons before dragging | Works for everyone, and is a safety net | Two ways to do one thing |
+| Dragging is our own code | The ready-made drag tools don't promise to work on the website, and ours is small enough to explain | We have to test it ourselves. The phone app will use Apple's own |
+| The small map is the real map, read once and repainted as pixels | It works for any city, and nothing has to be drawn by hand | A second, hidden map uses some memory while a trip is open |
+| The map's code loads after the plan | It's almost half the app. The list never waits for it | The small map shows your stops on plain sand for a moment |
+| Every screen's code loads at the start | Opening a screen for the first time used to flash blank for 0.3 seconds | 7 KB more on the first visit, about 2% |
 | A pin keeps your name for the place | "Dinner with Ana" says more than the restaurant's name | The plan doesn't say which restaurant the pin is on |
 | Swipe left only for Move and Remove | It's how iPhone apps delete. We tried both ways, and the same buttons on both sides felt odd | Swiping right does nothing for now. That leaves it free for something else |
 | No quick delete with one long swipe | Places are easy to remove by accident, and Remove is only one more tap | One tap slower than Mail |
@@ -196,7 +204,8 @@ The dashed trail is a straight line between stops, not walking directions.
    Start with MiniSearch, a small free search library that forgives typos. First
    test: list 30 real places in one city and count how many OpenStreetMap has. If
    it's weak on restaurants, try Overture Maps, another open set of places. If we
-   ever need the whole world, run our own copy of Photon.
+   ever need the whole world, run our own copy of Photon. Show the results on the
+   small map too.
 4. Supabase accounts: a Postgres database where each person can only read their
    own trips, then sync, then planning with friends
 5. Photos on the map, placed by the location saved in each photo. They come after

@@ -5,6 +5,12 @@ export type Coordinates = { latitude: number; longitude: number };
 /** A place to pin on the map. */
 export type MapStop = Coordinates & { id: string; name: string };
 
+export type SmallMapProps = {
+  stops: MapStop[];
+  /** Whether these are one day's stops, joined by a dashed trail. */
+  isTrail: boolean;
+};
+
 export type MapViewProps = {
   /** Pinned in this order. The map moves to show them all whenever they change. */
   stops?: MapStop[];
@@ -14,6 +20,8 @@ export type MapViewProps = {
   chosenId?: string | null;
   /** How much of the bottom is behind something else, in points. Pins are framed above it. */
   covered?: number;
+  /** The same for the top, like a row of buttons. This one can't change later. */
+  coveredTop?: number;
   /**
    * The least that's ever covered, if that changes. The map credit sits just above
    * it. The map data's licence lets the credit be covered later, but people have to
@@ -22,6 +30,8 @@ export type MapViewProps = {
   leastCovered?: number;
   /** Called when someone taps a pin. */
   onChoose?: (stop: MapStop) => void;
+  /** Shown on top when the map couldn't load, with a way to try again. Pins stay where they were. */
+  failure?: (tryAgain: () => void) => ReactNode;
   /** Shown on top of the map. */
   children?: ReactNode;
 };

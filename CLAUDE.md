@@ -48,7 +48,11 @@ A lint rule enforces this, so storage or maps can be swapped in one folder.
   second. Repeated searches use the answer we have, and requests say which site is
   asking. Nominatim's rules: https://operations.osmfoundation.org/policies/nominatim/
 - Show the map credit (OpenFreeMap, OpenMapTiles, OpenStreetMap) in full when a map
-  first opens. A pane may slide over it, if lowering the pane shows it again.
+  first opens. A pane may slide over it, if lowering the pane shows it again. The
+  small corner map has room for only the two we must show: OpenMapTiles and
+  OpenStreetMap, as links right under it.
+- MapLibre is large, so load it only through `src/map/loadMapCode.ts`. The rest of the
+  app never waits for it.
 - No secrets in the repo.
 
 ## Design

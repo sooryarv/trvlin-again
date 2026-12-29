@@ -6,22 +6,22 @@ import { hasLocation } from '@/trips';
 import type { Stop } from '@/trips';
 
 import { ActionSheet } from './ActionSheet';
-import { dayName } from './dayNames';
+import { dayInAddress, dayName } from './dayNames';
 import type { Day } from './dayNames';
+import { DragHandle, HANDLE_SPACE, useRoom } from './DragList';
 import { DayIcon, TrashIcon } from './icons';
 import { ListCard } from './ListCard';
-import { otherDays, removePlace } from './placeActions';
+import { otherDays, removePlace, upAndDown } from './placeActions';
 import { StopBadge } from './StopBadge';
 import { SwipeRow } from './SwipeRow';
 
 type Props = {
-  title: string;
+  day: Day;
   /** Small text beside the title, like the date and the trail length. */
   note: string;
   stops: Stop[];
   /** Every day of the trip, for moving a place to another one. */
   days: Day[];
-  isMaybe?: boolean;
   /** The place picked on the map, if there is one. */
   chosenId?: string | null;
   /** Leave this out for a list that's only for reading. */
@@ -30,25 +30,27 @@ type Props = {
   /** The place that's swiped open. There's one at most, even across days. */
   swipedId: string | null;
   onSwipe: (id: string | null) => void;
-  /** Told how far down the section each place is. */
-  onRowLayout?: (stop: Stop, y: number) => void;
+  /** Told how far down the section its places begin, and how tall each one is. */
+  onListStart?: (y: number) => void;
+  onRowLayout?: (stop: Stop, height: number) => void;
 };
 
 /** One day of a trip, or Maybe, as a card: its places in order, and a line for adding more. */
 export function DaySection({
-  title,
+  day,
   note,
   stops,
   days,
-  isMaybe = false,
   chosenId = null,
   onAdd,
   onChoose,
   swipedId,
   onSwipe,
+  onListStart,
   onRowLayout,
 }: Props) {
   const colors = useColors();
+  const room = useRoom(day);
   const [moving, setMoving] = useState<Stop | null>(null);
   // Only places with a pin count, so the numbers match the map.
   const pinned = stops.filter(hasLocation).map(({ id }) => id);
@@ -62,51 +64,61 @@ export function DaySection({
   }
 
   return (
-    <ListCard title={title} note={note}>
-      {stops.map((stop, index) => (
-        <SwipeRow
-          key={stop.id}
-          isOpen={stop.id === swipedId}
-          onSwipe={(isOpen) => onSwipe(isOpen ? stop.id : null)}
-          actions={[
-            {
-              label: 'Move',
-              accessibilityLabel: `Move ${stop.name} to another day`,
-              icon: DayIcon,
-              onPress: () => setMoving(stop),
-            },
-            {
-              label: 'Remove',
-              accessibilityLabel: `Remove ${stop.name} from the trip`,
-              icon: TrashIcon,
-              onPress: () => removePlace(stop),
-              isDestructive: true,
-            },
-          ]}
-          isCurrent={stop.id === chosenId}
-          canTapOpen={stop.id === chosenId}
-          onPress={() => press(stop)}
-          onLayout={(y) => onRowLayout?.(stop, y)}
-          style={[
-            styles.row,
-            { borderColor: colors.line },
-            // The edge of the card already ends the list.
-            !onAdd && index === stops.length - 1 && styles.last,
-            stop.id === chosenId && [styles.chosen, { backgroundColor: colors.background }],
-          ]}
-        >
-          <StopBadge number={pinned.indexOf(stop.id) + 1} isMaybe={isMaybe} />
-          <View style={styles.words}>
-            <Text style={[stop.id === chosenId ? text.headline : text.body, { color: colors.text }]}>
-              {stop.name}
-            </Text>
-            {!hasLocation(stop) && (
-              <Text style={[text.footnote, { color: colors.secondaryText }]}>No pin</Text>
-            )}
-          </View>
-        </SwipeRow>
-      ))}
-      {onAdd && <AddLine to={title} onAdd={onAdd} />}
+    <ListCard
+      title={dayName(day)}
+      note={note}
+      data={{ day: dayInAddress(day) }}
+      onListStart={onListStart}
+    >
+      {stops.map((stop, index) => {
+        const label = (
+          <PlaceLabel
+            stop={stop}
+            number={pinned.indexOf(stop.id) + 1}
+            isChosen={stop.id === chosenId}
+          />
+        );
+        return (
+          <SwipeRow
+            key={stop.id}
+            data={{ stop: stop.id }}
+            isOpen={stop.id === swipedId}
+            onSwipe={(isOpen) => onSwipe(isOpen ? stop.id : null)}
+            actions={[
+              {
+                label: 'Move',
+                accessibilityLabel: `Move ${stop.name}`,
+                icon: DayIcon,
+                onPress: () => setMoving(stop),
+              },
+              {
+                label: 'Remove',
+                accessibilityLabel: `Remove ${stop.name} from the trip`,
+                icon: TrashIcon,
+                onPress: () => removePlace(stop),
+                isDestructive: true,
+              },
+            ]}
+            isCurrent={stop.id === chosenId}
+            canTapOpen={stop.id === chosenId}
+            onPress={() => press(stop)}
+            onLayout={(height) => onRowLayout?.(stop, height)}
+            outerStyle={[room.before(index), room.lifted(stop)]}
+            style={[
+              styles.row,
+              { borderColor: colors.line },
+              // The edge of the card already ends the list.
+              !onAdd && index === stops.length - 1 && styles.last,
+              stop.id === chosenId && [styles.chosen, { backgroundColor: colors.background }],
+            ]}
+          >
+            <DragHandle stop={stop}>{label}</DragHandle>
+            {label}
+          </SwipeRow>
+        );
+      })}
+      <View style={room.before(stops.length)} />
+      {onAdd && <AddLine to={dayName(day)} isFirst={stops.length === 0} onAdd={onAdd} />}
       {!onAdd && stops.length === 0 && (
         <Text style={[text.body, styles.nothing, { color: colors.secondaryText }]}>
           No places yet
@@ -115,7 +127,7 @@ export function DaySection({
       {moving && (
         <ActionSheet
           title={`Move ${moving.name}`}
-          actions={otherDays(moving, days, dayName)}
+          actions={[...upAndDown(moving, stops.length), ...otherDays(moving, days, dayName)]}
           onClose={() => setMoving(null)}
         />
       )}
@@ -123,8 +135,36 @@ export function DaySection({
   );
 }
 
+type LabelProps = { stop: Stop; number: number; isChosen: boolean };
+
+/** A place's mark and name. */
+function PlaceLabel({ stop, number, isChosen }: LabelProps) {
+  const colors = useColors();
+
+  return (
+    <>
+      <StopBadge number={number} isMaybe={stop.day === null} />
+      <View style={styles.words}>
+        <Text style={[isChosen ? text.headline : text.body, { color: colors.text }]}>
+          {stop.name}
+        </Text>
+        {!hasLocation(stop) && (
+          <Text style={[text.footnote, { color: colors.secondaryText }]}>No pin</Text>
+        )}
+      </View>
+    </>
+  );
+}
+
+type AddLineProps = {
+  to: string;
+  /** There's nothing above it to line up with. */
+  isFirst: boolean;
+  onAdd: (name: string) => void;
+};
+
 /** Type a name and press return. The line stays ready for the next one. */
-function AddLine({ to, onAdd }: { to: string; onAdd: (name: string) => void }) {
+function AddLine({ to, isFirst, onAdd }: AddLineProps) {
   const colors = useColors();
   const [name, setName] = useState('');
 
@@ -135,7 +175,7 @@ function AddLine({ to, onAdd }: { to: string; onAdd: (name: string) => void }) {
 
   return (
     <View style={styles.addRow}>
-      <View style={styles.indent} />
+      {!isFirst && <View style={styles.indent} />}
       <TextInput
         aria-label={`Add a place to ${to}`}
         placeholder="Add by name"
@@ -171,7 +211,7 @@ const styles = StyleSheet.create({
   nothing: { paddingVertical: spacing.m, marginHorizontal: spacing.m },
   words: { flex: 1 },
   addRow: { flexDirection: 'row', gap: spacing.m, marginHorizontal: spacing.m },
-  // As wide as a badge, so the line starts under the names.
-  indent: { width: textSize(28) },
+  // As wide as a handle and a badge, so the line starts under the names.
+  indent: { marginLeft: HANDLE_SPACE, width: textSize(28) },
   add: { flex: 1, minHeight: MIN_TOUCH + spacing.xs },
 });

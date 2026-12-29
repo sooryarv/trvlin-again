@@ -4,6 +4,8 @@ import { darkGlobeColors, lightGlobeColors } from './globeColors';
 import type { GlobeColors } from './globeColors';
 import { darkMapColors, lightMapColors } from './mapColors';
 import type { MapColors } from './mapColors';
+import { darkPixelMapColors, lightPixelMapColors } from './pixelMapColors';
+import type { PixelMapColors } from './pixelMapColors';
 
 /** Colours are named by their job, not their look, so both modes can share them. */
 export type Colors = {
@@ -22,6 +24,8 @@ export type Colors = {
   globe: GlobeColors;
   /** What the map is drawn with. */
   map: MapColors;
+  /** What the small map in the corner is painted with. */
+  pixelMap: PixelMapColors;
 };
 
 /** Ink on parchment. The two backgrounds are repeated in `public/index.html`. */
@@ -36,6 +40,7 @@ export const lightColors: Colors = {
   groups: { now: '#B3261E', upcoming: '#1F6266', possible: '#8A5A00', past: '#2A2622' },
   globe: lightGlobeColors,
   map: lightMapColors,
+  pixelMap: lightPixelMapColors,
 };
 
 /** The same map by lantern light: warm darks, never pure black. */
@@ -50,6 +55,7 @@ export const darkColors: Colors = {
   groups: { now: '#F58B80', upcoming: '#7CC4C0', possible: '#E3B55B', past: '#F3EAD9' },
   globe: darkGlobeColors,
   map: darkMapColors,
+  pixelMap: darkPixelMapColors,
 };
 
 /** The colours for the phone's current light or dark setting. */

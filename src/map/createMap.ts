@@ -1,16 +1,16 @@
-import { getVersion, LngLatBounds, Map, Marker, setWorkerUrl } from 'maplibre-gl';
+import { LngLatBounds, Map, Marker, setWorkerUrl } from 'maplibre-gl';
 import type { GeoJSONSource } from 'maplibre-gl';
 
 import type { Colors } from '@/theme';
 
+import type { FlatView } from './flatView';
 import { mapStyle, START_VIEW, TRAIL } from './mapStyle';
 import { trailBetween } from './trail';
 import type { Coordinates, MapStop } from './types';
+import { whenBack } from './whenBack';
+import { WORKER_URL } from './workerUrl';
 
-// MapLibre prepares tiles in a background worker, so the map stays smooth while
-// you move it. The worker is a separate file, copied into `public/` on install.
-// The version stops browsers from reusing an old copy after an update.
-setWorkerUrl(`/maplibre-gl-worker.mjs?v=${getVersion()}`);
+setWorkerUrl(WORKER_URL);
 
 type Options = {
   /** The map opens with all of these in view. */
@@ -21,10 +21,14 @@ type Options = {
   isTrail: boolean;
   /** How much of the bottom is behind something else. */
   covered: number;
+  /** The same for the top. */
+  coveredTop: number;
   onChoose: (stop: MapStop) => void;
   onReady: () => void;
   /** The map never appeared, so there's nothing to look at. */
   onFail: () => void;
+  /** Whether there's only empty paper to look at, because this part of the map didn't arrive. */
+  onBlank: (isBlank: boolean) => void;
 };
 
 /** What the rest of `src/map` can ask a map to do. */
@@ -35,12 +39,14 @@ export type MapHandle = {
   setCovered: (covered: number) => void;
   /** Switches between the day and night maps, without moving the view. */
   setColors: (colors: Colors) => void;
+  /** What it's looking at. */
+  view: () => FlatView;
   remove: () => void;
 };
 
 /** Draws a map inside an element. */
 export function createMap(container: HTMLElement, options: Options): MapHandle {
-  const { textScale } = options;
+  const { textScale, coveredTop } = options;
   let { stops, covered } = options;
   let shownColors = options.colors;
   let trail = trailBetween(options.isTrail ? options.stops : []);
@@ -67,6 +73,7 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
       choose: nothing,
       setCovered: nothing,
       setColors: nothing,
+      view: () => START_VIEW,
       remove: nothing,
     };
   }
@@ -82,12 +89,17 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
   /** Shows every stop in the part of the map that isn't covered. */
   function frame(move: 'jump' | 'glide' | 'fly') {
     if (stops.length === 0) return;
-    const room = container.clientHeight - covered;
+    const room = container.clientHeight - covered - coveredTop;
     // Space for the pins, but never so much that a short map has no room left.
     const padding = Math.min(56, room / 4);
     const bounds = boundsOf(stops);
     const options = {
-      padding: { top: padding, left: padding, right: padding, bottom: padding + covered },
+      padding: {
+        top: padding + coveredTop,
+        left: padding,
+        right: padding,
+        bottom: padding + covered,
+      },
       // Never so close that a single stop loses its surroundings.
       maxZoom: 15,
     };
@@ -106,9 +118,10 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
   const drawTrail = () => map.getSource<GeoJSONSource>(TRAIL)?.setData(trail);
   map.on('style.load', drawTrail);
 
-  // One missing tile is fine. Not reaching the map data at all is not.
+  // One missing tile is fine. Not reaching the map data at all, or seeing nothing, is not.
   let isReady = false;
   let hasFailed = false;
+  let isMissingTiles = false;
   map.on('load', () => {
     // MapLibre also says "load" after giving up on the map data.
     if (hasFailed) return;
@@ -117,10 +130,23 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
   });
   map.on('error', (event) => {
     console.warn('Map problem:', event.error?.message);
-    if (!isReady && !('tile' in event)) {
+    if ('tile' in event) {
+      isMissingTiles = true;
+    } else if (!isReady) {
       hasFailed = true;
       options.onFail();
     }
+  });
+  map.on('idle', () => {
+    if (!isReady) return;
+    const isDrawn = () => map.queryRenderedFeatures().some(({ source }) => source !== TRAIL);
+    options.onBlank(isMissingTiles && !isDrawn());
+  });
+  // MapLibre doesn't ask again for tiles that failed, so start the drawing over.
+  const stopWaiting = whenBack(() => {
+    if (!isMissingTiles) return;
+    isMissingTiles = false;
+    map.setStyle(mapStyle({ colors: shownColors, trail, textScale }), { diff: false });
   });
 
   const place = (element: HTMLElement, { latitude, longitude }: Coordinates) =>
@@ -159,9 +185,10 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
       const isInSight =
         x > edge &&
         x < container.clientWidth - edge &&
-        y > edge &&
+        y > edge + coveredTop &&
         y < container.clientHeight - covered - edge;
-      if (!isInSight) map.easeTo({ center: marker.getLngLat(), offset: [0, -covered / 2] });
+      if (!isInSight)
+        map.easeTo({ center: marker.getLngLat(), offset: [0, (coveredTop - covered) / 2] });
     },
     setCovered(next) {
       // When almost nothing shows, moving the map would only be a distraction.
@@ -177,7 +204,14 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
       shownColors = colors;
       map.setStyle(mapStyle({ colors, trail, textScale }));
     },
-    remove: () => map.remove(),
+    view() {
+      const { lat: latitude, lng: longitude } = map.getCenter();
+      return { latitude, longitude, zoom: map.getZoom() };
+    },
+    remove() {
+      stopWaiting();
+      map.remove();
+    },
   };
 }
 

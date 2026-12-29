@@ -14,8 +14,8 @@ type Props = {
   right?: ReactNode;
   /** For scrolling to a part of the page. */
   scroller?: Ref<Scroller>;
-  /** Told how far down the page someone is, each time it comes to rest. */
-  onScroll?: (y: number) => void;
+  /** Told how far down the page someone is, and how much of it they see, while it scrolls. */
+  onScroll?: (y: number, viewport: number) => void;
 };
 
 /** A page that scrolls, with room for the notch and the Home bar. */
@@ -33,10 +33,14 @@ export function Screen({ children, left, right, scroller, onScroll }: Props) {
       )}
       <ScrollView
         ref={scroller}
-        onScroll={(event) => onScroll?.(event.nativeEvent.contentOffset.y)}
+        scrollEventThrottle={50}
+        onScroll={({ nativeEvent: { contentOffset, layoutMeasurement } }) =>
+          onScroll?.(contentOffset.y, layoutMeasurement.height)
+        }
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.width,
+          styles.page,
           { paddingTop: left || right ? spacing.s : spacing.xl },
           { paddingBottom: insets.bottom + BOTTOM_SPACE },
         ]}
@@ -48,13 +52,17 @@ export function Screen({ children, left, right, scroller, onScroll }: Props) {
 }
 
 /** Lets the last thing on a page scroll clear of the undo message. */
-const BOTTOM_SPACE = 96;
+export const BOTTOM_SPACE = 96;
+
+/** Keeps lines a comfortable length on an iPad or computer. */
+export const PAGE_WIDTH = 640;
 
 const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: spacing.s },
   screen: { flex: 1 },
-  // The limit keeps lines a comfortable length on an iPad or computer.
-  width: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: spacing.m },
+  // At least as tall as the screen, so something can sit at its bottom.
+  page: { flexGrow: 1 },
+  width: { width: '100%', maxWidth: PAGE_WIDTH, alignSelf: 'center', paddingHorizontal: spacing.m },
   bar: {
     flexDirection: 'row',
     justifyContent: 'space-between',

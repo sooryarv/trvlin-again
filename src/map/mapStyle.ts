@@ -1,15 +1,12 @@
 import type { Feature, LineString } from 'geojson';
-import type {
-  ExpressionSpecification,
-  FilterSpecification,
-  LayerSpecification,
-  StyleSpecification,
-} from 'maplibre-gl';
+import type { ExpressionSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl';
 
 import type { Colors, MapColors } from '@/theme';
 
+import { both, kind, notInTunnel } from './filters';
+
 /** The map's data and lettering: OpenFreeMap, which is free and needs no key. */
-const OPEN_FREE_MAP = 'https://tiles.openfreemap.org';
+export const OPEN_FREE_MAP = 'https://tiles.openfreemap.org';
 
 /** Where the map opens until there are trips to show. */
 export const START_VIEW = { longitude: -9.1393, latitude: 38.7223, zoom: 12 };
@@ -65,15 +62,6 @@ export function mapStyle({ colors, trail, textScale }: Look): StyleSpecification
 const byZoom = (...stops: (number | ExpressionSpecification)[]) =>
   ['interpolate', ['exponential', 1.5], ['zoom'], ...stops] as ExpressionSpecification;
 
-/** Only features of these kinds, using the map data's own class names. */
-const kind = (...classes: string[]): ExpressionSpecification => [
-  'in',
-  ['get', 'class'],
-  ['literal', classes],
-];
-const both = (...filters: ExpressionSpecification[]) => ['all', ...filters] as FilterSpecification;
-
-const notInTunnel: ExpressionSpecification = ['!=', ['get', 'brunnel'], 'tunnel'];
 const round = { 'line-cap': 'round', 'line-join': 'round' } as const;
 
 function ground(map: MapColors): LayerSpecification[] {
@@ -87,15 +75,7 @@ function ground(map: MapColors): LayerSpecification[] {
       'source-layer': 'landcover',
       filter: kind('grass', 'wood', 'wetland', 'sand', 'ice'),
       paint: {
-        'fill-color': [
-          'match',
-          ['get', 'class'],
-          'sand',
-          map.sand,
-          'ice',
-          map.ice,
-          map.park,
-        ],
+        'fill-color': ['match', ['get', 'class'], 'sand', map.sand, 'ice', map.ice, map.park],
       },
     },
     {

@@ -6,6 +6,7 @@ import { forgetUndo, undo, useTrips } from '@/storage';
 import { spacing, text, useColors } from '@/theme';
 
 import { Button } from './Button';
+import { setToastHeight } from './toastHeight';
 
 /** Long enough to read, reach for and change your mind. */
 const SHOW_FOR = 10_000;
@@ -26,6 +27,11 @@ export function Toast() {
     // A new change restarts the clock, even when the message is the same.
   }, [undoMessage, data]);
 
+  const isShown = saveFailed || undoMessage !== null;
+  useEffect(() => {
+    if (!isShown) setToastHeight(0);
+  }, [isShown]);
+
   const message = saveFailed
     ? 'Your last change isn’t saved. This device may be full.'
     : undoMessage;
@@ -33,7 +39,10 @@ export function Toast() {
   return (
     <View role="status" style={[styles.area, { bottom: insets.bottom + spacing.m }]}>
       {message && (
-        <View style={[styles.toast, { backgroundColor: colors.card, borderColor: colors.line }]}>
+        <View
+          onLayout={({ nativeEvent }) => setToastHeight(nativeEvent.layout.height)}
+          style={[styles.toast, { backgroundColor: colors.card, borderColor: colors.line }]}
+        >
           <Text style={[text.body, styles.message, { color: colors.text }]}>{message}</Text>
           {undoMessage && <Button label="Undo" bold onPress={undo} />}
         </View>
