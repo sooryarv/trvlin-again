@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { findPlaces } from './findPlaces';
-import type { FoundPlace } from './types';
+import { SearchError } from './types';
+import type { FoundPlace, Problem } from './types';
 
 export type PlaceSearch =
   | { status: 'off' }
   | { status: 'searching'; words: string }
-  | { status: 'failed'; words: string }
+  | { status: 'failed'; words: string; problem: Problem; code?: number }
   | { status: 'done'; words: string; places: FoundPlace[] };
 
 /** One search at a time. A new one, or leaving, drops the one before it. */
@@ -23,8 +24,10 @@ export function usePlaceSearch() {
     let result: PlaceSearch;
     try {
       result = { status: 'done', words, places: await findPlaces(words, mine.signal) };
-    } catch {
-      result = { status: 'failed', words };
+    } catch (error) {
+      const { problem, code } =
+        error instanceof SearchError ? error : new SearchError('unreadable');
+      result = { status: 'failed', words, problem, code };
     }
     if (!mine.signal.aborted) setSearch(result);
   }

@@ -27,8 +27,22 @@ test('asking the same thing twice only bothers the server once', async () => {
 
 test('a busy or broken server is an error, and trying again asks again', async () => {
   photon.mockResolvedValueOnce({ ok: false, status: 429 });
-  await expect(findPlaces('castle', signal())).rejects.toThrow('429');
+  await expect(findPlaces('castle', signal())).rejects.toMatchObject({
+    problem: 'refused',
+    code: 429,
+  });
   await expect(findPlaces('castle', signal())).resolves.toEqual([]);
+});
+
+test('it can tell no connection from an answer that makes no sense', async () => {
+  const problemWith = (words: string) =>
+    findPlaces(words, signal()).catch((error: { problem: string }) => error.problem);
+  photon.mockRejectedValueOnce(new TypeError('Load failed'));
+  expect(await problemWith('no signal')).toBe('unreachable');
+  photon.mockResolvedValueOnce({ ok: true, json: async () => JSON.parse('<html>') });
+  expect(await problemWith('a web page')).toBe('unreadable');
+  photon.mockResolvedValueOnce({ ok: true, json: async () => ({ message: 'hello' }) });
+  expect(await problemWith('not a list')).toBe('unreadable');
 });
 
 test('it stops waiting after ten seconds, or when someone cancels', async () => {
@@ -41,11 +55,11 @@ test('it stops waiting after ten seconds, or when someone cancels', async () => 
   );
   const slow = findPlaces('slow', signal());
   jest.advanceTimersByTime(10_000);
-  await expect(slow).rejects.toThrow('stopped');
+  await expect(slow).rejects.toMatchObject({ problem: 'slow' });
 
   const person = new AbortController();
   const cancelled = findPlaces('cancelled', person.signal);
   person.abort();
-  await expect(cancelled).rejects.toThrow('stopped');
+  await expect(cancelled).rejects.toThrow();
   jest.useRealTimers();
 });

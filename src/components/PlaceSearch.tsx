@@ -168,12 +168,23 @@ function Results({ search, whereIs, onChoose, onRetry }: ResultsProps) {
 
 function messageFor(search: ResultsProps['search']): string {
   if (search.status === 'searching') return 'Searching…';
-  if (search.status === 'failed') {
-    return 'Search isn’t working right now. Check your connection, or try again in a minute.';
-  }
+  if (search.status === 'failed') return `${whyItFailed(search)} You can try again in a minute.`;
   return search.places.length > 0
     ? count(search.places.length, 'place')
     : `Nothing found for “${search.words}”. Check the spelling, or add the city.`;
+}
+
+function whyItFailed({ problem, code }: Extract<Search, { status: 'failed' }>): string {
+  switch (problem) {
+    case 'unreachable':
+      return 'Couldn’t reach the search service. Check your connection.';
+    case 'slow':
+      return 'The search service took too long to answer.';
+    case 'refused':
+      return `The search service turned this search away (error ${code}).`;
+    case 'unreadable':
+      return 'The search service sent an answer that doesn’t make sense.';
+  }
 }
 
 type RowProps = {

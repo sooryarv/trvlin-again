@@ -112,7 +112,7 @@ The plan is a list, and the map helps from the corner.
       the top of the trip list. It plays on the first visit, a tap skips it, and
       Reduce Motion gets a simple fade.
       *Check: no jump or flash as the welcome becomes the trip list.*
-- [ ] Clear empty and offline messages. Search already says when it's down.
+- [ ] Clear empty and offline messages. Search already says what went wrong.
 - [ ] Apple design review: check every screen against the HIG, including
       VoiceOver, larger text, contrast and Reduce Motion.
 - [x] Home Screen icon, plus export and import of trips as a backup file.
