@@ -1,4 +1,4 @@
-import { addStop, firstPinned, moveStop, removeStop, renameStop, stopsOn } from './stops';
+import { addStop, findStop, firstPinned, moveStop, removeStop, renameStop, stopsOn } from './stops';
 import { addTrip, deleteTrip, editTrip, mergeTrips } from './trips';
 import { writeTripData } from './readTripData';
 import { NO_TRIPS } from './types';
@@ -69,6 +69,20 @@ test('a position past either end stops at the end', () => {
 
 test('removing a place closes the gap', () => {
   expect(plan(removeStop(sample(), 'castle'))[0]).toBe('tower market');
+});
+
+test('it knows a place is already in a trip, even renamed or measured a bit differently', () => {
+  const spot = { latitude: 38.7139, longitude: -9.1335 };
+  const castle = { id: 'pin', tripId: 'lisbon', name: 'Castle', day: 2, ...spot };
+  const data = addStop(sample(), castle);
+  const find = (changes: object, tripId = 'lisbon') =>
+    findStop(data, tripId, { name: 'Castle', ...spot, ...changes })?.id;
+  expect(find({})).toBe('pin');
+  expect(find({ name: 'Another name' })).toBe('pin');
+  expect(find({ latitude: 38.716 })).toBe('pin');
+  expect(find({ latitude: 38.716, name: 'A café nearby' })).toBeUndefined();
+  expect(find({ latitude: 41.15 })).toBeUndefined();
+  expect(find({}, 'kyoto')).toBeUndefined();
 });
 
 test('renaming a place changes its name and nothing else', () => {

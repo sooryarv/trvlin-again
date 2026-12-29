@@ -5,8 +5,7 @@ import type { GestureResponderEvent, StyleProp, ViewStyle } from 'react-native';
 
 import { MIN_TOUCH, spacing, text, useColors } from '@/theme';
 
-import { swipeRest } from './swipeRest';
-import type { Side } from './swipeRest';
+import { staysOpen } from './staysOpen';
 import { useReduceMotion } from './useReduceMotion';
 import { useTapAway } from './useTapAway';
 
@@ -38,10 +37,7 @@ const SLOP = 8;
 
 type Swipe = { x: number; y: number; shift: number; lastX: number; time: number; speed: number };
 
-/**
- * A row with buttons behind it. Apple's apps put these on the right, so you swipe
- * left. Swiping right shows the same ones on the left, so either way works.
- */
+/** A row with buttons behind it. Swipe left to see them, as in Apple's own apps. */
 export function SwipeRow({
   actions,
   isOpen,
@@ -56,7 +52,6 @@ export function SwipeRow({
   const colors = useColors();
   const reduceMotion = useReduceMotion();
   const [width, setWidth] = useState(0);
-  const [side, setSide] = useState<Side>(-1);
   const [dragged, setDragged] = useState<number | null>(null);
   const row = useRef<ComponentRef<typeof View>>(null);
   const swipe = useRef<Swipe | null>(null);
@@ -64,7 +59,7 @@ export function SwipeRow({
   const justSwiped = useRef(false);
   useTapAway(isOpen, row, () => onSwipe(false));
 
-  const resting = isOpen ? side * width : 0;
+  const resting = isOpen ? -width : 0;
 
   function follow({ nativeEvent: { pageX, timestamp } }: GestureResponderEvent) {
     const from = swipe.current;
@@ -73,9 +68,7 @@ export function SwipeRow({
     from.speed = from.speed * 0.4 + ((pageX - from.lastX) / time) * 0.6;
     from.lastX = pageX;
     from.time = timestamp;
-    const shift = Math.min(width, Math.max(-width, from.shift + pageX - from.x));
-    if (shift !== 0) setSide(shift > 0 ? 1 : -1);
-    setDragged(shift);
+    setDragged(Math.min(0, Math.max(-width, from.shift + pageX - from.x)));
   }
 
   function letGo({ nativeEvent: { timestamp } }: GestureResponderEvent) {
@@ -87,7 +80,7 @@ export function SwipeRow({
     setDragged(null);
     justSwiped.current = true;
     setTimeout(() => (justSwiped.current = false), 50);
-    onSwipe(swipeRest(dragged, speed, width) !== 0);
+    onSwipe(staysOpen(dragged, speed, width));
   }
 
   const swiping = {
@@ -97,10 +90,11 @@ export function SwipeRow({
       swipe.current = { x, y, shift: resting, lastX: x, time, speed: 0 };
       return false;
     },
-    // Only sideways. Up and down belongs to the page.
+    // Only sideways, because up and down belongs to the page. A closed row only goes left.
     onMoveShouldSetResponder: ({ nativeEvent: { pageX, pageY } }: GestureResponderEvent) => {
       if (!swipe.current) return false;
-      const across = Math.abs(pageX - swipe.current.x);
+      const left = swipe.current.x - pageX;
+      const across = isOpen ? Math.abs(left) : left;
       return across > SLOP && across > Math.abs(pageY - swipe.current.y);
     },
     onResponderMove: follow,
@@ -139,7 +133,7 @@ export function SwipeRow({
       <View
         aria-hidden={!isOpen}
         onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
-        style={[styles.actions, side === 1 ? styles.left : styles.right]}
+        style={styles.actions}
       >
         {actions.map(({ label, accessibilityLabel, icon: Icon, onPress: act, isDestructive }) => {
           const color = isDestructive ? colors.onAccent : colors.background;
@@ -186,9 +180,7 @@ const styles = StyleSheet.create({
     transitionTimingFunction: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
   }),
   pressed: { opacity: 0.6 },
-  actions: { position: 'absolute', top: 0, bottom: 0 },
-  left: { left: 0, flexDirection: 'row-reverse' },
-  right: { right: 0, flexDirection: 'row' },
+  actions: { position: 'absolute', top: 0, bottom: 0, right: 0, flexDirection: 'row' },
   action: {
     alignItems: 'center',
     justifyContent: 'center',
