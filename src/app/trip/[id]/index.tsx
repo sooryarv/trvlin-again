@@ -93,6 +93,7 @@ export default function TripScreen() {
 
   return (
     <Screen
+      hasTrail
       scroller={scroller}
       onScroll={(y, viewport) => {
         spot.onScroll(y);

@@ -4,6 +4,7 @@ import type { ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SMALL_MAP, SmallMap } from '@/map';
+import { paperMarks } from '@/paper';
 import { spacing, text, textSize, useColors } from '@/theme';
 import { hasLocation } from '@/trips';
 import type { Stop } from '@/trips';
@@ -44,6 +45,7 @@ export function CornerMap({ day, stops, onOpen, isHidden }: Props) {
 
   return (
     <View
+      {...paperMarks.words}
       style={[
         styles.corner,
         isHidden && styles.hidden,

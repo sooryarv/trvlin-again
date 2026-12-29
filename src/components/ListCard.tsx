@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { paperMarks } from '@/paper';
 import { spacing, text, useColors } from '@/theme';
 
 type Props = {
@@ -27,7 +28,7 @@ export function ListCard({ title, beside, note, data, onListStart, children }: P
 
   return (
     <View
-      {...{ dataSet: data }}
+      {...{ dataSet: { ...paperMarks.card.dataSet, ...data } }}
       style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}
     >
       <View

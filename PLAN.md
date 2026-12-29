@@ -122,6 +122,15 @@ The plan is a list, and the map helps from the corner.
       itself on the phone. With a connection you always get the newest version first, and
       then that one becomes the copy.
       *Check: it opens in Airplane Mode after closing Safari, and an update still arrives.*
+- [x] A treasure-map background: pixel parchment with burnt edges, fold lines, a faint
+      coastline, and a dashed trail that leads to an X at the bottom of the page. The
+      globe sits in a pixel compass. The burnt edges stay still and the map moves with
+      the plan. It has a night version. Cards stay plain, and the trip maps don't change.
+      *Check: no trail runs behind small text, also with larger text turned on or a
+      place added, and scrolling stays smooth.*
+- [ ] The trail draws itself: its dashes appear as you scroll down, and stay once drawn.
+      With Reduce Motion on, the whole trail is there from the start. If it isn't smooth
+      on an iPhone, we leave this out and keep the background above as it is.
 - [ ] Apple design review: check every screen against the HIG, including
       VoiceOver, larger text, contrast and Reduce Motion.
 - [x] Home Screen icon, plus export and import of trips as a backup file.
@@ -197,6 +206,7 @@ without help, close Safari, and find it still there.
 | Drag handles on the right, where you also swipe | Everything you do to a place starts in one area, and Apple puts its handles there too | One spot has to tell two moves apart, so a place lifts after a few points of movement, not on touch. The small map covers a few handles until you scroll |
 | The map opens and closes in pixel blocks | It turns two very different maps into one place, and it's where the game feeling belongs: between screens, never over what you read | It takes about 0.6 seconds, a little longer than a plain fade |
 | No quick delete with one long swipe | Places are easy to remove by accident, and Remove is only one more tap | One tap slower than Mail |
+| A pixel treasure map behind the plan, with a trail that draws itself as you scroll | It matches the globe, and scrolling a trip feels like following a trail. Because the map moves with the plan, X's stay in the empty spots | The trail has to find a new way whenever the page changes length, and there's more movement on screen |
 
 The dashed trail is a straight line between stops, not walking directions.
 
@@ -253,13 +263,19 @@ The dashed trail is a straight line between stops, not walking directions.
 9. XP and badges
 10. Home base: a home icon that marks where you live, for example on the globe. How
     you set it, and where else it shows, is still to decide.
-11. Livelier buttons: "Map", "Edit" and "New trip" are plain text today. Give them
+11. A layout for wide windows, like Safari or Chrome on a computer, or an iPad on its
+    side. Everything works there today, but as a phone-sized column with empty space on
+    both sides. With room to spare, the days sit on the left and the full map stays open
+    on the right, so there's no small map to open. The trip list puts the globe beside
+    the passes. Buttons and rows also react when you point at them with a mouse. The
+    phone layout doesn't change.
+12. Livelier buttons: "Map", "Edit" and "New trip" are plain text today. Give them
     some of the app's character while they still clearly read as buttons.
-12. "New trip" and "Edit" as small boxes over the page you're on, instead of
+13. "New trip" and "Edit" as small boxes over the page you're on, instead of
     separate pages. Apple's own apps do this for short tasks.
-13. A date picker in our own style. Today's is the iPhone's own, which people
+14. A date picker in our own style. Today's is the iPhone's own, which people
     already know and which works with VoiceOver, so ours has to match that.
-14. iPhone app, with native tab bar, sheets and maps. The animated welcome comes with
+15. iPhone app, with native tab bar, sheets and maps. The animated welcome comes with
     it: something small, like a plane, circles the globe a couple of times and leaves
     a dashed trail, then the globe settles into its place at the top of the trip list.
     It plays the first time you open the app, a tap skips it, and Reduce Motion gets a

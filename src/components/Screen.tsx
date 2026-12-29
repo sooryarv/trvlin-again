@@ -2,6 +2,7 @@ import type { ComponentRef, ReactNode, Ref } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Parchment, TreasureMap } from '@/paper';
 import { MIN_TOUCH, spacing, useColors } from '@/theme';
 
 /** What a screen can hold on to if it needs to scroll its page. */
@@ -12,19 +13,22 @@ type Props = {
   /** Buttons at the top: going back on the left, the main action on the right. */
   left?: ReactNode;
   right?: ReactNode;
+  /** Draws a dashed trail down the page, between its cards. */
+  hasTrail?: boolean;
   /** For scrolling to a part of the page. */
   scroller?: Ref<Scroller>;
   /** Told how far down the page someone is, and how much of it they see, while it scrolls. */
   onScroll?: (y: number, viewport: number) => void;
 };
 
-/** A page that scrolls, with room for the notch and the Home bar. */
-export function Screen({ children, left, right, scroller, onScroll }: Props) {
+/** A page that scrolls over old paper, with room for the notch and the Home bar. */
+export function Screen({ children, left, right, hasTrail = false, scroller, onScroll }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
+      <Parchment />
       {(left || right) && (
         <View style={[styles.width, styles.bar]}>
           <View>{left}</View>
@@ -45,6 +49,7 @@ export function Screen({ children, left, right, scroller, onScroll }: Props) {
           { paddingBottom: insets.bottom + BOTTOM_SPACE },
         ]}
       >
+        <TreasureMap hasTrail={hasTrail} />
         {children}
       </ScrollView>
     </View>

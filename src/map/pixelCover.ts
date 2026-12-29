@@ -1,4 +1,4 @@
-import { ditherAt, speckle } from './pixelArt';
+import { ditherAt, speckle } from '@/theme';
 import type { Grid } from './pixelArt';
 
 /** The small map's picture with plain land around it, enough to cover the full map. */

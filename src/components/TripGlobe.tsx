@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Globe } from '@/globe';
 import type { GlobePin } from '@/globe';
+import { Compass, paperMarks } from '@/paper';
 import { MIN_TOUCH, spacing, text, textSize, useColors } from '@/theme';
 import { firstPinned } from '@/trips';
 import type { groupTrips, TripData, TripGroup } from '@/trips';
@@ -34,12 +35,15 @@ export function TripGlobe({ data, groups, onJump }: Props) {
 
   return (
     <View style={styles.top}>
-      {/* The groups are in order, so the first pin is the current or next trip. */}
-      <Globe
-        pins={pins}
-        restOn={pins[0]?.id ?? null}
-        onOpen={(id) => router.push(`/trip/${id}`)}
-      />
+      <View {...paperMarks.start}>
+        <Compass />
+        {/* The groups are in order, so the first pin is the current or next trip. */}
+        <Globe
+          pins={pins}
+          restOn={pins[0]?.id ?? null}
+          onOpen={(id) => router.push(`/trip/${id}`)}
+        />
+      </View>
       {groups.length > 0 && (
         <View style={styles.key}>
           {pairs.map((pair) => (
@@ -52,7 +56,7 @@ export function TripGlobe({ data, groups, onJump }: Props) {
                   onPress={() => onJump(group)}
                   style={({ pressed }) => [styles.entry, pressed && styles.pressed]}
                 >
-                  <View style={styles.amount}>
+                  <View {...paperMarks.words} style={styles.amount}>
                     <GroupMark group={group} />
                     <Text style={[text.headline, { color: colors.text }]}>{trips.length}</Text>
                   </View>
@@ -70,7 +74,8 @@ export function TripGlobe({ data, groups, onJump }: Props) {
 }
 
 const styles = StyleSheet.create({
-  top: { alignItems: 'center', gap: spacing.m, marginTop: spacing.m },
+  // The gap leaves room for the compass's lowest point.
+  top: { alignItems: 'center', gap: spacing.l, marginTop: spacing.l },
   key: {
     flexDirection: 'row',
     flexWrap: 'wrap',

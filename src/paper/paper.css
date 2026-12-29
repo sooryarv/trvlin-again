@@ -1,0 +1,35 @@
+/* Everything here is a picture behind the page. You can't tap it, and VoiceOver skips it. */
+.parchment,
+.treasure-map,
+.treasure-trail,
+.compass {
+  position: absolute;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.parchment,
+.treasure-trail {
+  top: 0;
+  left: 0;
+}
+
+/* As wide as the window, even if the page isn't, and just inside the burnt edges. */
+.treasure-map {
+  inset: 0 calc(50% - 50vw + 16px);
+  background-position: center top;
+}
+
+.compass {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* Someone who asked their device for more contrast gets plain paper behind the words. */
+@media (prefers-contrast: more) {
+  .treasure-map,
+  .treasure-trail {
+    display: none;
+  }
+}

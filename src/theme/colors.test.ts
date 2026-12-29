@@ -16,7 +16,7 @@ function contrast(first: string, second: string) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-type AppColor = Exclude<keyof Colors, 'map' | 'pixelMap' | 'groups' | 'globe'>;
+type AppColor = Exclude<keyof Colors, 'map' | 'pixelMap' | 'groups' | 'globe' | 'paper'>;
 
 const pairs: [text: AppColor, behind: AppColor][] = [
   ['text', 'background'],
@@ -59,6 +59,18 @@ describe.each([
   test.each(Object.entries(colors.groups))('the %s group', (_group, color) => {
     expect(contrast(color, colors.background)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(color, colors.card)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // The darker parts of the paper are along its edges, and the trail keeps clear of words.
+  const underWords = [...colors.paper.tones, colors.paper.coast];
+  test.each(underWords)('small text on %s paper', (behind) => {
+    for (const ink of [colors.text, colors.secondaryText, colors.accent]) {
+      expect(contrast(ink, behind)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  test('the paper matches the page around it', () => {
+    expect(colors.paper.tones[0]).toBe(colors.background);
   });
 
   test.each(mapPairs)('map %s on %s', (text, behind) => {

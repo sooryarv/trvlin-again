@@ -45,6 +45,7 @@ export default function TripsScreen() {
 
   return (
     <Screen
+      hasTrail
       scroller={scroller}
       right={
         groups.length > 0 && (

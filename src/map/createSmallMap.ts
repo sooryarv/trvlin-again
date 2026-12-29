@@ -1,3 +1,4 @@
+import { PIXEL } from '@/theme';
 import type { Colors } from '@/theme';
 
 import { pointOn, viewOf } from './flatView';
@@ -10,8 +11,6 @@ import { SMALL_MAP } from './smallMapSize';
 import type { MapStop } from './types';
 import { whenBack } from './whenBack';
 
-/** How many points wide each square pixel is, the same as on the globe. */
-const PIXEL = 2;
 /** How many dots of the plain map are read for each pixel, both ways. */
 const SAMPLES = 4;
 const GRID = { width: SMALL_MAP.width / PIXEL, height: SMALL_MAP.height / PIXEL };

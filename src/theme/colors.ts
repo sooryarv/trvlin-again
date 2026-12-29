@@ -4,6 +4,8 @@ import { darkGlobeColors, lightGlobeColors } from './globeColors';
 import type { GlobeColors } from './globeColors';
 import { darkMapColors, lightMapColors } from './mapColors';
 import type { MapColors } from './mapColors';
+import { darkPaperColors, lightPaperColors } from './paperColors';
+import type { PaperColors } from './paperColors';
 import { darkPixelMapColors, lightPixelMapColors } from './pixelMapColors';
 import type { PixelMapColors } from './pixelMapColors';
 
@@ -24,6 +26,8 @@ export type Colors = {
   globe: GlobeColors;
   /** What the map is drawn with. */
   map: MapColors;
+  /** The treasure map behind the plan. */
+  paper: PaperColors;
   /** What the small map in the corner is painted with. */
   pixelMap: PixelMapColors;
 };
@@ -33,13 +37,14 @@ export const lightColors: Colors = {
   background: '#F4EBD9',
   card: '#FFFBF2',
   text: '#2A2622',
-  secondaryText: '#665A4C',
+  secondaryText: '#5E5345',
   line: '#CDBFA5',
-  accent: '#B3261E',
+  accent: '#A9241C',
   onAccent: '#FFFBF2',
-  groups: { now: '#B3261E', upcoming: '#1F6266', possible: '#8A5A00', past: '#2A2622' },
+  groups: { now: '#A9241C', upcoming: '#1F6266', possible: '#8A5A00', past: '#2A2622' },
   globe: lightGlobeColors,
   map: lightMapColors,
+  paper: lightPaperColors,
   pixelMap: lightPixelMapColors,
 };
 
@@ -55,6 +60,7 @@ export const darkColors: Colors = {
   groups: { now: '#F58B80', upcoming: '#7CC4C0', possible: '#E3B55B', past: '#F3EAD9' },
   globe: darkGlobeColors,
   map: darkMapColors,
+  paper: darkPaperColors,
   pixelMap: darkPixelMapColors,
 };
 

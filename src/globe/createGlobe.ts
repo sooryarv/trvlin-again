@@ -1,6 +1,7 @@
+import { PIXEL } from '@/theme';
 import type { Colors } from '@/theme';
 
-import { drawGlobe, MARGIN, PIXEL } from './drawGlobe';
+import { drawGlobe, MARGIN } from './drawGlobe';
 import type { PlacedPin } from './drawGlobe';
 import { turnBetween } from './sphere';
 import type { GlobePin } from './types';
