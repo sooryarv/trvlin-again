@@ -49,6 +49,7 @@ export function PlanSheet({ data, trip, day, chosenId, onDay, onChoose, onSettle
   const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
   const [size, setSize] = useState(lastSize);
+  const [swipedId, setSwipedId] = useState<string | null>(null);
   const days = daysOf(trip);
 
   const scroller = useRef<Scroller>(null);
@@ -166,6 +167,9 @@ export function PlanSheet({ data, trip, day, chosenId, onDay, onChoose, onSettle
               title={dayName(other)}
               note={dayNote(trip, other, stopsOn(data, trip.id, other))}
               stops={stopsOn(data, trip.id, other)}
+              days={days}
+              swipedId={swipedId}
+              onSwipe={setSwipedId}
               isMaybe={other === null}
               chosenId={chosenId}
               onChoose={(stop) => {

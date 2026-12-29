@@ -1,4 +1,4 @@
-import { addStop, firstPinned, moveStop, removeStop, stopsOn } from './stops';
+import { addStop, firstPinned, moveStop, removeStop, renameStop, stopsOn } from './stops';
 import { addTrip, deleteTrip, editTrip, mergeTrips } from './trips';
 import { writeTripData } from './readTripData';
 import { NO_TRIPS } from './types';
@@ -71,10 +71,19 @@ test('removing a place closes the gap', () => {
   expect(plan(removeStop(sample(), 'castle'))[0]).toBe('tower market');
 });
 
+test('renaming a place changes its name and nothing else', () => {
+  const before = sample();
+  const after = renameStop(before, 'castle', 'Castelo');
+  expect(after.stops.find(({ id }) => id === 'castle')!.name).toBe('Castelo');
+  const undone = renameStop(after, 'castle', before.stops.find(({ id }) => id === 'castle')!.name);
+  expect(undone).toEqual(before);
+});
+
 test('a place that no longer exists changes nothing', () => {
   const data = sample();
   expect(moveStop(data, 'gone', 1, 0)).toBe(data);
   expect(removeStop(data, 'gone')).toBe(data);
+  expect(renameStop(data, 'gone', 'Here')).toBe(data);
 });
 
 test('shortening a trip moves its leftover places to the end of Maybe', () => {
