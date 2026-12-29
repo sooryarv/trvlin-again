@@ -87,7 +87,7 @@ The plan is a list, and the map helps from the corner.
 - [x] Trail length for the day, updating as you reorder.
 - [x] Move a place to another day or to Maybe; remove it with undo.
 - [x] Reorder with "Move up" and "Move down".
-- [x] Swipe a place to move it to another day or remove it, on the trip page and in
+- [x] Swipe a place left to move it to another day or remove it, on the trip page and in
       the list over the map. Undo covers both.
       *Check: swiping sideways never fights with scrolling.*
 - [x] Rename a place.
@@ -171,7 +171,7 @@ without help, close Safari, and find it still there.
 | Apple's guidelines first, theme second | Feels familiar straight away, and carries over to the app | Less room for decoration; may feel a little foreign on Android |
 | Real Apple controls only in the later app | Imitations on the web look slightly off and age badly | The web version looks simpler than the app will |
 | Buttons before dragging | Works for everyone, and is a safety net | Two ways to do one thing |
-| Swipe a place either way for the same two buttons | Apple's apps swipe left, but some people swipe right first. Neither is wrong here | The right swipe can't do something else later. Near the left edge of the screen, Safari may go back a page instead |
+| Swipe left only for Move and Remove | It's how iPhone apps delete. We tried both ways, and the same buttons on both sides felt odd | Swiping right does nothing for now. That leaves it free for something else |
 | No quick delete with one long swipe | Places are easy to remove by accident, and Remove is only one more tap | One tap slower than Mail |
 
 The dashed trail is a straight line between stops, not walking directions.
