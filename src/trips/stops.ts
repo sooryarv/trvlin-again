@@ -1,4 +1,4 @@
-import { hasLocation } from './distance';
+import { hasLocation, straightLineKm } from './distance';
 import type { Stop, TripData } from './types';
 
 type Day = Stop['day'];
@@ -18,6 +18,24 @@ export function firstPinned(data: TripData, tripId: string) {
     .filter(hasLocation)
     .sort((a, b) => (a.day ?? last) - (b.day ?? last) || byPosition(a, b))
     .at(0);
+}
+
+/**
+ * Where a place already is in a trip. It's the same one if it's on the same spot,
+ * or has the same name and is less than a kilometre away.
+ */
+export function findStop(
+  data: TripData,
+  tripId: string,
+  place: { name: string; latitude: number; longitude: number },
+): Stop | undefined {
+  return data.stops
+    .filter((stop) => stop.tripId === tripId)
+    .filter(hasLocation)
+    .find((stop) => {
+      const km = straightLineKm(stop, place);
+      return km < 0.001 || (km < 1 && stop.name === place.name);
+    });
 }
 
 export type NewStop = Omit<Stop, 'position'>;

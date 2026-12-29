@@ -15,7 +15,7 @@ export { hasLocation, straightLineKm, trailKm } from './distance';
 export { newId } from './newId';
 export { readTripData, TripDataError, writeTripData } from './readTripData';
 export { addSampleTrips } from './sampleTrips';
-export { addStop, firstPinned, moveStop, removeStop, renameStop, stopsOn } from './stops';
+export { addStop, findStop, firstPinned, moveStop, removeStop, renameStop, stopsOn } from './stops';
 export type { NewStop } from './stops';
 export { addTrip, deleteTrip, editTrip, leftOverStops, mergeTrips } from './trips';
 export type { NewTrip } from './trips';

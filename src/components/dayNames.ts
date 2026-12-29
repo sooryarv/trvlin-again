@@ -15,6 +15,12 @@ export function dayName(day: Day): string {
   return day === null ? 'Maybe' : `Day ${day}`;
 }
 
+/** A day with its date, for picking one from a list: "Day 1 · Wed 12 May". */
+export function dayLabel(trip: Trip, day: Day): string {
+  const date = day === null ? null : dateOfDay(trip, day);
+  return date ? `${dayName(day)} · ${weekday(date)}` : dayName(day);
+}
+
 /** What to know about a day: "Wed 12 May · 3.6 km in a straight line". */
 export function dayNote(trip: Trip, day: Day, stops: Stop[]): string {
   if (day === null) return 'Not on a day yet';

@@ -28,6 +28,16 @@ export function DayIcon({ color }: Props) {
   );
 }
 
+/** A magnifying glass. */
+export function SearchIcon({ color }: Props) {
+  return (
+    <View style={styles.icon}>
+      <View style={[styles.lens, { borderColor: color }]} />
+      <View style={[styles.grip, { backgroundColor: color }]} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   icon: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
   handle: {
@@ -54,5 +64,15 @@ const styles = StyleSheet.create({
   rib: { width: 1.5, height: 7, borderRadius: 1 },
   page: { width: 18, height: 18, borderWidth: 1.5, borderRadius: 4, overflow: 'hidden' },
   header: { height: 4 },
+  lens: { position: 'absolute', top: 3, left: 3, width: 13, height: 13, borderWidth: 2, borderRadius: 7 },
+  grip: {
+    position: 'absolute',
+    top: 16,
+    left: 13,
+    width: 7,
+    height: 2,
+    borderRadius: 1,
+    transform: [{ rotate: '45deg' }],
+  },
   date: { width: 5, height: 5, borderRadius: 1, marginTop: 2, marginLeft: 7 },
 });

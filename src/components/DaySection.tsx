@@ -9,6 +9,7 @@ import { ActionSheet } from './ActionSheet';
 import { dayName } from './dayNames';
 import type { Day } from './dayNames';
 import { DayIcon, TrashIcon } from './icons';
+import { ListCard } from './ListCard';
 import { otherDays, removePlace } from './placeActions';
 import { StopBadge } from './StopBadge';
 import { SwipeRow } from './SwipeRow';
@@ -61,14 +62,7 @@ export function DaySection({
   }
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
-      <View style={[styles.heading, { borderColor: colors.line }]}>
-        <Text role="heading" aria-level={2} style={[text.title, { color: colors.text }]}>
-          {title}
-        </Text>
-        <Text style={[text.footnote, { color: colors.secondaryText }]}>{note}</Text>
-      </View>
-
+    <ListCard title={title} note={note}>
       {stops.map((stop, index) => (
         <SwipeRow
           key={stop.id}
@@ -125,7 +119,7 @@ export function DaySection({
           onClose={() => setMoving(null)}
         />
       )}
-    </View>
+    </ListCard>
   );
 }
 
@@ -144,7 +138,7 @@ function AddLine({ to, onAdd }: { to: string; onAdd: (name: string) => void }) {
       <View style={styles.indent} />
       <TextInput
         aria-label={`Add a place to ${to}`}
-        placeholder="Add a place"
+        placeholder="Add by name"
         placeholderTextColor={colors.secondaryText}
         value={name}
         onChangeText={setName}
@@ -162,26 +156,6 @@ function AddLine({ to, onAdd }: { to: string; onAdd: (name: string) => void }) {
 }
 
 const styles = StyleSheet.create({
-  // Rows reach both edges, so the buttons behind them do too. Everything else is set in.
-  card: {
-    paddingTop: spacing.m,
-    paddingBottom: spacing.xs,
-    borderWidth: 1,
-    borderRadius: 14,
-    // Keeps the last row inside the rounded corners.
-    overflow: 'hidden',
-  },
-  heading: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    columnGap: spacing.m,
-    marginHorizontal: spacing.m,
-    paddingBottom: spacing.s,
-    borderBottomWidth: 2,
-    borderStyle: 'dashed',
-  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

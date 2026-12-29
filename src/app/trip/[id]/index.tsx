@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ActionSheet } from '@/components/ActionSheet';
@@ -8,15 +8,20 @@ import { BackLink } from '@/components/BackLink';
 import { Button } from '@/components/Button';
 import { count, dateRange } from '@/components/dateRange';
 import { dayName, dayNote, daysOf } from '@/components/dayNames';
+import type { Day } from '@/components/dayNames';
 import { DaySection } from '@/components/DaySection';
 import { NoTrip } from '@/components/NoTrip';
 import { movePlace, otherDays, removePlace, renamePlace } from '@/components/placeActions';
+import { PlaceSearch } from '@/components/PlaceSearch';
+import type { NewPlace } from '@/components/PlaceSearch';
 import { RenameBox } from '@/components/RenameBox';
 import { Screen } from '@/components/Screen';
+import type { Scroller } from '@/components/Screen';
 import { changeTrips, useTrips } from '@/storage';
 import { spacing, text, useColors } from '@/theme';
 import {
   addStop,
+  findStop,
   dayCount,
   hasLocation,
   newId,
@@ -30,6 +35,7 @@ export default function TripScreen() {
   const colors = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data } = useTrips();
+  const scroller = useRef<Scroller>(null);
   const [chosen, setChosen] = useState<Stop | null>(null);
   const [renaming, setRenaming] = useState<Stop | null>(null);
   const [swipedId, setSwipedId] = useState<string | null>(null);
@@ -39,9 +45,9 @@ export default function TripScreen() {
   const days = daysOf(trip);
   const hasPins = data.stops.some((stop) => stop.tripId === id && hasLocation(stop));
 
-  function add(name: string, day: number | null) {
-    const stop = { id: newId(), tripId: id, name, latitude: null, longitude: null, day };
-    void changeTrips((latest) => addStop(latest, stop));
+  function add(place: NewPlace, day: Day, message?: string) {
+    const stop = { id: newId(), tripId: id, ...place, day };
+    void changeTrips((latest) => addStop(latest, stop), message);
   }
 
   /** Everything you can do with a place. Swiping and dragging are quicker ways, not the only ones. */
@@ -65,6 +71,7 @@ export default function TripScreen() {
 
   return (
     <Screen
+      scroller={scroller}
       left={<BackLink to="/" label="Trips" />}
       right={
         <>
@@ -82,22 +89,33 @@ export default function TripScreen() {
           : 'No dates yet'}
       </Text>
 
-      <View style={styles.days}>
-        {days.map((day) => (
-          <DaySection
-            key={day}
-            title={dayName(day)}
-            note={dayNote(trip, day, stopsOn(data, id, day))}
-            stops={stopsOn(data, id, day)}
-            days={days}
-            swipedId={swipedId}
-            onSwipe={setSwipedId}
-            isMaybe={day === null}
-            onAdd={(name) => add(name, day)}
-            onChoose={setChosen}
-          />
-        ))}
-      </View>
+      <PlaceSearch
+        trip={trip}
+        whereIs={(place) => {
+          const stop = findStop(data, id, place);
+          if (!stop) return null;
+          return stop.day === null ? 'Already in Maybe' : `Already on ${dayName(stop.day)}`;
+        }}
+        onAdd={(place, day) => add(place, day, `${place.name} added to ${dayName(day)}`)}
+        onStart={() => scroller.current?.scrollTo({ y: 0, animated: false })}
+      >
+        <View style={styles.days}>
+          {days.map((day) => (
+            <DaySection
+              key={day}
+              title={dayName(day)}
+              note={dayNote(trip, day, stopsOn(data, id, day))}
+              stops={stopsOn(data, id, day)}
+              days={days}
+              swipedId={swipedId}
+              onSwipe={setSwipedId}
+              isMaybe={day === null}
+              onAdd={(name) => add({ name, latitude: null, longitude: null }, day)}
+              onChoose={setChosen}
+            />
+          ))}
+        </View>
+      </PlaceSearch>
 
       {chosen && (
         <ActionSheet
@@ -118,5 +136,5 @@ export default function TripScreen() {
 }
 
 const styles = StyleSheet.create({
-  days: { gap: spacing.m, marginTop: spacing.l },
+  days: { gap: spacing.m, marginTop: spacing.s },
 });

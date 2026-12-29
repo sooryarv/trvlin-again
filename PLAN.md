@@ -57,14 +57,16 @@ needs one extra file, which is copied into `public/` on every install.
 The plan is a list, and the map helps from the corner.
 
 - [x] The trip as one list: each day in order, then Maybe.
-- [ ] Add a place by searching, then choose a day or Maybe.
+- [x] Add a place by searching, then choose a day or Maybe. The search field stays in
+      view as you scroll, and results take the place of the plan until you're done.
+      *Check: real answers arrive on an iPhone. Photon can't be reached from where
+      this is built, so it was tested with made-up answers in the same format.*
 - [x] Add a place by name only, like "Dinner with Ana". It has no pin.
 - [ ] Give a place without a pin a location, by searching for it.
 - [ ] Small map in the lower right corner. It follows the day you're reading and
       shows search results while you search. The whole map is one button.
       Its credit is short and sits just under the map: "© OpenMapTiles
-      OpenStreetMap", each a link. Search results come from OpenStreetMap too, so
-      if the map is hidden while you search, the results get a small credit line.
+      OpenStreetMap", each a link. Search results already have their own credit line.
       *Check: every place and "Add" button can be scrolled clear of it.*
       *Also needed: tighter framing and smaller pins, which overlap at this size,
       and the credit rule in `CLAUDE.md` updated to allow the short version.*
@@ -110,7 +112,7 @@ The plan is a list, and the map helps from the corner.
       the top of the trip list. It plays on the first visit, a tap skips it, and
       Reduce Motion gets a simple fade.
       *Check: no jump or flash as the welcome becomes the trip list.*
-- [ ] Clear empty, offline and "search is down" messages.
+- [ ] Clear empty and offline messages. Search already says when it's down.
 - [ ] Apple design review: check every screen against the HIG, including
       VoiceOver, larger text, contrast and Reduce Motion.
 - [x] Home Screen icon, plus export and import of trips as a backup file.
@@ -143,6 +145,7 @@ without help, close Safari, and find it still there.
 | MapLibre + OpenFreeMap | Free, open, no key, and we can restyle it | No uptime promise |
 | Our own map style instead of a ready-made one | It matches the app in light and dark, and loads about half as much map data | We look after it: 35 layers, and shops and bus stops aren't shown |
 | North always stays up | Nobody gets lost, and no compass button is needed | You can't rotate or tilt the map |
+| Search sends only the words | Photon never learns which trip you're planning or where | Places near your trip don't come first, so you may need to add the city |
 | Photon search, plus adding by name | Free, no key; you can still write a place down if search is down | Light use only; replace it if the app grows. No adding by tapping the map |
 | Save on the device | No login, instant, private | One device only; Safari may clear a site's data after 7 days of Safari use without a visit |
 | Storage behind an interface | Supabase can replace it in one folder | A little more code up front |
