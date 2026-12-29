@@ -5,6 +5,7 @@ import type { FlatView } from './flatView';
 import type { GroundMap } from './createGroundMap';
 import { loadMapCode } from './loadMapCode';
 import { dissolve, Ground, paintMap, readGround } from './pixelArt';
+import type { Grid } from './pixelArt';
 import { SMALL_MAP } from './smallMapSize';
 import type { MapStop } from './types';
 import { whenBack } from './whenBack';
@@ -24,12 +25,19 @@ const CLOSEST = 13;
 const PATIENCE = 1500;
 const DISSOLVE = 320;
 
+const plainLand = ({ width, height }: Grid) =>
+  new Array<(typeof Ground)[keyof typeof Ground]>(width * height).fill(Ground.land);
+
 /** What `SmallMap.web.tsx` can ask the small map to do. */
 export type SmallMapHandle = {
   show: (stops: MapStop[], isTrail: boolean) => void;
   setColors: (colors: Colors) => void;
   /** What it's looking at, once there's something to look at. */
   view: () => FlatView | null;
+  /** The colour of every pixel, once there's something to see. */
+  picture: () => Uint8ClampedArray | null;
+  /** Plain land in the same style, to put around the picture. */
+  land: (grid: Grid) => Uint8ClampedArray;
   remove: () => void;
 };
 
@@ -42,11 +50,10 @@ export function createSmallMap(
   canvas: HTMLCanvasElement,
   hidden: HTMLElement,
   startColors: Colors,
-): SmallMapHandle {
+): SmallMapHandle | null {
   const brush = canvas.getContext('2d');
   const reader = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-  if (!brush || !reader)
-    return { show: () => {}, setColors: () => {}, view: () => null, remove: () => {} };
+  if (!brush || !reader) return null;
   canvas.width = GRID.width;
   canvas.height = GRID.height;
   reader.canvas.width = GRID.width * SAMPLES;
@@ -58,9 +65,7 @@ export function createSmallMap(
   let view: FlatView | null = null;
   let shown = '';
   /** Plain land until the map data arrives, so there's a trail to see from the start. */
-  let ground = new Array<(typeof Ground)[keyof typeof Ground]>(GRID.width * GRID.height).fill(
-    Ground.land,
-  );
+  let ground = plainLand(GRID);
   let picture: Uint8ClampedArray | null = null;
   let frame = 0;
   let waiting: ReturnType<typeof setTimeout> | undefined;
@@ -173,6 +178,8 @@ export function createSmallMap(
       paint();
     },
     view: () => view,
+    picture: () => picture,
+    land: (grid) => paintMap(grid, { ground: plainLand(grid), stops: [], isTrail: false, colors }),
     remove() {
       isRemoved = true;
       stopWaiting();

@@ -1,20 +1,16 @@
-import { useRouter } from 'expo-router';
-import type { Href } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { MIN_TOUCH, useColors } from '@/theme';
 
 /** A round back button that floats over a full-screen map. */
-export function BackButton({ to, label }: { to: Href; label: string }) {
-  const router = useRouter();
+export function BackButton({ label, onPress }: { label: string; onPress: () => void }) {
   const colors = useColors();
 
   return (
     <Pressable
       role="button"
       aria-label={label}
-      // Works even if someone opened this screen straight from a link.
-      onPress={() => router.dismissTo(to)}
+      onPress={onPress}
       style={({ pressed }) => [
         styles.button,
         { backgroundColor: colors.card, opacity: pressed ? 0.6 : 1 },

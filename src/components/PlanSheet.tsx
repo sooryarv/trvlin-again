@@ -29,6 +29,7 @@ type Props = {
   onChoose: (stop: Stop) => void;
   /** Told how much of the map is covered, and the least that ever is. */
   onSettle: (height: number, smallest: number) => void;
+  isLeaving: boolean;
 };
 
 /** Scrolling has stopped once it's been quiet for this long, in milliseconds. */
@@ -47,7 +48,16 @@ let lastSize: SheetSize = 'small';
  * The whole trip as a list you can pull up over the map. The two follow each
  * other: scroll to a day and the map shows it, or pick a day and the list goes there.
  */
-export function PlanSheet({ data, trip, day, chosenId, onDay, onChoose, onSettle }: Props) {
+export function PlanSheet({
+  data,
+  trip,
+  day,
+  chosenId,
+  onDay,
+  onChoose,
+  onSettle,
+  isLeaving,
+}: Props) {
   const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
   const [size, setSize] = useState(lastSize);
@@ -142,6 +152,7 @@ export function PlanSheet({ data, trip, day, chosenId, onDay, onChoose, onSettle
       size={size}
       onResize={resize}
       onSettle={onSettle}
+      isLeaving={isLeaving}
       header={
         <DayTabs
           days={days}

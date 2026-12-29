@@ -1,6 +1,6 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useColorScheme } from 'react-native';
+import { Platform, useColorScheme } from 'react-native';
 
 import { StorageGate } from '@/components/StorageGate';
 import { Toast } from '@/components/Toast';
@@ -22,7 +22,14 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={{ ...base, colors }}>
       <StorageGate>
-        <Stack screenOptions={{ headerShown: false, title: 'Trvlin Again' }} />
+        <Stack screenOptions={{ headerShown: false, title: 'Trvlin Again' }}>
+          <Stack.Screen
+            name="trip/[id]/map"
+            // On the website the trip stays in view while the map opens out of its corner.
+            // The phone app can use Apple's own zoom for that.
+            options={{ presentation: Platform.OS === 'web' ? 'transparentModal' : 'card' }}
+          />
+        </Stack>
         <Toast />
       </StorageGate>
       <StatusBar style="auto" />

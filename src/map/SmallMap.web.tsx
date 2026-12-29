@@ -4,7 +4,7 @@ import { useColors } from '@/theme';
 
 import { createSmallMap } from './createSmallMap';
 import type { SmallMapHandle } from './createSmallMap';
-import { rememberSmallMap } from './growSmallMap';
+import { registerSmallMap } from './openAndClose';
 import { SMALL_MAP } from './smallMapSize';
 import type { SmallMapProps } from './types';
 
@@ -19,12 +19,14 @@ export function SmallMap({ stops, isTrail }: SmallMapProps) {
   const start = useEffectEvent(() => {
     if (!canvas.current || !hidden.current) return;
     map.current = createSmallMap(canvas.current, hidden.current, colors);
+    if (map.current) return registerSmallMap(canvas.current, map.current);
   });
 
   // This one comes first, so the ones below have a map to talk to.
   useEffect(() => {
-    start();
+    const leavePage = start();
     return () => {
+      leavePage?.();
       map.current?.remove();
       map.current = null;
     };
@@ -33,17 +35,8 @@ export function SmallMap({ stops, isTrail }: SmallMapProps) {
   useEffect(() => map.current?.setColors(colors), [colors]);
   useEffect(() => map.current?.show(stops, isTrail), [stops, isTrail]);
 
-  /** Before the button around this one opens the full map. */
-  function remember() {
-    const view = map.current?.view();
-    if (canvas.current && view) rememberSmallMap(canvas.current, view);
-  }
-
   return (
-    <div
-      onClickCapture={remember}
-      style={{ position: 'relative', ...SMALL_MAP, background: colors.pixelMap.land }}
-    >
+    <div style={{ position: 'relative', ...SMALL_MAP, background: colors.pixelMap.land }}>
       <div ref={hidden} style={{ position: 'absolute', inset: 0, visibility: 'hidden' }} />
       <canvas
         ref={canvas}

@@ -12,6 +12,7 @@ import { dayInAddress, dayName, dayNote, dayOnMap, daysOf } from '@/components/d
 import type { Day } from '@/components/dayNames';
 import { DaySection } from '@/components/DaySection';
 import { DragList } from '@/components/DragList';
+import { useLastDayOnMap } from '@/components/lastDayOnMap';
 import { NoTrip } from '@/components/NoTrip';
 import {
   dropPlace,
@@ -48,9 +49,13 @@ export default function TripScreen() {
   const trip = data.trips.find((other) => other.id === id);
   const days = trip ? daysOf(trip) : [null];
   const reading = useDayInView(days, spacing.m);
-  if (!trip) return <NoTrip />;
-
   const shownDay = dayOnMap(days, reading.day, (day) => stopsOn(data, id, day).some(hasLocation));
+  useLastDayOnMap((day) => {
+    if (day === shownDay || !days.includes(day)) return;
+    const y = reading.goTo(day) - SEARCH_BAR - spacing.m;
+    scroller.current?.scrollTo({ y, animated: false });
+  });
+  if (!trip) return <NoTrip />;
 
   function add(place: NewPlace, day: Day, message?: string) {
     const { name, latitude, longitude } = place;
