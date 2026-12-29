@@ -183,7 +183,7 @@ without help, close Safari, and find it still there.
 | Storage behind an interface | Supabase can replace it in one folder | A little more code up front |
 | One documented trip format | App, backups, database and Python all agree | Changes need a version number and an upgrade step |
 | Refuse data we can't read, with a reason | A wrong guess could quietly ruin a trip, and the original stays untouched | A damaged file needs fixing before it opens |
-| Undo goes back to the trips from just before | One small piece of code covers every change, so nothing needs an "Are you sure?" | Only the last change can be undone, for 10 seconds |
+| Undo goes back to the trips from just before | One small piece of code covers every change, so nothing needs an "Are you sure?" | Only the last change can be undone, until your next tap |
 | The browser's own date picker | iPhone users already know it, and it needs no library | It looks different in each browser, and the phone app needs its own |
 | Opening a backup adds to your trips | It can never wipe out newer ones, and it can be undone | A trip that's in both goes back to how it is in the backup |
 | IDs made on the device | Trips made offline can sync later without clashing | IDs are long and unreadable |
