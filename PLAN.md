@@ -96,6 +96,8 @@ The plan is a list, and the map helps from the corner.
       the list over the map. Undo covers both.
       *Check: swiping sideways never fights with scrolling.*
 - [x] Rename a place.
+- [ ] A short note beside each day's title, like "Beach day" or the part of the city
+      you're in. It has a length limit, so it stays a label.
 - [x] Reorder by dragging a three-line handle on the right, on the trip page and in
       the list over the map. Up or down from there drags, and left swipes. Drag to another day too, or to one with nothing on it. The
       other places move apart, and a dashed outline shows where it lands. Holding a
@@ -121,8 +123,9 @@ The plan is a list, and the map helps from the corner.
       connection, your pins and trail stay on both maps. The full map says what's
       wrong with a "Try again" button, and both maps retry by themselves once you're
       back online. Search already says what went wrong.
-- [ ] Trips open with no connection at all, like on a plane. The app keeps a copy of
-      itself on the phone, and swaps it for the new version when there is one.
+- [x] Trips open with no connection at all, like on a plane. The app keeps a copy of
+      itself on the phone. With a connection you always get the newest version first, and
+      then that one becomes the copy.
       *Check: it opens in Airplane Mode after closing Safari, and an update still arrives.*
 - [ ] Apple design review: check every screen against the HIG, including
       VoiceOver, larger text, contrast and Reduce Motion.
@@ -188,6 +191,8 @@ without help, close Safari, and find it still there.
 | Dragging is our own code | The ready-made drag tools don't promise to work on the website, and ours is small enough to explain | We have to test it ourselves. The phone app will use Apple's own |
 | The small map is the real map, read once and repainted as pixels | It works for any city, and nothing has to be drawn by hand | A second, hidden map uses some memory while a trip is open |
 | The map's code loads after the plan | It's almost half the app. The list never waits for it | The small map shows your stops on plain sand for a moment |
+| A copy of the app on the phone, used only when the site doesn't answer | Trips open anywhere, and an old copy can never get in the way of an update | About 3 MB of space on the phone. A weak connection waits 3 seconds before it opens the copy. The map's background isn't in it, only your pins and trail |
+| Bookings go in the days, with a thin timeline on top (planned) | The timeline shows the whole trip and the days show what happens when. Each thing is said once | Day 1 starts lower, and adding a place by name takes one more tap |
 | Every screen's code loads at the start | Opening a screen for the first time used to flash blank for 0.3 seconds | 7 KB more on the first visit, about 2% |
 | A pin keeps your name for the place | "Dinner with Ana" says more than the restaurant's name | The plan doesn't say which restaurant the pin is on |
 | Swipe left only for Move and Remove | It's how iPhone apps delete. We tried both ways, and the same buttons on both sides felt odd | Swiping right does nothing for now. That leaves it free for something else |
@@ -198,13 +203,22 @@ without help, close Safari, and find it still there.
 The dashed trail is a straight line between stops, not walking directions.
 
 ## Later, not now
-1. Expenses: who paid for what, on any trip, and a short list of payments that
+1. Stays, travel and cars in the plan. "Add" at the bottom of each day opens a small
+   menu: Place, Travel, Stay or Car. Flights, trains, buses and ferries are tickets in
+   the day. A stay is big on the day you check in and one quiet line on the other
+   nights. A car shows when you pick it up and when you return it. A thin timeline on
+   top shows the whole trip, once there's something to put on it, and tapping a day
+   goes there. Build stays first, then travel, cars and the timeline, one at a time.
+   They need new kinds of data: a place is one point, a journey goes from A to B, and
+   a stay or a car lasts several days. Draw a two-week trip first, because that's
+   where the timeline gets tight.
+2. Expenses: who paid for what, on any trip, and a short list of payments that
    settles everyone up. One person can enter everything, so it needs no accounts.
-2. Python route optimizer: a small API that suggests a better order for a day.
+3. Python route optimizer: a small API that suggests a better order for a day.
    Try every order on short days (the exact answer) and a faster shortcut on long
    ones, then report distance saved, speed, and how close the shortcut gets.
    In the app it's a suggestion you can accept or undo, never automatic.
-3. Our own place search, for a set of cities. A Python script takes a download of
+4. Our own place search, for a set of cities. A Python script takes a download of
    OpenStreetMap's data (never Nominatim, whose rules forbid it), keeps the places
    travellers care about, cleans them up and saves one small file per city. The app
    searches that file on the phone, so it's instant, works offline and nobody can
@@ -215,20 +229,20 @@ The dashed trail is a straight line between stops, not walking directions.
    it's weak on restaurants, try Overture Maps, another open set of places. If we
    ever need the whole world, run our own copy of Photon. Show the results on the
    small map too.
-4. Supabase accounts: a Postgres database where each person can only read their
+5. Supabase accounts: a Postgres database where each person can only read their
    own trips, then sync, then planning with friends
-5. Photos on the map, placed by the location saved in each photo. They come after
+6. Photos on the map, placed by the location saved in each photo. They come after
    accounts because they'd soon fill the space a browser allows. Test first:
    iPhones can remove the location when you give a photo to a website.
-6. Passport: past trips as a collection of passes and visa stamps (illustrated,
+7. Passport: past trips as a collection of passes and visa stamps (illustrated,
    never scans of real documents, which hold personal data)
-7. XP and badges
-8. Home base: a home icon that marks where you live, for example on the globe. How
+8. XP and badges
+9. Home base: a home icon that marks where you live, for example on the globe. How
    you set it, and where else it shows, is still to decide.
-9. Livelier buttons: "Map", "Edit" and "New trip" are plain text today. Give them
-   some of the app's character while they still clearly read as buttons.
-10. "New trip" and "Edit" as small boxes over the page you're on, instead of
+10. Livelier buttons: "Map", "Edit" and "New trip" are plain text today. Give them
+    some of the app's character while they still clearly read as buttons.
+11. "New trip" and "Edit" as small boxes over the page you're on, instead of
     separate pages. Apple's own apps do this for short tasks.
-11. A date picker in our own style. Today's is the iPhone's own, which people
+12. A date picker in our own style. Today's is the iPhone's own, which people
     already know and which works with VoiceOver, so ours has to match that.
-12. iPhone app, with native tab bar, sheets and maps
+13. iPhone app, with native tab bar, sheets and maps
