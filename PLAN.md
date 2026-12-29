@@ -113,7 +113,10 @@ The plan is a list, and the map helps from the corner.
       the top of the trip list. It plays on the first visit, a tap skips it, and
       Reduce Motion gets a simple fade.
       *Check: no jump or flash as the welcome becomes the trip list.*
-- [ ] Clear empty and offline messages. Search already says what went wrong.
+- [x] Clear empty and offline messages. A new trip says where to start. Without a
+      connection, your pins and trail stay on both maps. The full map says what's
+      wrong with a "Try again" button, and both maps retry by themselves once you're
+      back online. Search already says what went wrong.
 - [ ] Apple design review: check every screen against the HIG, including
       VoiceOver, larger text, contrast and Reduce Motion.
 - [x] Home Screen icon, plus export and import of trips as a backup file.
@@ -177,7 +180,7 @@ without help, close Safari, and find it still there.
 | Buttons before dragging | Works for everyone, and is a safety net | Two ways to do one thing |
 | Dragging is our own code | The ready-made drag tools don't promise to work on the website, and ours is small enough to explain | We have to test it ourselves. The phone app will use Apple's own |
 | The small map is the real map, read once and repainted as pixels | It works for any city, and nothing has to be drawn by hand | A second, hidden map uses some memory while a trip is open |
-| The map's code loads after the plan | It's almost half the app. The list never waits for it | The small map is plain sand for a moment |
+| The map's code loads after the plan | It's almost half the app. The list never waits for it | The small map shows your stops on plain sand for a moment |
 | Every screen's code loads at the start | Opening a screen for the first time used to flash blank for 0.3 seconds | 7 KB more on the first visit, about 2% |
 | A pin keeps your name for the place | "Dinner with Ana" says more than the restaurant's name | The plan doesn't say which restaurant the pin is on |
 | Swipe left only for Move and Remove | It's how iPhone apps delete. We tried both ways, and the same buttons on both sides felt odd | Swiping right does nothing for now. That leaves it free for something else |

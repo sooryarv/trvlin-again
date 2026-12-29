@@ -111,6 +111,11 @@ export default function TripScreen() {
           goBack();
         }}
       >
+        {data.stops.every((stop) => stop.tripId !== id) && (
+          <Text style={[text.body, styles.hint, { color: colors.secondaryText }]}>
+            Where to first? Search for a place, or type a name below.
+          </Text>
+        )}
         <DragList
           onMove={(stop, day, position) => {
             reading.setDay(day);
@@ -174,5 +179,6 @@ export default function TripScreen() {
 const SEARCH_BAR = 60;
 
 const styles = StyleSheet.create({
+  hint: { marginVertical: spacing.s },
   days: { gap: spacing.m, marginTop: spacing.s },
 });

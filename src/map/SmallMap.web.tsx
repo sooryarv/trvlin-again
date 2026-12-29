@@ -2,9 +2,9 @@ import { useEffect, useEffectEvent, useRef } from 'react';
 
 import { useColors } from '@/theme';
 
-import type { createSmallMap, SmallMapHandle } from './createSmallMap';
+import { createSmallMap } from './createSmallMap';
+import type { SmallMapHandle } from './createSmallMap';
 import { rememberSmallMap } from './growSmallMap';
-import { loadMapCode } from './loadMapCode';
 import { SMALL_MAP } from './smallMapSize';
 import type { SmallMapProps } from './types';
 
@@ -15,22 +15,16 @@ export function SmallMap({ stops, isTrail }: SmallMapProps) {
   const map = useRef<SmallMapHandle>(null);
   const colors = useColors();
 
-  const start = useEffectEvent((create: typeof createSmallMap) => {
+  // Reads the newest props without starting over when they change.
+  const start = useEffectEvent(() => {
     if (!canvas.current || !hidden.current) return;
-    map.current = create(canvas.current, hidden.current, colors);
-    map.current.show(stops, isTrail);
+    map.current = createSmallMap(canvas.current, hidden.current, colors);
   });
 
+  // This one comes first, so the ones below have a map to talk to.
   useEffect(() => {
-    let isGone = false;
-    loadMapCode().then(
-      (code) => {
-        if (!isGone) start(code.createSmallMap);
-      },
-      () => console.warn('Small map problem: its code didn’t load.'),
-    );
+    start();
     return () => {
-      isGone = true;
       map.current?.remove();
       map.current = null;
     };

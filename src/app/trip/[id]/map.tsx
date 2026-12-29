@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackButton } from '@/components/BackButton';
 import { dayInAddress, daysOf } from '@/components/dayNames';
 import type { Day } from '@/components/dayNames';
+import { MapNotice } from '@/components/MapNotice';
 import { NoTrip } from '@/components/NoTrip';
 import { PlanSheet } from '@/components/PlanSheet';
 import { useToday } from '@/components/useToday';
@@ -58,6 +59,7 @@ export default function TripMapScreen() {
           covered={covered}
           leastCovered={leastCovered}
           onChoose={(stop) => setPicked({ day, stopId: stop.id })}
+          failure={(tryAgain) => <MapNotice onRetry={tryAgain} />}
         />
       )}
       <View style={[styles.back, { top: insets.top + spacing.m, left: insets.left + spacing.m }]}>

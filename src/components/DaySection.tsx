@@ -118,7 +118,7 @@ export function DaySection({
         );
       })}
       <View style={room.before(stops.length)} />
-      {onAdd && <AddLine to={dayName(day)} onAdd={onAdd} />}
+      {onAdd && <AddLine to={dayName(day)} isFirst={stops.length === 0} onAdd={onAdd} />}
       {!onAdd && stops.length === 0 && (
         <Text style={[text.body, styles.nothing, { color: colors.secondaryText }]}>
           No places yet
@@ -156,8 +156,15 @@ function PlaceLabel({ stop, number, isChosen }: LabelProps) {
   );
 }
 
+type AddLineProps = {
+  to: string;
+  /** There's nothing above it to line up with. */
+  isFirst: boolean;
+  onAdd: (name: string) => void;
+};
+
 /** Type a name and press return. The line stays ready for the next one. */
-function AddLine({ to, onAdd }: { to: string; onAdd: (name: string) => void }) {
+function AddLine({ to, isFirst, onAdd }: AddLineProps) {
   const colors = useColors();
   const [name, setName] = useState('');
 
@@ -168,7 +175,7 @@ function AddLine({ to, onAdd }: { to: string; onAdd: (name: string) => void }) {
 
   return (
     <View style={styles.addRow}>
-      <View style={styles.indent} />
+      {!isFirst && <View style={styles.indent} />}
       <TextInput
         aria-label={`Add a place to ${to}`}
         placeholder="Add by name"

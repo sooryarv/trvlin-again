@@ -28,6 +28,8 @@ export type MapViewProps = {
   leastCovered?: number;
   /** Called when someone taps a pin. */
   onChoose?: (stop: MapStop) => void;
+  /** Shown on top when the map couldn't load, with a way to try again. Pins stay where they were. */
+  failure?: (tryAgain: () => void) => ReactNode;
   /** Shown on top of the map. */
   children?: ReactNode;
 };

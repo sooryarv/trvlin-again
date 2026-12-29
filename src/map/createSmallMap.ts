@@ -1,16 +1,13 @@
-import { Map, setWorkerUrl } from 'maplibre-gl';
-
 import type { Colors } from '@/theme';
 
 import { pointOn, viewOf } from './flatView';
 import type { FlatView } from './flatView';
-import { groundStyle } from './groundStyle';
+import type { GroundMap } from './createGroundMap';
+import { loadMapCode } from './loadMapCode';
 import { dissolve, Ground, paintMap, readGround } from './pixelArt';
 import { SMALL_MAP } from './smallMapSize';
 import type { MapStop } from './types';
-import { WORKER_URL } from './workerUrl';
-
-setWorkerUrl(WORKER_URL);
+import { whenBack } from './whenBack';
 
 /** How many points wide each square pixel is, the same as on the globe. */
 const PIXEL = 2;
@@ -37,8 +34,9 @@ export type SmallMapHandle = {
 };
 
 /**
- * Draws a small pixel-art map on a canvas. A plain version of the real map is drawn
- * inside `hidden`, out of sight, and then painted again in big pixels.
+ * Draws a small pixel-art map on a canvas. The stops and the trail are there from the
+ * start. The land follows, from a plain version of the real map that's drawn inside
+ * `hidden`, out of sight, and then painted again in big pixels.
  */
 export function createSmallMap(
   canvas: HTMLCanvasElement,
@@ -66,7 +64,11 @@ export function createSmallMap(
   let picture: Uint8ClampedArray | null = null;
   let frame = 0;
   let waiting: ReturnType<typeof setTimeout> | undefined;
-  let map: Map | null = null;
+  let map: GroundMap | null = null;
+  let isStarting = false;
+  let isRemoved = false;
+  /** Something didn't arrive, so it's worth trying again later. */
+  let isMissing = false;
 
   /** Paints the map again, and changes from the last picture to the new one in a few steps. */
   function paint() {
@@ -98,46 +100,60 @@ export function createSmallMap(
   }
 
   /** The browser clears the hidden map after each frame, so this has to run while it's drawing. */
-  function read() {
+  function read(plain: HTMLCanvasElement) {
     clearTimeout(waiting);
     const { width, height } = reader!.canvas;
-    reader!.drawImage(map!.getCanvas(), 0, 0, width, height);
+    reader!.drawImage(plain, 0, 0, width, height);
     ground = readGround(reader!.getImageData(0, 0, width, height).data, GRID, SAMPLES);
     paint();
+  }
+
+  function waitForMap() {
+    clearTimeout(waiting);
+    waiting = setTimeout(() => map?.drawNow(), PATIENCE);
+  }
+
+  /** Starts the hidden map. Without it, the stops on plain land still say something. */
+  async function start() {
+    if (isStarting) return;
+    isStarting = true;
+    isMissing = false;
+    try {
+      const { createGroundMap } = await loadMapCode();
+      if (isRemoved || !view) return;
+      map = createGroundMap(hidden, {
+        view,
+        road: PIXEL * 1.15,
+        sharpness: SAMPLES / PIXEL,
+        onDrawn: read,
+        onError: () => (isMissing = true),
+      });
+      waitForMap();
+    } catch {
+      isMissing = true;
+    } finally {
+      isStarting = false;
+    }
   }
 
   /** Points the hidden map at the places. The old picture stays until the new one is ready. */
   function look(next: FlatView) {
     view = next;
-    const camera = { center: [next.longitude, next.latitude] as [number, number], zoom: next.zoom };
     if (map) {
-      map.jumpTo(camera);
+      map.look(next);
+      waitForMap();
     } else {
       paint();
-      try {
-        map = new Map({
-          container: hidden,
-          style: groundStyle(PIXEL * 1.15),
-          ...camera,
-          interactive: false,
-          // The credit is beside the small map, where there's room to read it.
-          attributionControl: false,
-          fadeDuration: 0,
-          pixelRatio: SAMPLES / PIXEL,
-        });
-      } catch {
-        // The browser can't draw maps at all. The stops on plain land still say something.
-        return;
-      }
-      map.on('error', (event) => console.warn('Small map problem:', event.error?.message));
-      map.on('idle', read);
+      void start();
     }
-    clearTimeout(waiting);
-    waiting = setTimeout(() => {
-      map?.redraw();
-      read();
-    }, PATIENCE);
   }
+
+  const stopWaiting = whenBack(() => {
+    if (!isMissing) return;
+    map?.remove();
+    map = null;
+    void start();
+  });
 
   return {
     show(nextStops, nextIsTrail) {
@@ -158,6 +174,8 @@ export function createSmallMap(
     },
     view: () => view,
     remove() {
+      isRemoved = true;
+      stopWaiting();
       cancelAnimationFrame(frame);
       clearTimeout(waiting);
       map?.remove();
