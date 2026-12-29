@@ -3,15 +3,11 @@
 /* Keep the map credit clear of the notch when the phone is on its side. */
 .maplibregl-ctrl-bottom-right {
   right: env(safe-area-inset-right);
-  /* And always above whatever covers the bottom of the map. It moves in step with `Sheet`. */
-  bottom: var(--covered);
-  transition: bottom 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .maplibregl-ctrl-bottom-right {
-    transition: none;
-  }
+  /*
+   * It stays here, so a pane pulled up over the map slides over it. The gap keeps
+   * its links clear of the pane's bar, which you can tap from just above the pane.
+   */
+  bottom: calc(var(--least-covered) + 8px);
 }
 
 .maplibregl-ctrl.maplibregl-ctrl-attrib {

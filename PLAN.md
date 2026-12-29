@@ -79,8 +79,8 @@ The plan is a list, and the map helps from the corner.
       exists, a "Map" button on the trip opens it.
 - [x] The whole trip as a list you can pull up over the map. It rests as a strip at
       the bottom, at half the screen, or nearly full, and remembers where you left
-      it until the app closes. Scroll to a day and the map shows it. Tap a place or
-      its pin and both stand out.
+      it until the app closes. Each day is its own card. Scroll to a day and the map
+      shows it. Tap a place or its pin and both stand out.
       *Check: dragging the pane, scrolling the list and moving the map never fight
       over one finger.*
 - [ ] Tap the small map to open the full-screen one, and take away the button.
@@ -157,6 +157,7 @@ without help, close Safari, and find it still there.
 | List first, small map in the corner | Planning is the job and the map is feedback | The big map is no longer the first thing you see |
 | A short credit under the small map, the full one on the big map | The full credit would cover over a third of a map this small. [OpenStreetMap's rules](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) allow a credit beside the map, and [OpenFreeMap](https://openfreemap.org) says its own name is optional | About two more lines of height in that corner |
 | A list you pull up over the full-screen map, resting at three heights | You see the whole trip and the map together, instead of one place at a time. People know it from Apple Maps | Dragging over a map is the trickiest interaction we have, so it needed the most testing. The list scrolls by itself, so pulling the list down doesn't close it; the bar does |
+| The map credit stays still, and the pane slides over it | A credit that moves with the pane draws the eye for no reason. [OpenStreetMap's rules](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) let it be tucked away once someone starts using the map, if they can find it again | You lower the pane to read it. The pane always starts low when the app opens, so everyone sees the credit first |
 | Trip groups on one page, not in tabs | The current trip comes first and nothing is hidden. Most people have too few trips to fill tabs | A longer page as trips add up |
 | Trip cards as travel passes | The shape of the pass shows its group. Only real details: no made-up seats or barcodes | Taller than plain cards, so fewer fit on screen |
 | Pixel art for the globe and small map only | It gives the app its own character where you glance. Text, buttons and the full map stay smooth, so what you read stays clear | Tiny islands and small details disappear, and we look after a second map look |
@@ -185,4 +186,10 @@ The dashed trail is a straight line between stops, not walking directions.
 6. XP and badges
 7. Home base: a home icon that marks where you live, for example on the globe. How
    you set it, and where else it shows, is still to decide.
-8. iPhone app, with native tab bar, sheets and maps
+8. Livelier buttons: "Map", "Edit" and "New trip" are plain text today. Give them
+   some of the app's character while they still clearly read as buttons.
+9. "New trip" and "Edit" as small boxes over the page you're on, instead of
+   separate pages. Apple's own apps do this for short tasks.
+10. A date picker in our own style. Today's is the iPhone's own, which people
+    already know and which works with VoiceOver, so ours has to match that.
+11. iPhone app, with native tab bar, sheets and maps

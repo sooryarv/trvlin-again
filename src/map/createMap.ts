@@ -52,7 +52,7 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
       style: mapStyle({ colors: options.colors, trail, textScale }),
       center: [START_VIEW.longitude, START_VIEW.latitude],
       zoom: START_VIEW.zoom,
-      // Always show the credit in full. The map data's licence asks for it.
+      // Show the credit in full, not folded into a button. The map data's licence asks for it.
       attributionControl: { compact: false },
       // North stays up, so nobody gets lost and we don't need a compass button.
       dragRotate: false,

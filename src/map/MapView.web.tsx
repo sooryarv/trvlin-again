@@ -36,6 +36,7 @@ export function MapView({
   isTrail = true,
   chosenId = null,
   covered = 0,
+  leastCovered = covered,
   onChoose,
   children,
 }: MapViewProps) {
@@ -84,7 +85,7 @@ export function MapView({
             position: 'absolute',
             inset: 0,
             isolation: 'isolate',
-            '--covered': `${covered}px`,
+            '--least-covered': `${leastCovered}px`,
             ...cssColors(colors),
           } as CSSProperties
         }

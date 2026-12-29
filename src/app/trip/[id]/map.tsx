@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -22,8 +22,16 @@ export default function TripMapScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data } = useTrips();
   const [picked, setPicked] = useState<{ day: Day; stopId: string | null } | null>(null);
-  /** How much of the map the list covers. The map waits for it, so it opens in the right place. */
+  /**
+   * How much of the map the list covers, and the least it can. The map waits for
+   * them, so it opens in the right place.
+   */
   const [covered, setCovered] = useState<number | null>(null);
+  const [leastCovered, setLeastCovered] = useState(0);
+  const settled = useCallback((height: number, smallest: number) => {
+    setCovered(height);
+    setLeastCovered(smallest);
+  }, []);
   const trip = data.trips.find((other) => other.id === id);
   if (!trip) return <NoTrip />;
 
@@ -44,6 +52,7 @@ export default function TripMapScreen() {
           isTrail={day !== null}
           chosenId={chosenId}
           covered={covered}
+          leastCovered={leastCovered}
           onChoose={(stop) => setPicked({ day, stopId: stop.id })}
         />
       )}
@@ -57,7 +66,7 @@ export default function TripMapScreen() {
         chosenId={chosenId}
         onDay={(next) => setPicked({ day: next, stopId: null })}
         onChoose={(stop) => setPicked({ day: stop.day, stopId: stop.id })}
-        onSettle={setCovered}
+        onSettle={settled}
       />
     </View>
   );

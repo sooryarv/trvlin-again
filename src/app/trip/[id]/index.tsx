@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { ActionSheet } from '@/components/ActionSheet';
 import type { Action } from '@/components/ActionSheet';
@@ -12,7 +12,7 @@ import { DaySection } from '@/components/DaySection';
 import { NoTrip } from '@/components/NoTrip';
 import { Screen } from '@/components/Screen';
 import { changeTrips, useTrips } from '@/storage';
-import { text, useColors } from '@/theme';
+import { spacing, text, useColors } from '@/theme';
 import {
   addStop,
   dayCount,
@@ -89,17 +89,19 @@ export default function TripScreen() {
           : 'No dates yet'}
       </Text>
 
-      {days.map((day) => (
-        <DaySection
-          key={day}
-          title={dayName(day)}
-          note={dayNote(trip, day, stopsOn(data, id, day))}
-          stops={stopsOn(data, id, day)}
-          isMaybe={day === null}
-          onAdd={(name) => add(name, day)}
-          onChoose={setChosen}
-        />
-      ))}
+      <View style={styles.days}>
+        {days.map((day) => (
+          <DaySection
+            key={day}
+            title={dayName(day)}
+            note={dayNote(trip, day, stopsOn(data, id, day))}
+            stops={stopsOn(data, id, day)}
+            isMaybe={day === null}
+            onAdd={(name) => add(name, day)}
+            onChoose={setChosen}
+          />
+        ))}
+      </View>
 
       {chosen && (
         <ActionSheet
@@ -111,3 +113,7 @@ export default function TripScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  days: { gap: spacing.m, marginTop: spacing.l },
+});

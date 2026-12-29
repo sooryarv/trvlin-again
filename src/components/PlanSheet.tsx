@@ -25,8 +25,8 @@ type Props = {
   chosenId: string | null;
   onDay: (day: Day) => void;
   onChoose: (stop: Stop) => void;
-  /** Told how much of the map is covered. */
-  onSettle: (height: number) => void;
+  /** Told how much of the map is covered, and the least that ever is. */
+  onSettle: (height: number, smallest: number) => void;
 };
 
 /** Scrolling has stopped once it's been quiet for this long, in milliseconds. */
@@ -34,6 +34,9 @@ const IDLE = 140;
 
 /** About how tall one place is in the list. */
 const ROW = 60;
+
+/** The space above each day, so they read as separate cards. */
+const GAP = spacing.m;
 
 /** The height you left it at, until the app is closed. */
 let lastSize: SheetSize = 'small';
@@ -75,7 +78,8 @@ export function PlanSheet({ data, trip, day, chosenId, onDay, onChoose, onSettle
     const row = stopId === null ? undefined : rows.current[stopId];
     // A place gets the top spot when the pane is small, and otherwise keeps some company above it.
     const above = size === 'small' ? 0 : ROW;
-    const y = row === undefined ? spacing.s : Math.max(spacing.s, row - above);
+    const start = GAP - spacing.s;
+    const y = row === undefined ? start : Math.max(start, GAP + row - above);
     // The small strip shows one thing at a time, so sliding there would only be a wait.
     const animated = canSlide && !reduceMotion && size !== 'small';
     scroller.current?.scrollTo({ y: topOf(wanted) + y, animated });
@@ -90,7 +94,7 @@ export function PlanSheet({ data, trip, day, chosenId, onDay, onChoose, onSettle
   // A pin tapped on the map brings its place into view, unless it's there already.
   const showChosen = useEffectEvent(() => {
     if (chosenId === null) return;
-    const top = topOf(day) + (rows.current[chosenId] ?? 0) - view.current.offset;
+    const top = topOf(day) + GAP + (rows.current[chosenId] ?? 0) - view.current.offset;
     if (size !== 'small' && top >= 0 && top < view.current.height - ROW) return;
     goTo(day, chosenId, true);
   });
@@ -156,7 +160,7 @@ export function PlanSheet({ data, trip, day, chosenId, onDay, onChoose, onSettle
               hold();
             }}
             // The last day also clears the Home bar.
-            style={other === null && { paddingBottom: insets.bottom + spacing.m }}
+            style={{ paddingTop: GAP, paddingBottom: other === null ? insets.bottom + spacing.m : 0 }}
           >
             <DaySection
               title={dayName(other)}

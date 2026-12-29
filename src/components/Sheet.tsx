@@ -13,16 +13,16 @@ import { useReduceMotion } from './useReduceMotion';
 type Props = {
   size: SheetSize;
   onResize: (size: SheetSize) => void;
-  /** Told how much of the screen the sheet covers, each time it comes to rest. */
-  onSettle: (height: number) => void;
+  /** Told how much of the screen the sheet covers each time it comes to rest, and the least it can. */
+  onSettle: (height: number, smallest: number) => void;
   /** Stays at the top. Dragging it, or tapping the bar above it, resizes the sheet. */
   header: ReactNode;
   children: ReactNode;
 };
 
 /** How much of the content shows at the smallest size, as a hint that there's more. */
-const PEEK = 88;
-/** Always left clear at the top, for the back button and the map's credit. */
+const PEEK = 108;
+/** Always left clear at the top, for the back button and a glimpse of the map. */
 const CLEAR_ABOVE = 96;
 /** A finger that moves less than this is a tap. */
 const SLOP = 6;
@@ -61,8 +61,8 @@ export function Sheet({ size, onResize, onSettle, header, children }: Props) {
   const next = NEXT[heights.half < heights.tall || size === 'small' ? size : 'tall'];
 
   useEffect(() => {
-    if (isMeasured) onSettle(resting);
-  }, [isMeasured, resting, onSettle]);
+    if (isMeasured) onSettle(resting, heights.small);
+  }, [isMeasured, resting, heights.small, onSettle]);
 
   function follow({ nativeEvent: { pageY, timestamp } }: GestureResponderEvent) {
     const from = drag.current;
@@ -113,7 +113,7 @@ export function Sheet({ size, onResize, onSettle, header, children }: Props) {
         onLayout={({ nativeEvent }) => (shown.current = nativeEvent.layout.height)}
         style={[
           styles.sheet,
-          { backgroundColor: colors.card, borderColor: colors.line },
+          { backgroundColor: colors.background, borderColor: colors.line },
           { height: isMeasured ? (dragged ?? resting) : 0 },
           isMeasured && dragged === null && !reduceMotion && styles.glides,
         ]}

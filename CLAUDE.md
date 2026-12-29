@@ -46,7 +46,8 @@ A lint rule enforces this, so storage or maps can be swapped in one folder.
 - Never silently delete a place. If its day disappears, move it to Maybe.
 - Search runs when the user submits, not on every keystroke (Photon is a
   shared free server).
-- Keep the map credit (OpenFreeMap, OpenMapTiles, OpenStreetMap) visible.
+- Show the map credit (OpenFreeMap, OpenMapTiles, OpenStreetMap) in full when a map
+  first opens. A pane may slide over it, if lowering the pane shows it again.
 - No secrets in the repo.
 
 ## Design

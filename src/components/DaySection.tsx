@@ -22,7 +22,7 @@ type Props = {
   onRowLayout?: (stop: Stop, y: number) => void;
 };
 
-/** One day of a trip, or Maybe: its places in order, and a line for adding more. */
+/** One day of a trip, or Maybe, as a card: its places in order, and a line for adding more. */
 export function DaySection({
   title,
   note,
@@ -38,7 +38,7 @@ export function DaySection({
   const pinned = stops.filter(hasLocation).map(({ id }) => id);
 
   return (
-    <View style={styles.section}>
+    <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
       <View style={[styles.heading, { borderColor: colors.line }]}>
         <Text role="heading" aria-level={2} style={[text.title, { color: colors.text }]}>
           {title}
@@ -46,7 +46,7 @@ export function DaySection({
         <Text style={[text.footnote, { color: colors.secondaryText }]}>{note}</Text>
       </View>
 
-      {stops.map((stop) => (
+      {stops.map((stop, index) => (
         <Pressable
           key={stop.id}
           role="button"
@@ -56,6 +56,8 @@ export function DaySection({
           style={({ pressed }) => [
             styles.row,
             { borderColor: colors.line },
+            // The edge of the card already ends the list.
+            !onAdd && index === stops.length - 1 && styles.last,
             stop.id === chosenId && [styles.chosen, { backgroundColor: colors.background }],
             pressed && styles.pressed,
           ]}
@@ -114,7 +116,13 @@ function AddLine({ to, onAdd }: { to: string; onAdd: (name: string) => void }) {
 }
 
 const styles = StyleSheet.create({
-  section: { paddingTop: spacing.l },
+  card: {
+    paddingTop: spacing.m,
+    paddingHorizontal: spacing.m,
+    paddingBottom: spacing.xs,
+    borderWidth: 1,
+    borderRadius: 14,
+  },
   heading: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -133,6 +141,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.s,
     borderBottomWidth: 1,
   },
+  last: { borderBottomWidth: 0 },
   pressed: { opacity: 0.6 },
   // Reaches past the text on both sides, without moving it.
   chosen: { marginHorizontal: -spacing.s, paddingHorizontal: spacing.s, borderRadius: 10 },

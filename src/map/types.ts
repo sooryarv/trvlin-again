@@ -12,8 +12,14 @@ export type MapViewProps = {
   isTrail?: boolean;
   /** The stop to make stand out. */
   chosenId?: string | null;
-  /** How much of the bottom is behind something else, in points. Pins and the credit stay above it. */
+  /** How much of the bottom is behind something else, in points. Pins are framed above it. */
   covered?: number;
+  /**
+   * The least that's ever covered, if that changes. The map credit sits just above
+   * it. The map data's licence lets the credit be covered later, but people have to
+   * see it first and be able to find it again.
+   */
+  leastCovered?: number;
   /** Called when someone taps a pin. */
   onChoose?: (stop: MapStop) => void;
   /** Shown on top of the map. */
