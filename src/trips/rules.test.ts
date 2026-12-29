@@ -1,6 +1,7 @@
 import { addStop, findStop, firstPinned, moveStop, pinStop, removeStop, renameStop, stopsOn } from './stops';
+import { dayNote, setDayNote } from './days';
 import { addTrip, deleteTrip, editTrip, mergeTrips } from './trips';
-import { writeTripData } from './readTripData';
+import { readTripData, writeTripData } from './readTripData';
 import { NO_TRIPS } from './types';
 import type { TripData } from './types';
 
@@ -192,4 +193,31 @@ test('hundreds of random changes never lose a place or leave a gap', () => {
     plan(data);
     expect(data.stops.map(({ id }) => id).sort()).toEqual(everyone);
   }
+});
+
+test('a day has one note, which can be changed or cleared', () => {
+  const beach = setDayNote(sample(), 'lisbon', 2, '  Beach day ');
+  expect(dayNote(beach, 'lisbon', 2)).toBe('Beach day');
+  expect(dayNote(beach, 'lisbon', 1)).toBe('');
+  expect(dayNote(beach, 'lisbon', null)).toBe('');
+  const museums = setDayNote(beach, 'lisbon', 2, 'Museums');
+  expect(museums.days).toEqual([{ tripId: 'lisbon', day: 2, note: 'Museums' }]);
+  expect(setDayNote(museums, 'lisbon', 2, ' ')).toEqual(sample());
+});
+
+test('a note waits while its day is gone, and is back when the trip has that day again', () => {
+  const beach = setDayNote(sample(), 'lisbon', 2, 'Beach day');
+  const shorter = editTrip(beach, 'lisbon', { endDate: '2027-05-12' });
+  const saved = readTripData(writeTripData(shorter));
+  const longer = editTrip(saved, 'lisbon', { endDate: '2027-05-13' });
+  expect(dayNote(longer, 'lisbon', 2)).toBe('Beach day');
+});
+
+test('notes go with their trip when it is deleted, and come back with a backup', () => {
+  const backup = setDayNote(sample(), 'lisbon', 1, 'Old town');
+  const gone = deleteTrip(backup, 'lisbon');
+  expect(gone.days).toEqual([]);
+  expect(mergeTrips(gone, backup).days).toEqual(backup.days);
+  const changed = setDayNote(backup, 'lisbon', 1, 'Oops');
+  expect(mergeTrips(changed, backup).days).toEqual(backup.days);
 });

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "trips": [
     {
       "id": "5b0a6c1e-6f0e-4c39-9a55-0f2f7c7f6a01",
@@ -34,6 +34,13 @@
       "longitude": null,
       "day": null,
       "position": 0
+    }
+  ],
+  "days": [
+    {
+      "tripId": "5b0a6c1e-6f0e-4c39-9a55-0f2f7c7f6a01",
+      "day": 1,
+      "note": "Along the river"
     }
   ]
 }

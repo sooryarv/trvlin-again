@@ -1,13 +1,16 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { Platform, useColorScheme } from 'react-native';
 
 import { StorageGate } from '@/components/StorageGate';
 import { Toast } from '@/components/Toast';
+import { keepAppOnPhone } from '@/offline';
 import { useColors } from '@/theme';
 
 /** Wraps every screen: light or dark colours, and moving between screens. */
 export default function RootLayout() {
+  useEffect(keepAppOnPhone, []);
   const base = useColorScheme() === 'dark' ? DarkTheme : DefaultTheme;
   const { background, card, text, line, accent } = useColors();
   const colors = {

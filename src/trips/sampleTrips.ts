@@ -1,4 +1,5 @@
 import { addDays } from './dates';
+import { setDayNote } from './days';
 import { newId } from './newId';
 import { addStop } from './stops';
 import { addTrip } from './trips';
@@ -11,6 +12,8 @@ type Sample = {
   /** Days from today to the start. Null is a trip without dates. */
   starts: number | null;
   days: Place[][];
+  /** What each day is about, starting with day 1. */
+  notes?: string[];
   maybe?: Place[];
 };
 
@@ -35,6 +38,7 @@ const SAMPLES: Sample[] = [
       ],
       [],
     ],
+    notes: ['Old Town', 'Hill and palace', 'Museum and a view'],
     maybe: [['Dean Village', 55.952, -3.218]],
   },
   {
@@ -54,6 +58,7 @@ const SAMPLES: Sample[] = [
       ],
       [],
     ],
+    notes: ['Along the river', 'Old town', 'Museums and parks'],
     maybe: [
       ['Sintra', 38.7979, -9.3906],
       ['Oceanarium', 38.7635, -9.0937],
@@ -105,7 +110,7 @@ const SAMPLES: Sample[] = [
 
 /** Adds a few made-up trips to try the app with. */
 export function addSampleTrips(data: TripData, on: DateText): TripData {
-  return SAMPLES.reduce((result, { name, starts, days, maybe = [] }) => {
+  return SAMPLES.reduce((result, { name, starts, days, notes = [], maybe = [] }) => {
     const tripId = newId();
     const startDate = starts === null ? null : addDays(on, starts);
     const endDate = startDate && addDays(startDate, days.length - 1);
@@ -113,6 +118,7 @@ export function addSampleTrips(data: TripData, on: DateText): TripData {
       ...days.map((places, index): [number, Place[]] => [index + 1, places]),
       [null, maybe],
     ];
+    const trip = addTrip(result, { id: tripId, name, startDate, endDate });
     return lists.reduce(
       (withPlaces, [day, places]) =>
         places.reduce(
@@ -120,7 +126,7 @@ export function addSampleTrips(data: TripData, on: DateText): TripData {
             addStop(sum, { id: newId(), tripId, name: placeName, latitude, longitude, day }),
           withPlaces,
         ),
-      addTrip(result, { id: tripId, name, startDate, endDate }),
+      notes.reduce((sum, note, index) => setDayNote(sum, tripId, index + 1, note), trip),
     );
   }, data);
 }

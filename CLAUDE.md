@@ -29,6 +29,8 @@ thinking. PLAN.md has the checklist. Work on one task at a time.
 - `src/map/`      the map; the only place that imports MapLibre
 - `src/globe/`    the pixel globe, drawn by us on a canvas
 - `src/search/`   place search; the only place that calls Nominatim
+- `src/offline/`  the copy of the app that opens without a connection. The build lists
+                  its files with `scripts/makeOfflineCopy.mjs`
 - `src/theme/`    colours, type, spacing. Use these instead of one-off values.
 
 Screens use what these folders expose, never the library behind them.

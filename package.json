@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "jest",
-    "build": "expo export -p web"
+    "build": "expo export -p web && node scripts/makeOfflineCopy.mjs"
   },
   "dependencies": {
     "expo": "~58.1.5",

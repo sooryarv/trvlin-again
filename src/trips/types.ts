@@ -24,13 +24,22 @@ export type Stop = {
   position: number;
 };
 
+/** A day someone wrote something about. Other days have no row. */
+export type TripDay = {
+  tripId: string;
+  /** Counted like a stop's day. It may be past the end of a trip that got shorter. */
+  day: number;
+  note: string;
+};
+
 /** Everything we save. `docs/trip-format.md` describes it for other programs. */
 export type TripData = {
   version: typeof FORMAT_VERSION;
   trips: Trip[];
   stops: Stop[];
+  days: TripDay[];
 };
 
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = 2;
 
-export const NO_TRIPS: TripData = { version: FORMAT_VERSION, trips: [], stops: [] };
+export const NO_TRIPS: TripData = { version: FORMAT_VERSION, trips: [], stops: [], days: [] };

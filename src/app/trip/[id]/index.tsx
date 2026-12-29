@@ -8,7 +8,7 @@ import { BackLink } from '@/components/BackLink';
 import { Button } from '@/components/Button';
 import { CornerMap } from '@/components/CornerMap';
 import { count, dateRange } from '@/components/dateRange';
-import { dayInAddress, dayName, dayNote, dayOnMap, daysOf } from '@/components/dayNames';
+import { dayFacts, dayInAddress, dayName, dayOnMap, daysOf } from '@/components/dayNames';
 import type { Day } from '@/components/dayNames';
 import { DaySection } from '@/components/DaySection';
 import { DragList } from '@/components/DragList';
@@ -21,16 +21,26 @@ import {
   removePlace,
   renamePlace,
   upAndDown,
+  writeNote,
 } from '@/components/placeActions';
 import { PlaceSearch } from '@/components/PlaceSearch';
 import type { NewPlace } from '@/components/PlaceSearch';
-import { RenameBox } from '@/components/RenameBox';
 import { Screen } from '@/components/Screen';
+import { TextBox } from '@/components/TextBox';
 import { useDayInView } from '@/components/useDayInView';
 import { useScrollSpot } from '@/components/useScrollSpot';
 import { changeTrips, useTrips } from '@/storage';
 import { spacing, text, useColors } from '@/theme';
-import { addStop, findStop, dayCount, hasLocation, newId, stopsOn } from '@/trips';
+import {
+  addStop,
+  DAY_NOTE_LENGTH,
+  dayCount,
+  dayNote,
+  findStop,
+  hasLocation,
+  newId,
+  stopsOn,
+} from '@/trips';
 import type { Stop } from '@/trips';
 
 /** A trip as one list: each day in order, then Maybe. */
@@ -43,6 +53,7 @@ export default function TripScreen() {
   const { scroller, goToTop, goBack } = spot;
   const [chosen, setChosen] = useState<Stop | null>(null);
   const [renaming, setRenaming] = useState<Stop | null>(null);
+  const [noting, setNoting] = useState<number | null>(null);
   const [pinning, setPinning] = useState<Stop | null>(null);
   const [swipedId, setSwipedId] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -138,7 +149,9 @@ export default function TripScreen() {
             <View key={day} onLayout={(event) => reading.onDayLayout(day, event)}>
               <DaySection
                 day={day}
-                note={dayNote(trip, day, stopsOn(data, id, day))}
+                facts={dayFacts(trip, day, stopsOn(data, id, day))}
+                note={dayNote(data, id, day)}
+                onNote={day === null ? undefined : () => setNoting(day)}
                 stops={stopsOn(data, id, day)}
                 days={days}
                 swipedId={swipedId}
@@ -170,10 +183,25 @@ export default function TripScreen() {
         />
       )}
       {renaming && (
-        <RenameBox
-          name={renaming.name}
+        <TextBox
+          title="Rename"
+          accessibilityLabel={`Rename ${renaming.name}`}
+          field="Name"
+          value={renaming.name}
           onSave={(name) => renamePlace(renaming, name)}
           onClose={() => setRenaming(null)}
+        />
+      )}
+      {noting !== null && (
+        <TextBox
+          title={`${dayName(noting)} note`}
+          field="Note"
+          example="Beach day"
+          value={dayNote(data, id, noting)}
+          limit={DAY_NOTE_LENGTH}
+          canBeEmpty
+          onSave={(note) => writeNote(id, noting, note)}
+          onClose={() => setNoting(null)}
         />
       )}
     </Screen>

@@ -42,7 +42,7 @@ export function dayLabel(trip: Trip, day: Day): string {
 }
 
 /** What to know about a day: "Wed 12 May · 3.6 km in a straight line". */
-export function dayNote(trip: Trip, day: Day, stops: Stop[]): string {
+export function dayFacts(trip: Trip, day: Day, stops: Stop[]): string {
   if (day === null) return 'Not on a day yet';
   const date = weekday(dateOfDay(trip, day)!);
   const km = trailKm(stops).toFixed(1);
