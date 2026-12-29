@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { TripForm } from '@/components/TripForm';
 import type { TripFields } from '@/components/TripForm';
 import { changeTrips } from '@/storage';
-import { addTrip, newId } from '@/trips';
+import { addTrip, newId, today } from '@/trips';
 
 /** Make a new trip. Without dates, it becomes a Possible trip. */
 export default function NewTripScreen() {
@@ -11,7 +11,7 @@ export default function NewTripScreen() {
 
   function save(fields: TripFields) {
     const id = newId();
-    void changeTrips((data) => addTrip(data, { id, ...fields }));
+    void changeTrips((data) => addTrip(data, { id, ...fields }, today()));
     // Replaces the form, so going back leads to the list.
     router.replace(`/trip/${id}`);
   }

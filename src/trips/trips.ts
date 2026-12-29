@@ -1,25 +1,32 @@
-import { dayCount } from './dates';
+import { dayCount, groupOf } from './dates';
 import type { Dates } from './dates';
 import { inOrder, stopsOn } from './stops';
-import type { Stop, Trip, TripData } from './types';
+import type { DateText, Stop, Trip, TripData } from './types';
 
 export type NewTrip = Pick<Trip, 'id' | 'name' | 'startDate' | 'endDate'>;
 
-export function addTrip(data: TripData, trip: NewTrip): TripData {
-  return { ...data, trips: [...data.trips, { ...trip, ticketMomentPlayed: false }] };
+/** Adds a trip. One that's already over never had a stub to tear off, so it gets no ticket moment. */
+export function addTrip(data: TripData, trip: NewTrip, on: DateText): TripData {
+  const ticketMomentPlayed = groupOf(trip, on) === 'past';
+  return { ...data, trips: [...data.trips, { ...trip, ticketMomentPlayed }] };
 }
 
 /**
  * Changes a trip's name or dates. If the trip gets shorter or loses its dates,
  * places on the missing days move to Maybe. Notes for those days wait, out of sight,
- * until the trip has the days again.
+ * until the trip has the days again. A trip that isn't over any more gets its stub back.
  */
 export function editTrip(
   data: TripData,
   tripId: string,
-  changes: Partial<Omit<Trip, 'id'>>,
+  changes: Partial<Omit<NewTrip, 'id'>>,
+  on: DateText,
 ): TripData {
-  const trips = data.trips.map((trip) => (trip.id === tripId ? { ...trip, ...changes } : trip));
+  const trips = data.trips.map((trip) => {
+    if (trip.id !== tripId) return trip;
+    const next = { ...trip, ...changes };
+    return groupOf(next, on) === 'past' ? next : { ...next, ticketMomentPlayed: false };
+  });
   return tidy({ ...data, trips });
 }
 

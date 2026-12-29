@@ -111,9 +111,12 @@ The plan is a list, and the map helps from the corner.
       trip's name, which opens the trip. The key under it jumps to each group.
       Pins that would overlap move apart. Reduce Motion gets no spin.
       *Check: it's smooth on an iPhone, and swiping up on it still scrolls.*
-- [ ] Ticket moment: the first time you open the app after a trip ends, its stub
-      tears off, a stamp lands, and its pin turns into an X. It plays once for
-      each trip. Reduce Motion gets a simple fade.
+- [x] Ticket moment: the first time you open the app after a trip ends, its pass waits
+      near the top, under "Welcome back". Once it's on the screen, its stub tears off, a
+      stamp lands, and its pin turns into an X. It plays once, and only for the latest
+      trip if several ended. Next time the pass is with the other past trips. Reduce
+      Motion gets a simple fade.
+      *Check: nothing on the page jumps, and Undo still works while it plays.*
 - [x] Clear empty and offline messages. A new trip says where to start. Without a
       connection, your pins and trail stay on both maps. The full map says what's
       wrong with a "Try again" button, and both maps retry by themselves once you're
@@ -128,7 +131,7 @@ The plan is a list, and the map helps from the corner.
       the plan. It has a night version. Cards stay plain, and the trip maps don't change.
       *Check: no trail runs behind small text, also with larger text turned on or a
       place added, and scrolling stays smooth.*
-- [ ] The trail draws itself: its dashes appear as you scroll down, and stay once drawn.
+- [x] The trail draws itself: its dashes appear as you scroll down, and stay once drawn.
       With Reduce Motion on, the whole trail is there from the start. If it isn't smooth
       on an iPhone, we leave this out and keep the background above as it is.
 - [ ] Apple design review: check every screen against the HIG, including
@@ -189,6 +192,7 @@ without help, close Safari, and find it still there.
 | Trip cards as travel passes | The shape of the pass shows its group. Only real details: no made-up seats or barcodes | Taller than plain cards, so fewer fit on screen |
 | Pixel art for the globe and small map only | It gives the app its own character where you glance. Text, buttons and the full map stay smooth, so what you read stays clear | Tiny islands and small details disappear, and we look after a second map look |
 | Globe at the top of the trip list | A strong first impression, and its key doubles as shortcuts | Only the current trip fits on the first screen. Pins that are close together move apart, so one can sit a little off its place |
+| A trip that just ended waits under "Welcome back" | You see its ticket moment without scrolling, and nothing jumps when it's over | One more heading, and until the app opens again that trip isn't with the other past ones |
 | A shape and a colour for each trip group | Red alone can't separate four groups, and shapes work for people who can't tell the colours apart | A looser colour rule, for trip groups only |
 | Apple's guidelines first, theme second | Feels familiar straight away, and carries over to the app | Less room for decoration; may feel a little foreign on Android |
 | Real Apple controls only in the later app | Imitations on the web look slightly off and age badly | The web version looks simpler than the app will |

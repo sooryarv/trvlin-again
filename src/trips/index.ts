@@ -27,6 +27,7 @@ export {
   stopsOn,
 } from './stops';
 export type { NewStop } from './stops';
+export { tearTickets, ticketToTear } from './tickets';
 export { addTrip, deleteTrip, editTrip, leftOverStops, mergeTrips } from './trips';
 export type { NewTrip } from './trips';
 export { FORMAT_VERSION, NO_TRIPS } from './types';

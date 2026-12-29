@@ -9,26 +9,34 @@ import { firstPinned } from '@/trips';
 import type { groupTrips, TripData, TripGroup } from '@/trips';
 
 import { GROUP_NAMES, GroupMark } from './GroupMark';
+import type { TripSection } from './tripSections';
 
 type Props = {
   data: TripData;
   groups: ReturnType<typeof groupTrips>;
   onJump: (group: TripGroup) => void;
+  /** The trip that just ended. Its pin turns into an X when it's stamped. */
+  ended?: TripSection;
 };
 
 /** Every trip on a globe, and a key that jumps to each group. */
-export function TripGlobe({ data, groups, onJump }: Props) {
+export function TripGlobe({ data, groups, onJump, ended }: Props) {
   const router = useRouter();
   const colors = useColors();
 
+  const endedId = ended?.trips[0].id;
   const pins = groups.flatMap(({ group, trips }) =>
     trips.flatMap(({ id, name }): GlobePin[] => {
       const place = firstPinned(data, id);
       if (!place) return [];
       const { latitude, longitude } = place;
-      return [{ id, name, group, latitude, longitude }];
+      const mark = id === endedId && ended ? ended.mark : group;
+      return [{ id, name, group: mark, latitude, longitude }];
     }),
   );
+  // The groups are in order, so the first pin is the current or next trip.
+  const endedPin = groups[0]?.group !== 'now' && pins.find(({ id }) => id === endedId);
+  const restOn = endedPin || pins[0];
 
   // In pairs, so large text makes two even rows and never three and a leftover.
   const pairs = [groups.slice(0, 2), groups.slice(2)].filter((pair) => pair.length > 0);
@@ -37,10 +45,9 @@ export function TripGlobe({ data, groups, onJump }: Props) {
     <View style={styles.top}>
       <View {...paperMarks.start}>
         <Compass />
-        {/* The groups are in order, so the first pin is the current or next trip. */}
         <Globe
           pins={pins}
-          restOn={pins[0]?.id ?? null}
+          restOn={restOn?.id ?? null}
           onOpen={(id) => router.push(`/trip/${id}`)}
         />
       </View>

@@ -9,7 +9,7 @@ import { TripForm } from '@/components/TripForm';
 import type { TripFields } from '@/components/TripForm';
 import { changeTrips, useTrips } from '@/storage';
 import { spacing } from '@/theme';
-import { deleteTrip, editTrip, leftOverStops } from '@/trips';
+import { deleteTrip, editTrip, leftOverStops, today } from '@/trips';
 
 /** Change a trip's name or dates, or delete it. */
 export default function EditTripScreen() {
@@ -27,7 +27,10 @@ export default function EditTripScreen() {
 
   function save(fields: TripFields) {
     const moved = losingTheirDay(fields);
-    void changeTrips((latest) => editTrip(latest, id, fields), moved && `${moved} moved to Maybe`);
+    void changeTrips(
+      (latest) => editTrip(latest, id, fields, today()),
+      moved && `${moved} moved to Maybe`,
+    );
     router.dismissTo(`/trip/${id}`);
   }
 

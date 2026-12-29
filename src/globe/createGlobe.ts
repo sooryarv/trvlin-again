@@ -26,6 +26,8 @@ export type GlobeHandle = {
 const REACH = 26;
 /** Closer than this and the finger is on the pin itself. */
 const ON_PIN = 12;
+/** How long the ring takes to spread from a pin that turned into an X, in milliseconds. */
+const RING = 700;
 /** A finger that moves less than this is a tap. */
 const TAP_SLOP = 6;
 
@@ -46,6 +48,7 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
   let placed: PlacedPin[] = [];
   let chosenId: string | null = null;
   let shown = '';
+  let ringing: { id: string; since: number } | null = null;
   let frame = 0;
 
   function draw() {
@@ -57,7 +60,9 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
       canvas.style.width = canvas.style.height = `${size * PIXEL}px`;
       mask!.canvas.width = mask!.canvas.height = size;
     }
-    placed = drawGlobe(brush!, mask!, { view, pins, chosenId, colors });
+    const part = ringing ? (performance.now() - ringing.since) / RING : 1;
+    const ring = ringing && part < 1 ? { id: ringing.id, part } : null;
+    placed = drawGlobe(brush!, mask!, { view, pins, chosenId, ring, colors });
     // The name waits until the globe is still.
     const chosen = placed.find(({ pin }) => pin.id === chosenId);
     const others = placed.filter((other) => other !== chosen);
@@ -218,6 +223,11 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
       if (next === shown) return;
       const hasJustOpened = shown === '';
       shown = next;
+      const ended = nextPins.find(
+        ({ id, group }) =>
+          group === 'past' && pins.some((pin) => pin.id === id && pin.group !== 'past'),
+      );
+      ringing = ended && !prefersStill.matches ? { id: ended.id, since: performance.now() } : null;
       pins = nextPins;
       if (!pins.some(({ id }) => id === chosenId)) chosenId = null;
       const rest = pins.find(({ id }) => id === restOn);

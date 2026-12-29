@@ -5,6 +5,8 @@ import { readTripData, writeTripData } from './readTripData';
 import { NO_TRIPS } from './types';
 import type { TripData } from './types';
 
+/** Before every trip here. */
+const ON = '2027-01-01';
 const nowhere = { latitude: null, longitude: null };
 
 /** Two days and Maybe, plus a second trip that nothing here should touch. */
@@ -14,8 +16,8 @@ function sample(): TripData {
     name: 'Lisbon',
     startDate: '2027-05-12',
     endDate: '2027-05-13',
-  });
-  data = addTrip(data, { id: 'kyoto', name: 'Kyoto', startDate: null, endDate: null });
+  }, ON);
+  data = addTrip(data, { id: 'kyoto', name: 'Kyoto', startDate: null, endDate: null }, ON);
   const places: [string, string, number | null][] = [
     ['tower', 'lisbon', 1],
     ['castle', 'lisbon', 1],
@@ -116,18 +118,18 @@ test('a place that no longer exists changes nothing', () => {
 });
 
 test('shortening a trip moves its leftover places to the end of Maybe', () => {
-  const shorter = editTrip(sample(), 'lisbon', { endDate: '2027-05-12' });
+  const shorter = editTrip(sample(), 'lisbon', { endDate: '2027-05-12' }, ON);
   expect(plan(shorter)).toEqual(['tower castle market', '', 'dinner museum garden']);
 });
 
 test('removing the dates moves every place to Maybe, in the order they were planned', () => {
-  const idea = editTrip(sample(), 'lisbon', { startDate: null, endDate: null });
+  const idea = editTrip(sample(), 'lisbon', { startDate: null, endDate: null }, ON);
   expect(plan(idea)).toEqual(['', '', 'dinner tower castle market museum garden']);
 });
 
 test('moving a trip to other dates or renaming it leaves the plan alone', () => {
   const later = { name: 'Lisbon again', startDate: '2027-06-01', endDate: '2027-06-02' };
-  expect(plan(editTrip(sample(), 'lisbon', later))).toEqual(plan(sample()));
+  expect(plan(editTrip(sample(), 'lisbon', later, ON))).toEqual(plan(sample()));
 });
 
 test('a trip sits on the globe at its first place with a location', () => {
@@ -149,8 +151,8 @@ test('deleting a trip takes its places with it and leaves other trips alone', ()
 
 test('a backup brings back its trips and leaves newer ones alone', () => {
   const backup = sample();
-  let now = deleteTrip(removeStop(editTrip(backup, 'lisbon', { name: 'Oops' }), 'castle'), 'kyoto');
-  now = addTrip(now, { id: 'rome', name: 'Rome', startDate: null, endDate: null });
+  let now = deleteTrip(removeStop(editTrip(backup, 'lisbon', { name: 'Oops' }, ON), 'castle'), 'kyoto');
+  now = addTrip(now, { id: 'rome', name: 'Rome', startDate: null, endDate: null }, ON);
   const merged = mergeTrips(now, backup);
   expect(merged.trips.map(({ name }) => name)).toEqual(['Lisbon', 'Rome', 'Kyoto']);
   expect(plan(merged)).toEqual(plan(backup));
@@ -170,7 +172,7 @@ test('no rule changes the data it was given, so undo can go back to it', () => {
   const before = JSON.stringify(data);
   moveStop(data, 'castle', 2, 0);
   removeStop(data, 'castle');
-  editTrip(data, 'lisbon', { startDate: null, endDate: null });
+  editTrip(data, 'lisbon', { startDate: null, endDate: null }, ON);
   deleteTrip(data, 'lisbon');
   expect(JSON.stringify(data)).toBe(before);
 });
@@ -184,7 +186,7 @@ test('hundreds of random changes never lose a place or leave a gap', () => {
     if (random(8) === 0) {
       const endDate = `2027-05-1${2 + random(2)}`;
       const dates = random(3) ? { startDate: '2027-05-12', endDate } : { startDate: null, endDate: null };
-      data = editTrip(data, 'lisbon', dates);
+      data = editTrip(data, 'lisbon', dates, ON);
     } else {
       const { startDate, endDate } = data.trips[0];
       const days = !startDate ? [null] : endDate === '2027-05-12' ? [1, null] : [1, 2, null];
@@ -207,9 +209,9 @@ test('a day has one note, which can be changed or cleared', () => {
 
 test('a note waits while its day is gone, and is back when the trip has that day again', () => {
   const beach = setDayNote(sample(), 'lisbon', 2, 'Beach day');
-  const shorter = editTrip(beach, 'lisbon', { endDate: '2027-05-12' });
+  const shorter = editTrip(beach, 'lisbon', { endDate: '2027-05-12' }, ON);
   const saved = readTripData(writeTripData(shorter));
-  const longer = editTrip(saved, 'lisbon', { endDate: '2027-05-13' });
+  const longer = editTrip(saved, 'lisbon', { endDate: '2027-05-13' }, ON);
   expect(dayNote(longer, 'lisbon', 2)).toBe('Beach day');
 });
 

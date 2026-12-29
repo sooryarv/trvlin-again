@@ -26,7 +26,7 @@ function pretendDevice(text: string | null = null) {
 }
 
 const add = (id: string) => (data: TripData) =>
-  addTrip(data, { id, name: id, startDate: null, endDate: null });
+  addTrip(data, { id, name: id, startDate: null, endDate: null }, '2027-01-01');
 const remove = (id: string) => (data: TripData) => deleteTrip(data, id);
 const names = (data: TripData) => data.trips.map(({ name }) => name).join(' ');
 const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
@@ -137,4 +137,20 @@ test('a change that does nothing is not saved', async () => {
   const device = pretendDevice();
   await (await open(device)).change((data) => data);
   expect(device.writes).toBe(0);
+});
+
+test('a quiet change leaves undo alone, and undo keeps the quiet change', async () => {
+  const store = await open(pretendDevice());
+  const mark: Parameters<typeof store.change>[0] = (data) => ({
+    ...data,
+    trips: data.trips.map((trip) => ({ ...trip, ticketMomentPlayed: true })),
+  });
+  await store.change(add('Lisbon'));
+  await store.change(add('Porto'));
+  await store.change(remove('Lisbon'), 'Lisbon deleted');
+  await store.changeQuietly(mark);
+  expect(store.getState().undoMessage).toBe('Lisbon deleted');
+  await store.undo();
+  expect(store.shown()).toBe('Lisbon Porto');
+  expect(store.getState().data.trips.every((trip) => trip.ticketMomentPlayed)).toBe(true);
 });
