@@ -43,6 +43,12 @@ export function moveStop(data: TripData, stopId: string, day: Day, position: num
   return replaceStops(data, [...inOrder(newDay), ...inOrder(oldDay)]);
 }
 
+/** Gives a place another name. Its spot, day and location stay the same. */
+export function renameStop(data: TripData, stopId: string, name: string): TripData {
+  const stop = data.stops.find(({ id }) => id === stopId);
+  return stop ? replaceStops(data, [{ ...stop, name }]) : data;
+}
+
 /** Removes a place and closes the gap. To undo, go back to the data from before. */
 export function removeStop(data: TripData, stopId: string): TripData {
   const stop = data.stops.find(({ id }) => id === stopId);

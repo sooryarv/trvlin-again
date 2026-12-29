@@ -10,6 +10,8 @@ import { count, dateRange } from '@/components/dateRange';
 import { dayName, dayNote, daysOf } from '@/components/dayNames';
 import { DaySection } from '@/components/DaySection';
 import { NoTrip } from '@/components/NoTrip';
+import { movePlace, otherDays, removePlace, renamePlace } from '@/components/placeActions';
+import { RenameBox } from '@/components/RenameBox';
 import { Screen } from '@/components/Screen';
 import { changeTrips, useTrips } from '@/storage';
 import { spacing, text, useColors } from '@/theme';
@@ -17,9 +19,7 @@ import {
   addStop,
   dayCount,
   hasLocation,
-  moveStop,
   newId,
-  removeStop,
   stopsOn,
 } from '@/trips';
 import type { Stop } from '@/trips';
@@ -31,6 +31,8 @@ export default function TripScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data } = useTrips();
   const [chosen, setChosen] = useState<Stop | null>(null);
+  const [renaming, setRenaming] = useState<Stop | null>(null);
+  const [swipedId, setSwipedId] = useState<string | null>(null);
   const trip = data.trips.find((other) => other.id === id);
   if (!trip) return <NoTrip />;
 
@@ -42,31 +44,22 @@ export default function TripScreen() {
     void changeTrips((latest) => addStop(latest, stop));
   }
 
-  /** Everything you can do with a place. Dragging will be a second way, not the only one. */
-  function actionsFor({ id: stopId, name, day, position }: Stop): Action[] {
-    const move = (toDay: number | null, to: number, message: string) => () =>
-      void changeTrips((latest) => moveStop(latest, stopId, toDay, to), message);
+  /** Everything you can do with a place. Swiping and dragging are quicker ways, not the only ones. */
+  function actionsFor(stop: Stop): Action[] {
+    const { name, day, position } = stop;
+    const move = (to: number, message: string) => () => movePlace(stop, day, to, message);
     const last = stopsOn(data, id, day).length - 1;
 
     return [
+      { label: 'Rename', onPress: () => setRenaming(stop) },
       ...(position > 0
-        ? [{ label: 'Move up', onPress: move(day, position - 1, `${name} moved up`) }]
+        ? [{ label: 'Move up', onPress: move(position - 1, `${name} moved up`) }]
         : []),
       ...(position < last
-        ? [{ label: 'Move down', onPress: move(day, position + 1, `${name} moved down`) }]
+        ? [{ label: 'Move down', onPress: move(position + 1, `${name} moved down`) }]
         : []),
-      ...days
-        .filter((other) => other !== day)
-        .map((other) => ({
-          label: `Move to ${dayName(other)}`,
-          onPress: move(other, Infinity, `${name} moved to ${dayName(other)}`),
-        })),
-      {
-        label: 'Remove',
-        isDestructive: true,
-        onPress: () =>
-          void changeTrips((latest) => removeStop(latest, stopId), `${name} removed`),
-      },
+      ...otherDays(stop, days, (other) => `Move to ${dayName(other)}`),
+      { label: 'Remove', isDestructive: true, onPress: () => removePlace(stop) },
     ];
   }
 
@@ -96,6 +89,9 @@ export default function TripScreen() {
             title={dayName(day)}
             note={dayNote(trip, day, stopsOn(data, id, day))}
             stops={stopsOn(data, id, day)}
+            days={days}
+            swipedId={swipedId}
+            onSwipe={setSwipedId}
             isMaybe={day === null}
             onAdd={(name) => add(name, day)}
             onChoose={setChosen}
@@ -108,6 +104,13 @@ export default function TripScreen() {
           title={chosen.name}
           actions={actionsFor(chosen)}
           onClose={() => setChosen(null)}
+        />
+      )}
+      {renaming && (
+        <RenameBox
+          name={renaming.name}
+          onSave={(name) => renamePlace(renaming, name)}
+          onClose={() => setRenaming(null)}
         />
       )}
     </Screen>

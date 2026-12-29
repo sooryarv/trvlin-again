@@ -42,7 +42,8 @@ export default function TripMapScreen() {
   const firstDay =
     [todayNumber, ...days].find((day) => days.includes(day) && pinsOn(day).length > 0) ?? null;
   const day = picked ? picked.day : firstDay;
-  const chosenId = picked?.stopId ?? null;
+  // Not once it's been removed, or moved to a day that isn't on the map.
+  const chosenId = stopsOn(data, id, day).find((stop) => stop.id === picked?.stopId)?.id ?? null;
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.map.land }]}>

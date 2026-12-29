@@ -16,8 +16,6 @@ export function ActionSheet({ title, actions, onClose }: Props) {
     // It fades instead of sliding, so it suits Reduce Motion as well.
     <Modal transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.screen}>
-        {/* Cancel does the same thing, so VoiceOver can skip this one. */}
-        <Pressable aria-hidden focusable={false} onPress={onClose} style={styles.behind} />
         <View
           role="dialog"
           aria-modal
@@ -63,6 +61,9 @@ export function ActionSheet({ title, actions, onClose }: Props) {
             <Text style={[text.headline, { color: colors.text }]}>Cancel</Text>
           </Pressable>
         </View>
+        {/* Cancel does the same thing, so VoiceOver and keyboards can skip this one. It comes
+            last because the website moves to the first thing it finds when this opens. */}
+        <Pressable aria-hidden tabIndex={-1} onPress={onClose} style={styles.behind} />
       </View>
     </Modal>
   );
@@ -72,6 +73,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   behind: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0, 0, 0, 0.4)' },
   sheet: {
+    zIndex: 1,
     width: '100%',
     maxWidth: 640,
     maxHeight: '85%',
