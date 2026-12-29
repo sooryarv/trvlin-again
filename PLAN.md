@@ -76,6 +76,12 @@ The plan is a list, and the map helps from the corner.
 - [x] Full-screen map with numbered pins, the dashed trail and a way to switch
       days. It replaces the tap-to-get-a-location test. Until the small map
       exists, a "Map" button on the trip opens it.
+- [x] The whole trip as a list you can pull up over the map. It rests as a strip at
+      the bottom, at half the screen, or nearly full, and remembers where you left
+      it until the app closes. Scroll to a day and the map shows it. Tap a place or
+      its pin and both stand out.
+      *Check: dragging the pane, scrolling the list and moving the map never fight
+      over one finger.*
 - [ ] Tap the small map to open the full-screen one, and take away the button.
 - [x] Trail length for the day, updating as you reorder.
 - [x] Move a place to another day or to Maybe; remove it with undo.
@@ -87,8 +93,8 @@ The plan is a list, and the map helps from the corner.
 - [x] Pixel globe at the top of the trip list, in the same 16-bit look, with a pin
       for each trip. Each group has its own shape and colour. It spins once, then
       rests on the current or next trip. Flick it to spin it, or tap a pin for the
-      trip's name, which opens the trip. The key beside it jumps to each group.
-      Reduce Motion gets no spin.
+      trip's name, which opens the trip. The key under it jumps to each group.
+      Pins that would overlap move apart. Reduce Motion gets no spin.
       *Check: it's smooth on an iPhone, and swiping up on it still scrolls.*
 - [ ] Ticket moment: the first time you open the app after a trip ends, its stub
       tears off, a stamp lands, and its pin turns into an X. It plays once for
@@ -147,11 +153,12 @@ without help, close Safari, and find it still there.
 | Our own small globe, not the map library | One globe for the welcome and the trip list, so there's no cut. The world outline is about 20 KB and works offline | We look after the drawing code, and it can't zoom into the real map |
 | Colours named by job ("text", "accent"), with a contrast test | Light and dark share one set, and a change can't quietly become unreadable | Any new pair of colours has to be added to the test |
 | Titles in the phone's own serif font | A hint of a travel journal, with nothing to download | Looks slightly different on each kind of phone |
-| List first, small map in the corner | Planning is the job and the map is feedback. It also removes the hardest interaction, a sheet you drag over a map | The big map is no longer the first thing you see |
+| List first, small map in the corner | Planning is the job and the map is feedback | The big map is no longer the first thing you see |
+| A list you pull up over the full-screen map, resting at three heights | You see the whole trip and the map together, instead of one place at a time. People know it from Apple Maps | Dragging over a map is the trickiest interaction we have, so it needed the most testing. The list scrolls by itself, so pulling the list down doesn't close it; the bar does |
 | Trip groups on one page, not in tabs | The current trip comes first and nothing is hidden. Most people have too few trips to fill tabs | A longer page as trips add up |
 | Trip cards as travel passes | The shape of the pass shows its group. Only real details: no made-up seats or barcodes | Taller than plain cards, so fewer fit on screen |
 | Pixel art for the globe and small map only | It gives the app its own character where you glance. Text, buttons and the full map stay smooth, so what you read stays clear | Tiny islands and small details disappear, and we look after a second map look |
-| Globe at the top of the trip list | A strong first impression, and its key doubles as shortcuts | Only the current trip fits on the first screen, and pins that are close together overlap |
+| Globe at the top of the trip list | A strong first impression, and its key doubles as shortcuts | Only the current trip fits on the first screen. Pins that are close together move apart, so one can sit a little off its place |
 | A shape and a colour for each trip group | Red alone can't separate four groups, and shapes work for people who can't tell the colours apart | A looser colour rule, for trip groups only |
 | Apple's guidelines first, theme second | Feels familiar straight away, and carries over to the app | Less room for decoration; may feel a little foreign on Android |
 | Real Apple controls only in the later app | Imitations on the web look slightly off and age badly | The web version looks simpler than the app will |
@@ -174,4 +181,6 @@ The dashed trail is a straight line between stops, not walking directions.
 5. Passport: past trips as a collection of passes and visa stamps (illustrated,
    never scans of real documents, which hold personal data)
 6. XP and badges
-7. iPhone app, with native tab bar, sheets and maps
+7. Home base: a home icon that marks where you live, for example on the globe. How
+   you set it, and where else it shows, is still to decide.
+8. iPhone app, with native tab bar, sheets and maps

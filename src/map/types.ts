@@ -10,6 +10,10 @@ export type MapViewProps = {
   stops?: MapStop[];
   /** Whether these are one day's stops, numbered from 1 and joined by a dashed trail. */
   isTrail?: boolean;
+  /** The stop to make stand out. */
+  chosenId?: string | null;
+  /** How much of the bottom is behind something else, in points. Pins and the credit stay above it. */
+  covered?: number;
   /** Called when someone taps a pin. */
   onChoose?: (stop: MapStop) => void;
   /** Shown on top of the map. */

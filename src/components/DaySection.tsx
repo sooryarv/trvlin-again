@@ -13,12 +13,26 @@ type Props = {
   note: string;
   stops: Stop[];
   isMaybe?: boolean;
-  onAdd: (name: string) => void;
+  /** The place picked on the map, if there is one. */
+  chosenId?: string | null;
+  /** Leave this out for a list that's only for reading. */
+  onAdd?: (name: string) => void;
   onChoose: (stop: Stop) => void;
+  /** Told how far down the section each place is. */
+  onRowLayout?: (stop: Stop, y: number) => void;
 };
 
 /** One day of a trip, or Maybe: its places in order, and a line for adding more. */
-export function DaySection({ title, note, stops, isMaybe = false, onAdd, onChoose }: Props) {
+export function DaySection({
+  title,
+  note,
+  stops,
+  isMaybe = false,
+  chosenId = null,
+  onAdd,
+  onChoose,
+  onRowLayout,
+}: Props) {
   const colors = useColors();
   // Only places with a pin count, so the numbers match the map.
   const pinned = stops.filter(hasLocation).map(({ id }) => id);
@@ -36,23 +50,33 @@ export function DaySection({ title, note, stops, isMaybe = false, onAdd, onChoos
         <Pressable
           key={stop.id}
           role="button"
+          aria-current={stop.id === chosenId || undefined}
           onPress={() => onChoose(stop)}
+          onLayout={({ nativeEvent }) => onRowLayout?.(stop, nativeEvent.layout.y)}
           style={({ pressed }) => [
             styles.row,
             { borderColor: colors.line },
+            stop.id === chosenId && [styles.chosen, { backgroundColor: colors.background }],
             pressed && styles.pressed,
           ]}
         >
           <StopBadge number={pinned.indexOf(stop.id) + 1} isMaybe={isMaybe} />
           <View style={styles.words}>
-            <Text style={[text.body, { color: colors.text }]}>{stop.name}</Text>
+            <Text style={[stop.id === chosenId ? text.headline : text.body, { color: colors.text }]}>
+              {stop.name}
+            </Text>
             {!hasLocation(stop) && (
               <Text style={[text.footnote, { color: colors.secondaryText }]}>No pin</Text>
             )}
           </View>
         </Pressable>
       ))}
-      <AddLine to={title} onAdd={onAdd} />
+      {onAdd && <AddLine to={title} onAdd={onAdd} />}
+      {!onAdd && stops.length === 0 && (
+        <Text style={[text.body, styles.nothing, { color: colors.secondaryText }]}>
+          No places yet
+        </Text>
+      )}
     </View>
   );
 }
@@ -90,7 +114,7 @@ function AddLine({ to, onAdd }: { to: string; onAdd: (name: string) => void }) {
 }
 
 const styles = StyleSheet.create({
-  section: { marginTop: spacing.l },
+  section: { paddingTop: spacing.l },
   heading: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -110,6 +134,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   pressed: { opacity: 0.6 },
+  // Reaches past the text on both sides, without moving it.
+  chosen: { marginHorizontal: -spacing.s, paddingHorizontal: spacing.s, borderRadius: 10 },
+  nothing: { paddingVertical: spacing.m },
   words: { flex: 1 },
   addRow: { flexDirection: 'row', gap: spacing.m },
   // As wide as a badge, so the line starts under the names.

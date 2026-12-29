@@ -31,7 +31,14 @@ function textScale() {
 }
 
 /** A map that fills the space it's given. */
-export function MapView({ stops = NO_STOPS, isTrail = true, onChoose, children }: MapViewProps) {
+export function MapView({
+  stops = NO_STOPS,
+  isTrail = true,
+  chosenId = null,
+  covered = 0,
+  onChoose,
+  children,
+}: MapViewProps) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapHandle>(null);
   const [failed, setFailed] = useState(false);
@@ -41,6 +48,7 @@ export function MapView({ stops = NO_STOPS, isTrail = true, onChoose, children }
   const opening = useEffectEvent(() => ({
     stops,
     isTrail,
+    covered,
     colors,
     textScale: textScale(),
   }));
@@ -58,7 +66,12 @@ export function MapView({ stops = NO_STOPS, isTrail = true, onChoose, children }
     return () => handle.remove();
   }, []);
 
-  useEffect(() => map.current?.showStops(stops, isTrail), [stops, isTrail]);
+  // In this order, so a new day is framed for the space it's about to have.
+  useEffect(() => map.current?.setCovered(covered), [covered]);
+  useEffect(() => {
+    map.current?.showStops(stops, isTrail);
+    map.current?.choose(chosenId);
+  }, [stops, isTrail, chosenId]);
   useEffect(() => map.current?.setColors(colors), [colors]);
 
   return (
@@ -66,10 +79,23 @@ export function MapView({ stops = NO_STOPS, isTrail = true, onChoose, children }
       {/* `isolate` keeps pins inside the map, so they can't cover anything on top of it. */}
       <div
         ref={container}
-        style={{ position: 'absolute', inset: 0, isolation: 'isolate', ...cssColors(colors) }}
+        style={
+          {
+            position: 'absolute',
+            inset: 0,
+            isolation: 'isolate',
+            '--covered': `${covered}px`,
+            ...cssColors(colors),
+          } as CSSProperties
+        }
       />
       {failed ? (
-        <View style={[styles.message, { backgroundColor: colors.background }]}>
+        <View
+          style={[
+            styles.message,
+            { backgroundColor: colors.background, paddingBottom: covered + spacing.l },
+          ]}
+        >
           <Text role="alert" style={[text.body, styles.messageText, { color: colors.text }]}>
             The map couldn’t load. Check your connection, then refresh the page.
           </Text>
