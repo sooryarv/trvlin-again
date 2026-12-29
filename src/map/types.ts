@@ -5,6 +5,12 @@ export type Coordinates = { latitude: number; longitude: number };
 /** A place to pin on the map. */
 export type MapStop = Coordinates & { id: string; name: string };
 
+export type SmallMapProps = {
+  stops: MapStop[];
+  /** Whether these are one day's stops, joined by a dashed trail. */
+  isTrail: boolean;
+};
+
 export type MapViewProps = {
   /** Pinned in this order. The map moves to show them all whenever they change. */
   stops?: MapStop[];

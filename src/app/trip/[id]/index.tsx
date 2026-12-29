@@ -6,27 +6,28 @@ import { ActionSheet } from '@/components/ActionSheet';
 import type { Action } from '@/components/ActionSheet';
 import { BackLink } from '@/components/BackLink';
 import { Button } from '@/components/Button';
+import { CornerMap } from '@/components/CornerMap';
 import { count, dateRange } from '@/components/dateRange';
-import { dayName, dayNote, daysOf } from '@/components/dayNames';
+import { dayInAddress, dayName, dayNote, dayOnMap, daysOf } from '@/components/dayNames';
 import type { Day } from '@/components/dayNames';
 import { DaySection } from '@/components/DaySection';
 import { NoTrip } from '@/components/NoTrip';
-import { movePlace, otherDays, pinPlace, removePlace, renamePlace } from '@/components/placeActions';
+import {
+  movePlace,
+  otherDays,
+  pinPlace,
+  removePlace,
+  renamePlace,
+} from '@/components/placeActions';
 import { PlaceSearch } from '@/components/PlaceSearch';
 import type { NewPlace } from '@/components/PlaceSearch';
 import { RenameBox } from '@/components/RenameBox';
 import { Screen } from '@/components/Screen';
+import { useDayInView } from '@/components/useDayInView';
 import { useScrollSpot } from '@/components/useScrollSpot';
 import { changeTrips, useTrips } from '@/storage';
 import { spacing, text, useColors } from '@/theme';
-import {
-  addStop,
-  findStop,
-  dayCount,
-  hasLocation,
-  newId,
-  stopsOn,
-} from '@/trips';
+import { addStop, findStop, dayCount, hasLocation, newId, stopsOn } from '@/trips';
 import type { Stop } from '@/trips';
 
 /** A trip as one list: each day in order, then Maybe. */
@@ -35,20 +36,23 @@ export default function TripScreen() {
   const colors = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data } = useTrips();
-  const { scroller, onScroll, goToTop, goBack } = useScrollSpot();
+  const spot = useScrollSpot();
+  const { scroller, goToTop, goBack } = spot;
   const [chosen, setChosen] = useState<Stop | null>(null);
   const [renaming, setRenaming] = useState<Stop | null>(null);
   const [pinning, setPinning] = useState<Stop | null>(null);
   const [swipedId, setSwipedId] = useState<string | null>(null);
   const trip = data.trips.find((other) => other.id === id);
+  const days = trip ? daysOf(trip) : [null];
+  const reading = useDayInView(days, spacing.m);
   if (!trip) return <NoTrip />;
 
-  const days = daysOf(trip);
-  const hasPins = data.stops.some((stop) => stop.tripId === id && hasLocation(stop));
+  const shownDay = dayOnMap(days, reading.day, (day) => stopsOn(data, id, day).some(hasLocation));
 
   function add(place: NewPlace, day: Day, message?: string) {
     const { name, latitude, longitude } = place;
     const stop = { id: newId(), tripId: id, name, latitude, longitude, day };
+    reading.setDay(day);
     void changeTrips((latest) => addStop(latest, stop), message);
   }
 
@@ -80,14 +84,12 @@ export default function TripScreen() {
   return (
     <Screen
       scroller={scroller}
-      onScroll={onScroll}
+      onScroll={(y, viewport) => {
+        spot.onScroll(y);
+        reading.onScroll(y, viewport);
+      }}
       left={<BackLink to="/" label="Trips" />}
-      right={
-        <>
-          {hasPins && <Button label="Map" onPress={() => router.push(`/trip/${id}/map`)} />}
-          <Button label="Edit" onPress={() => router.push(`/trip/${id}/edit`)} />
-        </>
-      }
+      right={<Button label="Edit" onPress={() => router.push(`/trip/${id}/edit`)} />}
     >
       <Text role="heading" aria-level={1} style={[text.largeTitle, { color: colors.text }]}>
         {trip.name}
@@ -115,22 +117,33 @@ export default function TripScreen() {
           goBack();
         }}
       >
-        <View style={styles.days}>
+        <View style={styles.days} onLayout={reading.onListLayout}>
           {days.map((day) => (
-            <DaySection
-              key={day}
-              title={dayName(day)}
-              note={dayNote(trip, day, stopsOn(data, id, day))}
-              stops={stopsOn(data, id, day)}
-              days={days}
-              swipedId={swipedId}
-              onSwipe={setSwipedId}
-              isMaybe={day === null}
-              onAdd={(name) => add({ name, latitude: null, longitude: null }, day)}
-              onChoose={setChosen}
-            />
+            <View key={day} onLayout={(event) => reading.onDayLayout(day, event)}>
+              <DaySection
+                title={dayName(day)}
+                note={dayNote(trip, day, stopsOn(data, id, day))}
+                stops={stopsOn(data, id, day)}
+                days={days}
+                swipedId={swipedId}
+                onSwipe={setSwipedId}
+                isMaybe={day === null}
+                onAdd={(name) => add({ name, latitude: null, longitude: null }, day)}
+                onChoose={(stop) => {
+                  setChosen(stop);
+                  reading.setDay(day);
+                }}
+              />
+            </View>
           ))}
         </View>
+        {shownDay !== undefined && (
+          <CornerMap
+            day={shownDay}
+            stops={stopsOn(data, id, shownDay)}
+            onOpen={() => router.push(`/trip/${id}/map?day=${dayInAddress(shownDay)}`)}
+          />
+        )}
       </PlaceSearch>
 
       {chosen && (

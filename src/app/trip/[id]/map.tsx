@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/BackButton';
-import { daysOf } from '@/components/dayNames';
+import { dayInAddress, daysOf } from '@/components/dayNames';
 import type { Day } from '@/components/dayNames';
 import { NoTrip } from '@/components/NoTrip';
 import { PlanSheet } from '@/components/PlanSheet';
@@ -19,7 +19,7 @@ export default function TripMapScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const today = useToday();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, day: asked } = useLocalSearchParams<{ id: string; day?: string }>();
   const { data } = useTrips();
   const [picked, setPicked] = useState<{ day: Day; stopId: string | null } | null>(null);
   /**
@@ -37,11 +37,14 @@ export default function TripMapScreen() {
 
   const days = daysOf(trip);
   const pinsOn = (day: Day) => stopsOn(data, id, day).filter(hasLocation);
-  // Opens on today if the trip is on, or else on the first day with something to see.
+  // Opens on the day it was asked for, then today if the trip is on, then the first day with
+  // something to see.
   const todayNumber = trip.startDate ? daysBetween(trip.startDate, today) + 1 : 0;
-  const firstDay =
-    [todayNumber, ...days].find((day) => days.includes(day) && pinsOn(day).length > 0) ?? null;
-  const day = picked ? picked.day : firstDay;
+  const askedDay = days.find((day) => dayInAddress(day) === asked);
+  const firstPinned = [todayNumber, ...days].find(
+    (day) => days.includes(day) && pinsOn(day).length > 0,
+  );
+  const day = picked ? picked.day : (askedDay ?? firstPinned ?? null);
   // Not once it's been removed, or moved to a day that isn't on the map.
   const chosenId = stopsOn(data, id, day).find((stop) => stop.id === picked?.stopId)?.id ?? null;
 

@@ -8,8 +8,9 @@ import { StyleSheet, Text, View } from 'react-native';
 import { spacing, text, useColors } from '@/theme';
 import type { Colors } from '@/theme';
 
-import { createMap } from './createMap';
-import type { MapHandle } from './createMap';
+import type { createMap, MapHandle } from './createMap';
+import { growSmallMap } from './growSmallMap';
+import { loadMapCode } from './loadMapCode';
 import type { MapStop, MapViewProps } from './types';
 
 const NO_STOPS: MapStop[] = [];
@@ -46,25 +47,45 @@ export function MapView({
   const colors = useColors();
 
   // These read the newest props without redrawing the whole map when they change.
-  const opening = useEffectEvent(() => ({
-    stops,
-    isTrail,
-    covered,
-    colors,
-    textScale: textScale(),
-  }));
   const choose = useEffectEvent((stop: MapStop) => onChoose?.(stop));
+  const start = useEffectEvent((create: typeof createMap) => {
+    if (!container.current) return;
+    let showFullMap = () => {};
+    const handle = create(container.current, {
+      stops,
+      isTrail,
+      covered,
+      colors,
+      textScale: textScale(),
+      onChoose: (stop) => choose(stop),
+      onReady: () => {
+        setFailed(false);
+        showFullMap();
+      },
+      onFail: () => {
+        setFailed(true);
+        showFullMap();
+      },
+    });
+    handle.showStops(stops, isTrail);
+    handle.choose(chosenId);
+    map.current = handle;
+    showFullMap = growSmallMap(container.current, handle.view());
+  });
 
   useEffect(() => {
-    if (!container.current) return;
-    const handle = createMap(container.current, {
-      ...opening(),
-      onChoose: (stop) => choose(stop),
-      onReady: () => setFailed(false),
-      onFail: () => setFailed(true),
-    });
-    map.current = handle;
-    return () => handle.remove();
+    let isGone = false;
+    loadMapCode().then(
+      (code) => {
+        if (!isGone) start(code.createMap);
+      },
+      () => setFailed(true),
+    );
+    return () => {
+      isGone = true;
+      map.current?.remove();
+      map.current = null;
+    };
   }, []);
 
   // In this order, so a new day is framed for the space it's about to have.

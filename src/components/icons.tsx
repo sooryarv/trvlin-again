@@ -28,6 +28,17 @@ export function DayIcon({ color }: Props) {
   );
 }
 
+/** Two corners pulling apart: opens something to its full size. */
+export function OpenIcon({ color }: Props) {
+  return (
+    <View style={styles.icon}>
+      <View style={[styles.corner, styles.topCorner, { borderColor: color }]} />
+      <View style={[styles.corner, styles.bottomCorner, { borderColor: color }]} />
+      <View style={[styles.pull, { backgroundColor: color }]} />
+    </View>
+  );
+}
+
 /** A magnifying glass. */
 export function SearchIcon({ color }: Props) {
   return (
@@ -74,5 +85,9 @@ const styles = StyleSheet.create({
     borderRadius: 1,
     transform: [{ rotate: '45deg' }],
   },
+  corner: { position: 'absolute', width: 8, height: 8, borderWidth: 0 },
+  topCorner: { top: 4, right: 4, borderTopWidth: 2, borderRightWidth: 2 },
+  bottomCorner: { bottom: 4, left: 4, borderBottomWidth: 2, borderLeftWidth: 2 },
+  pull: { width: 17, height: 2, transform: [{ rotate: '-45deg' }] },
   date: { width: 5, height: 5, borderRadius: 1, marginTop: 2, marginLeft: 7 },
 });

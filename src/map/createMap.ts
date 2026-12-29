@@ -1,16 +1,15 @@
-import { getVersion, LngLatBounds, Map, Marker, setWorkerUrl } from 'maplibre-gl';
+import { LngLatBounds, Map, Marker, setWorkerUrl } from 'maplibre-gl';
 import type { GeoJSONSource } from 'maplibre-gl';
 
 import type { Colors } from '@/theme';
 
+import type { FlatView } from './flatView';
 import { mapStyle, START_VIEW, TRAIL } from './mapStyle';
 import { trailBetween } from './trail';
 import type { Coordinates, MapStop } from './types';
+import { WORKER_URL } from './workerUrl';
 
-// MapLibre prepares tiles in a background worker, so the map stays smooth while
-// you move it. The worker is a separate file, copied into `public/` on install.
-// The version stops browsers from reusing an old copy after an update.
-setWorkerUrl(`/maplibre-gl-worker.mjs?v=${getVersion()}`);
+setWorkerUrl(WORKER_URL);
 
 type Options = {
   /** The map opens with all of these in view. */
@@ -35,6 +34,8 @@ export type MapHandle = {
   setCovered: (covered: number) => void;
   /** Switches between the day and night maps, without moving the view. */
   setColors: (colors: Colors) => void;
+  /** What it's looking at. */
+  view: () => FlatView;
   remove: () => void;
 };
 
@@ -67,6 +68,7 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
       choose: nothing,
       setCovered: nothing,
       setColors: nothing,
+      view: () => START_VIEW,
       remove: nothing,
     };
   }
@@ -176,6 +178,10 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
       if (colors === shownColors) return;
       shownColors = colors;
       map.setStyle(mapStyle({ colors, trail, textScale }));
+    },
+    view() {
+      const { lat: latitude, lng: longitude } = map.getCenter();
+      return { latitude, longitude, zoom: map.getZoom() };
     },
     remove: () => map.remove(),
   };
