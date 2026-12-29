@@ -14,10 +14,12 @@ type Props = {
   right?: ReactNode;
   /** For scrolling to a part of the page. */
   scroller?: Ref<Scroller>;
+  /** Told how far down the page someone is, each time it comes to rest. */
+  onScroll?: (y: number) => void;
 };
 
 /** A page that scrolls, with room for the notch and the Home bar. */
-export function Screen({ children, left, right, scroller }: Props) {
+export function Screen({ children, left, right, scroller, onScroll }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
 
@@ -31,6 +33,7 @@ export function Screen({ children, left, right, scroller }: Props) {
       )}
       <ScrollView
         ref={scroller}
+        onScroll={(event) => onScroll?.(event.nativeEvent.contentOffset.y)}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.width,

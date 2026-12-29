@@ -1,5 +1,5 @@
 import { changeTrips } from '@/storage';
-import { moveStop, removeStop, renameStop } from '@/trips';
+import { moveStop, pinStop, removeStop, renameStop } from '@/trips';
 import type { Stop } from '@/trips';
 
 import type { Action } from './ActionSheet';
@@ -18,6 +18,10 @@ export function removePlace({ id, name }: Stop) {
 
 export function renamePlace({ id }: Stop, name: string) {
   void changeTrips((latest) => renameStop(latest, id, name), `Renamed to ${name}`);
+}
+
+export function pinPlace({ id, name }: Stop, where: { latitude: number; longitude: number }) {
+  void changeTrips((latest) => pinStop(latest, id, where), `${name} now has a pin`);
 }
 
 /** Every other day a place could go to, and Maybe. */

@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ActionSheet } from '@/components/ActionSheet';
@@ -11,12 +11,12 @@ import { dayName, dayNote, daysOf } from '@/components/dayNames';
 import type { Day } from '@/components/dayNames';
 import { DaySection } from '@/components/DaySection';
 import { NoTrip } from '@/components/NoTrip';
-import { movePlace, otherDays, removePlace, renamePlace } from '@/components/placeActions';
+import { movePlace, otherDays, pinPlace, removePlace, renamePlace } from '@/components/placeActions';
 import { PlaceSearch } from '@/components/PlaceSearch';
 import type { NewPlace } from '@/components/PlaceSearch';
 import { RenameBox } from '@/components/RenameBox';
 import { Screen } from '@/components/Screen';
-import type { Scroller } from '@/components/Screen';
+import { useScrollSpot } from '@/components/useScrollSpot';
 import { changeTrips, useTrips } from '@/storage';
 import { spacing, text, useColors } from '@/theme';
 import {
@@ -35,9 +35,10 @@ export default function TripScreen() {
   const colors = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data } = useTrips();
-  const scroller = useRef<Scroller>(null);
+  const { scroller, onScroll, goToTop, goBack } = useScrollSpot();
   const [chosen, setChosen] = useState<Stop | null>(null);
   const [renaming, setRenaming] = useState<Stop | null>(null);
+  const [pinning, setPinning] = useState<Stop | null>(null);
   const [swipedId, setSwipedId] = useState<string | null>(null);
   const trip = data.trips.find((other) => other.id === id);
   if (!trip) return <NoTrip />;
@@ -46,8 +47,14 @@ export default function TripScreen() {
   const hasPins = data.stops.some((stop) => stop.tripId === id && hasLocation(stop));
 
   function add(place: NewPlace, day: Day, message?: string) {
-    const stop = { id: newId(), tripId: id, ...place, day };
+    const { name, latitude, longitude } = place;
+    const stop = { id: newId(), tripId: id, name, latitude, longitude, day };
     void changeTrips((latest) => addStop(latest, stop), message);
+  }
+
+  function startPinning(stop: Stop) {
+    setPinning(stop);
+    goToTop();
   }
 
   /** Everything you can do with a place. Swiping and dragging are quicker ways, not the only ones. */
@@ -57,6 +64,7 @@ export default function TripScreen() {
     const last = stopsOn(data, id, day).length - 1;
 
     return [
+      ...(hasLocation(stop) ? [] : [{ label: 'Add a pin', onPress: () => startPinning(stop) }]),
       { label: 'Rename', onPress: () => setRenaming(stop) },
       ...(position > 0
         ? [{ label: 'Move up', onPress: move(position - 1, `${name} moved up`) }]
@@ -72,6 +80,7 @@ export default function TripScreen() {
   return (
     <Screen
       scroller={scroller}
+      onScroll={onScroll}
       left={<BackLink to="/" label="Trips" />}
       right={
         <>
@@ -90,14 +99,21 @@ export default function TripScreen() {
       </Text>
 
       <PlaceSearch
+        key={pinning?.id}
         trip={trip}
+        pinning={pinning}
         whereIs={(place) => {
           const stop = findStop(data, id, place);
           if (!stop) return null;
           return stop.day === null ? 'Already in Maybe' : `Already on ${dayName(stop.day)}`;
         }}
         onAdd={(place, day) => add(place, day, `${place.name} added to ${dayName(day)}`)}
-        onStart={() => scroller.current?.scrollTo({ y: 0, animated: false })}
+        onPin={pinPlace}
+        onStart={goToTop}
+        onEnd={() => {
+          setPinning(null);
+          goBack();
+        }}
       >
         <View style={styles.days}>
           {days.map((day) => (

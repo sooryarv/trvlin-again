@@ -1,4 +1,4 @@
-import { addStop, findStop, firstPinned, moveStop, removeStop, renameStop, stopsOn } from './stops';
+import { addStop, findStop, firstPinned, moveStop, pinStop, removeStop, renameStop, stopsOn } from './stops';
 import { addTrip, deleteTrip, editTrip, mergeTrips } from './trips';
 import { writeTripData } from './readTripData';
 import { NO_TRIPS } from './types';
@@ -83,6 +83,20 @@ test('it knows a place is already in a trip, even renamed or measured a bit diff
   expect(find({ latitude: 38.716, name: 'A café nearby' })).toBeUndefined();
   expect(find({ latitude: 41.15 })).toBeUndefined();
   expect(find({}, 'kyoto')).toBeUndefined();
+});
+
+test('a pin changes where a place is, and nothing else', () => {
+  const dinner = { tripId: 'lisbon', name: 'Dinner with Ana', day: 1 };
+  const data = addStop(sample(), { id: 'dinner', latitude: null, longitude: null, ...dinner });
+  const before = data.stops.find(({ id }) => id === 'dinner');
+  const spot = { latitude: 38.7203, longitude: -9.1357 };
+  // A search result knows more than this, and none of it may end up in the trip.
+  const pinned = pinStop(data, 'dinner', { ...spot, name: 'Ramiro', detail: 'Restaurant' } as never);
+  expect(pinned.stops.find(({ id }) => id === 'dinner')).toEqual({ ...before, ...spot });
+  expect(pinned.stops.filter(({ id }) => id !== 'dinner')).toEqual(
+    data.stops.filter(({ id }) => id !== 'dinner'),
+  );
+  expect(pinStop(data, 'nobody', spot)).toBe(data);
 });
 
 test('renaming a place changes its name and nothing else', () => {
