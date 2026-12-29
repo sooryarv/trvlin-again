@@ -12,7 +12,7 @@ import { PlanSheet } from '@/components/PlanSheet';
 import { useToday } from '@/components/useToday';
 import { MapView } from '@/map';
 import { useTrips } from '@/storage';
-import { spacing, useColors } from '@/theme';
+import { MIN_TOUCH, spacing, useColors } from '@/theme';
 import { daysBetween, hasLocation, stopsOn } from '@/trips';
 
 /** One day of a trip on a full-screen map, with the whole trip in a list you can pull up. */
@@ -58,6 +58,7 @@ export default function TripMapScreen() {
           chosenId={chosenId}
           covered={covered}
           leastCovered={leastCovered}
+          coveredTop={insets.top + MIN_TOUCH}
           onChoose={(stop) => setPicked({ day, stopId: stop.id })}
           failure={(tryAgain) => <MapNotice onRetry={tryAgain} />}
         />

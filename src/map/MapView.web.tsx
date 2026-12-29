@@ -38,6 +38,7 @@ export function MapView({
   isTrail = true,
   chosenId = null,
   covered = 0,
+  coveredTop = 0,
   leastCovered = covered,
   onChoose,
   failure,
@@ -59,6 +60,7 @@ export function MapView({
       stops,
       isTrail,
       covered,
+      coveredTop,
       colors,
       textScale: textScale(),
       onChoose: (stop) => choose(stop),
@@ -70,6 +72,7 @@ export function MapView({
         setFailed(true);
         showFullMap();
       },
+      onBlank: setFailed,
     });
     handle.showStops(stops, isTrail);
     handle.choose(chosenId);

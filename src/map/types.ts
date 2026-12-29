@@ -20,6 +20,8 @@ export type MapViewProps = {
   chosenId?: string | null;
   /** How much of the bottom is behind something else, in points. Pins are framed above it. */
   covered?: number;
+  /** The same for the top, like a row of buttons. This one can't change later. */
+  coveredTop?: number;
   /**
    * The least that's ever covered, if that changes. The map credit sits just above
    * it. The map data's licence lets the credit be covered later, but people have to
