@@ -27,6 +27,7 @@ thinking. PLAN.md has the checklist. Work on one task at a time.
                   plain functions, tested, no screen or storage code
 - `src/storage/`  saving and loading; the only place that knows how data is stored
 - `src/map/`      the map; the only place that imports MapLibre
+- `src/globe/`    the pixel globe, drawn by us on a canvas
 - `src/search/`   place search; the only place that calls Photon
 - `src/theme/`    colours, type, spacing. Use these instead of one-off values.
 
@@ -45,7 +46,8 @@ A lint rule enforces this, so storage or maps can be swapped in one folder.
 - Never silently delete a place. If its day disappears, move it to Maybe.
 - Search runs when the user submits, not on every keystroke (Photon is a
   shared free server).
-- Keep the map credit (OpenFreeMap, OpenMapTiles, OpenStreetMap) visible.
+- Show the map credit (OpenFreeMap, OpenMapTiles, OpenStreetMap) in full when a map
+  first opens. A pane may slide over it, if lowering the pane shows it again.
 - No secrets in the repo.
 
 ## Design

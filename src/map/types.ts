@@ -6,12 +6,22 @@ export type Coordinates = { latitude: number; longitude: number };
 export type MapStop = Coordinates & { id: string; name: string };
 
 export type MapViewProps = {
-  /** Pinned in this order, numbered from 1 and joined by a dashed trail. */
+  /** Pinned in this order. The map moves to show them all whenever they change. */
   stops?: MapStop[];
-  /** A spot to mark that isn't a stop yet. */
-  markedSpot?: Coordinates | null;
-  /** Called with the location someone tapped. */
-  onTap?: (location: Coordinates) => void;
+  /** Whether these are one day's stops, numbered from 1 and joined by a dashed trail. */
+  isTrail?: boolean;
+  /** The stop to make stand out. */
+  chosenId?: string | null;
+  /** How much of the bottom is behind something else, in points. Pins are framed above it. */
+  covered?: number;
+  /**
+   * The least that's ever covered, if that changes. The map credit sits just above
+   * it. The map data's licence lets the credit be covered later, but people have to
+   * see it first and be able to find it again.
+   */
+  leastCovered?: number;
+  /** Called when someone taps a pin. */
+  onChoose?: (stop: MapStop) => void;
   /** Shown on top of the map. */
   children?: ReactNode;
 };

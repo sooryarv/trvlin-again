@@ -1,0 +1,40 @@
+.globe {
+  position: relative;
+  flex: none;
+  /* As big as it can be while the first trip still fits on the screen below it. */
+  width: clamp(150px, min(40vh, 67vw), 300px);
+  aspect-ratio: 1;
+}
+
+.globe canvas {
+  display: block;
+  image-rendering: pixelated;
+  /* Sideways turns the globe. Up and down still scrolls the page. */
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+/* The part you can tap is 44 points tall, and the name inside it is smaller. */
+.globe button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.globe button span {
+  margin: auto;
+  padding: 3px 10px;
+  border-radius: 8px;
+  color: var(--paper);
+  background: var(--ink);
+  font: 600 0.88rem / 1.4 system-ui, sans-serif;
+}

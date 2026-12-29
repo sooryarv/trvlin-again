@@ -1,5 +1,7 @@
 import { useColorScheme } from 'react-native';
 
+import { darkGlobeColors, lightGlobeColors } from './globeColors';
+import type { GlobeColors } from './globeColors';
 import { darkMapColors, lightMapColors } from './mapColors';
 import type { MapColors } from './mapColors';
 
@@ -15,6 +17,9 @@ export type Colors = {
   accent: string;
   /** Text on top of the accent. */
   onAccent: string;
+  /** One for each trip group. Always use them with the group's shape. */
+  groups: { now: string; upcoming: string; possible: string; past: string };
+  globe: GlobeColors;
   /** What the map is drawn with. */
   map: MapColors;
 };
@@ -28,6 +33,8 @@ export const lightColors: Colors = {
   line: '#CDBFA5',
   accent: '#B3261E',
   onAccent: '#FFFBF2',
+  groups: { now: '#B3261E', upcoming: '#1F6266', possible: '#8A5A00', past: '#2A2622' },
+  globe: lightGlobeColors,
   map: lightMapColors,
 };
 
@@ -40,6 +47,8 @@ export const darkColors: Colors = {
   line: '#5C5145',
   accent: '#F58B80',
   onAccent: '#2A1512',
+  groups: { now: '#F58B80', upcoming: '#7CC4C0', possible: '#E3B55B', past: '#F3EAD9' },
+  globe: darkGlobeColors,
   map: darkMapColors,
 };
 

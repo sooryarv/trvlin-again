@@ -1,9 +1,13 @@
 /* `MapView.web.tsx` sets --ink, --paper, --stamp and --on-stamp for light or dark. */
 
-/* Keep the map credit clear of the iPhone's rounded corners and home bar. */
+/* Keep the map credit clear of the notch when the phone is on its side. */
 .maplibregl-ctrl-bottom-right {
   right: env(safe-area-inset-right);
-  bottom: env(safe-area-inset-bottom);
+  /*
+   * It stays here, so a pane pulled up over the map slides over it. The gap keeps
+   * its links clear of the pane's bar, which you can tap from just above the pane.
+   */
+  bottom: calc(var(--least-covered) + 8px);
 }
 
 .maplibregl-ctrl.maplibregl-ctrl-attrib {
@@ -15,42 +19,48 @@
   color: inherit;
 }
 
-/* MapLibre moves pins with `transform`, so never set or animate it here. */
-.map-pin {
+/*
+ * Grows with the reader's text size, but never so much that it hides the map.
+ * MapLibre moves pins with `transform`, so never set or animate it here.
+ */
+.stop-pin {
+  --size: clamp(32px, 1.9rem, 52px);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  color: var(--on-stamp);
+  background: var(--stamp);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
+  font: 700 calc(var(--size) / 2) / 1 system-ui, sans-serif;
+  cursor: pointer;
   -webkit-user-select: none;
   user-select: none;
 }
 
-/* Grows with the reader's text size, but never so much that it hides the map. */
-.stop-pin {
-  /* Stay above the marked spot, so tapping a stop never hides its number. */
+/* The chosen pin gets a dark ring and sits on top, so it isn't only told apart by colour. */
+.stop-pin[aria-current] {
   z-index: 1;
-  --size: clamp(32px, 1.9rem, 52px);
-  width: var(--size);
-  height: var(--size);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 1px 6px rgb(0 0 0 / 50%);
 }
 
-.stop-pin,
-.spot-pin {
-  box-sizing: border-box;
-  border: 2px solid var(--paper);
-  border-radius: 50%;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
+/* Makes the part you can tap at least 44 points wide, without a bigger pin. */
+.stop-pin::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
 }
 
-.stop-pin {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--on-stamp);
-  background: var(--stamp);
-  font: 700 calc(var(--size) / 2) / 1 system-ui, sans-serif;
-}
-
-/* A hollow ring, so it differs from a stop by shape and not only by colour. */
-.spot-pin {
-  width: 24px;
-  height: 24px;
+/* A hollow ring, like the one beside it in the list. It differs by shape, not only colour. */
+.maybe-pin {
+  --size: 26px;
   border: 5px solid var(--ink);
-  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  background: var(--paper);
 }

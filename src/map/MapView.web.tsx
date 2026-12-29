@@ -31,23 +31,35 @@ function textScale() {
 }
 
 /** A map that fills the space it's given. */
-export function MapView({ stops = NO_STOPS, markedSpot = null, onTap, children }: MapViewProps) {
+export function MapView({
+  stops = NO_STOPS,
+  isTrail = true,
+  chosenId = null,
+  covered = 0,
+  leastCovered = covered,
+  onChoose,
+  children,
+}: MapViewProps) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapHandle>(null);
   const [failed, setFailed] = useState(false);
   const colors = useColors();
 
   // These read the newest props without redrawing the whole map when they change.
-  const opening = useEffectEvent(() => ({ stops, colors, textScale: textScale() }));
-  const handleTap = useEffectEvent((location: Parameters<NonNullable<typeof onTap>>[0]) =>
-    onTap?.(location),
-  );
+  const opening = useEffectEvent(() => ({
+    stops,
+    isTrail,
+    covered,
+    colors,
+    textScale: textScale(),
+  }));
+  const choose = useEffectEvent((stop: MapStop) => onChoose?.(stop));
 
   useEffect(() => {
     if (!container.current) return;
     const handle = createMap(container.current, {
       ...opening(),
-      onTap: (location) => handleTap(location),
+      onChoose: (stop) => choose(stop),
       onReady: () => setFailed(false),
       onFail: () => setFailed(true),
     });
@@ -55,8 +67,12 @@ export function MapView({ stops = NO_STOPS, markedSpot = null, onTap, children }
     return () => handle.remove();
   }, []);
 
-  useEffect(() => map.current?.showStops(stops), [stops]);
-  useEffect(() => map.current?.markSpot(markedSpot), [markedSpot]);
+  // In this order, so a new day is framed for the space it's about to have.
+  useEffect(() => map.current?.setCovered(covered), [covered]);
+  useEffect(() => {
+    map.current?.showStops(stops, isTrail);
+    map.current?.choose(chosenId);
+  }, [stops, isTrail, chosenId]);
   useEffect(() => map.current?.setColors(colors), [colors]);
 
   return (
@@ -64,10 +80,23 @@ export function MapView({ stops = NO_STOPS, markedSpot = null, onTap, children }
       {/* `isolate` keeps pins inside the map, so they can't cover anything on top of it. */}
       <div
         ref={container}
-        style={{ position: 'absolute', inset: 0, isolation: 'isolate', ...cssColors(colors) }}
+        style={
+          {
+            position: 'absolute',
+            inset: 0,
+            isolation: 'isolate',
+            '--least-covered': `${leastCovered}px`,
+            ...cssColors(colors),
+          } as CSSProperties
+        }
       />
       {failed ? (
-        <View style={[styles.message, { backgroundColor: colors.background }]}>
+        <View
+          style={[
+            styles.message,
+            { backgroundColor: colors.background, paddingBottom: covered + spacing.l },
+          ]}
+        >
           <Text role="alert" style={[text.body, styles.messageText, { color: colors.text }]}>
             The map couldn’t load. Check your connection, then refresh the page.
           </Text>
