@@ -1,5 +1,6 @@
 import { Link, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
+import type { ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Backup } from '@/components/Backup';
@@ -29,13 +30,17 @@ export default function TripsScreen() {
   const [showAllPast, setShowAllPast] = useState(false);
   const reduceMotion = useReduceMotion();
   const scroller = useRef<Scroller>(null);
-  /** How far down the page each group starts. */
-  const tops = useRef<Partial<Record<TripGroup, number>>>({});
+  const page = useRef<ComponentRef<typeof View>>(null);
+  const sections = useRef<Partial<Record<TripGroup, ComponentRef<typeof View> | null>>>({});
   const newTrip = () => router.push('/trip/new');
   const groups = groupTrips(data.trips, today);
 
   function jumpTo(group: TripGroup) {
-    scroller.current?.scrollTo({ y: tops.current[group] ?? 0, animated: !reduceMotion });
+    // Measured now, because a trip added or deleted since moves everything below it.
+    if (!page.current) return;
+    sections.current[group]?.measureLayout(page.current, (_x, y) =>
+      scroller.current?.scrollTo({ y, animated: !reduceMotion }),
+    );
   }
 
   return (
@@ -47,62 +52,66 @@ export default function TripsScreen() {
         )
       }
     >
-      <Text role="heading" aria-level={1} style={[text.largeTitle, { color: colors.text }]}>
-        Trips
-      </Text>
+      <View ref={page}>
+        <Text role="heading" aria-level={1} style={[text.largeTitle, { color: colors.text }]}>
+          Trips
+        </Text>
 
-      <TripGlobe data={data} groups={groups} onJump={jumpTo} />
+        <TripGlobe data={data} groups={groups} onJump={jumpTo} />
 
-      {groups.length === 0 && (
-        <View style={styles.empty}>
-          <Text style={[text.body, styles.centered, { color: colors.secondaryText }]}>
-            Every expedition starts with a name. The dates can wait.
-          </Text>
-          <Button label="New trip" kind="filled" onPress={newTrip} />
-          <Button
-            label="Load sample trips"
-            onPress={() => void changeTrips((latest) => addSampleTrips(latest, today))}
-          />
-        </View>
-      )}
-
-      {groups.map(({ group, trips }) => {
-        const isLong = group === 'past' && trips.length > PAST_SHOWN;
-        const shown = isLong && !showAllPast ? trips.slice(0, PAST_SHOWN) : trips;
-        return (
-          <View
-            key={group}
-            onLayout={({ nativeEvent }) => (tops.current[group] = nativeEvent.layout.y)}
-            style={styles.group}
-          >
-            <View style={styles.heading}>
-              <GroupMark group={group} />
-              <Text role="heading" aria-level={2} style={[text.title, { color: colors.text }]}>
-                {GROUP_NAMES[group]}
-              </Text>
-            </View>
-            {shown.map((trip) => (
-              <Link key={trip.id} href={`/trip/${trip.id}`} asChild>
-                <Pressable style={({ pressed }) => pressed && styles.pressed}>
-                  <TripPass
-                    trip={trip}
-                    today={today}
-                    places={data.stops.filter(({ tripId }) => tripId === trip.id).length}
-                  />
-                </Pressable>
-              </Link>
-            ))}
-            {isLong && (
-              <Button
-                label={showAllPast ? 'Show fewer' : `See all ${count(trips.length, 'past trip')}`}
-                onPress={() => setShowAllPast(!showAllPast)}
-              />
-            )}
+        {groups.length === 0 && (
+          <View style={styles.empty}>
+            <Text style={[text.body, styles.centered, { color: colors.secondaryText }]}>
+              Every expedition starts with a name. The dates can wait.
+            </Text>
+            <Button label="New trip" kind="filled" onPress={newTrip} />
+            <Button
+              label="Load sample trips"
+              onPress={() => void changeTrips((latest) => addSampleTrips(latest, today))}
+            />
           </View>
-        );
-      })}
+        )}
 
-      <Backup today={today} />
+        {groups.map(({ group, trips }) => {
+          const isLong = group === 'past' && trips.length > PAST_SHOWN;
+          const shown = isLong && !showAllPast ? trips.slice(0, PAST_SHOWN) : trips;
+          return (
+            <View
+              key={group}
+              ref={(section) => {
+                sections.current[group] = section;
+              }}
+              style={styles.group}
+            >
+              <View style={styles.heading}>
+                <GroupMark group={group} />
+                <Text role="heading" aria-level={2} style={[text.title, { color: colors.text }]}>
+                  {GROUP_NAMES[group]}
+                </Text>
+              </View>
+              {shown.map((trip) => (
+                <Link key={trip.id} href={`/trip/${trip.id}`} asChild>
+                  <Pressable style={({ pressed }) => pressed && styles.pressed}>
+                    <TripPass
+                      trip={trip}
+                      today={today}
+                      places={data.stops.filter(({ tripId }) => tripId === trip.id).length}
+                    />
+                  </Pressable>
+                </Link>
+              ))}
+              {isLong && (
+                <Button
+                  label={showAllPast ? 'Show fewer' : `See all ${count(trips.length, 'past trip')}`}
+                  onPress={() => setShowAllPast(!showAllPast)}
+                />
+              )}
+            </View>
+          );
+        })}
+
+        <Backup today={today} />
+      </View>
     </Screen>
   );
 }
@@ -110,7 +119,7 @@ export default function TripsScreen() {
 const styles = StyleSheet.create({
   empty: { alignItems: 'center', gap: spacing.m, paddingVertical: spacing.xl },
   centered: { textAlign: 'center' },
-  group: { gap: 12, marginTop: spacing.l },
+  group: { gap: spacing.m, marginTop: spacing.xl },
   heading: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   pressed: { opacity: 0.6 },
 });

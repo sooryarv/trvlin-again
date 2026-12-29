@@ -4,12 +4,16 @@ import type { TripGroup } from '@/trips';
 import coastlines from './land.json';
 import { faceViewer, isInside, toVector, wrapAround } from './sphere';
 import type { GlobeView } from './sphere';
+import { spreadPins } from './spreadPins';
 import type { GlobePin } from './types';
 
 /** How many points wide each square pixel is. */
 export const PIXEL = 2;
 /** Room around the globe for pins on its edge, in our big pixels. */
 export const MARGIN = 2.5;
+
+/** Pins this close to the edge of the globe don't show yet. */
+const EDGE = 0.06;
 
 type Dot = [x: number, y: number];
 
@@ -50,6 +54,8 @@ const PINS: Record<TripGroup, Dot[]> = {
 };
 /** Fills the hollow pins, so the map doesn't show through them. */
 const DISC = sprite(['..#####..', '.#######.', ...Array(5).fill('#########'), '.#######.', '..#####..']);
+/** How far apart pins should be, so their outlines don't touch, and how far one may move for that. */
+const SPACE = { gap: 12, reach: 14 };
 const NEIGHBOURS: Dot[] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 /** The order pins are drawn in, so the current trip ends up on top. */
@@ -90,19 +96,36 @@ export function drawGlobe(
   const isLand = findLand(mask, view, middle, radius);
   paintBall(canvas, isLand, radius, colors);
 
-  const placed = pins
+  const near = pins
     .map((pin) => ({ pin, spot: faceViewer(toVector(pin.latitude, pin.longitude), view) }))
     // A little way round from the edge, so pins don't hang off the side.
-    .filter(({ spot }) => spot[2] > 0.06)
-    .map(({ pin, spot }) => ({ pin, spot: place(spot) }))
+    .filter(({ spot }) => spot[2] > EDGE)
+    .map(({ pin, spot }) => {
+      const [x, y] = place(spot);
+      return { pin, home: { x, y, inView: Math.min(1, (spot[2] - EDGE) * 4) } };
+    });
+  const moved = spreadPins(near.map(({ home }) => home), SPACE);
+  const placed = near
+    .map(({ pin, home }, index) => ({ pin, home, spot: moved[index] }))
     .sort((a, b) => {
       const layer = ({ pin }: { pin: GlobePin }) =>
         pin.id === chosenId ? LAYERS.length : LAYERS.indexOf(pin.group);
       return layer(a) - layer(b);
     });
 
+  // A pin that had to move keeps a short line to where it belongs.
+  canvas.fillStyle = colors.text;
+  for (const { home, spot } of placed) {
+    const steps = Math.ceil(Math.hypot(spot.x - home.x, spot.y - home.y));
+    for (let step = 0; step <= steps && steps > 1; step++) {
+      const part = step / steps;
+      const x = Math.floor(home.x + (spot.x - home.x) * part);
+      canvas.fillRect(x, Math.floor(home.y + (spot.y - home.y) * part), 1, 1);
+    }
+  }
+
   for (const { pin, spot } of placed) {
-    const [x, y] = spot.map(Math.floor);
+    const [x, y] = [Math.floor(spot.x), Math.floor(spot.y)];
     const stamp = (dots: Dot[], color: string) => {
       canvas.fillStyle = color;
       for (const [dx, dy] of dots) canvas.fillRect(x + dx, y + dy, 1, 1);
@@ -117,7 +140,7 @@ export function drawGlobe(
     stamp(edge, colors.card);
     stamp(shape, colors.groups[pin.group]);
   }
-  return placed.map(({ pin, spot: [x, y] }) => ({ pin, x: x * PIXEL, y: y * PIXEL }));
+  return placed.map(({ pin, spot }) => ({ pin, x: spot.x * PIXEL, y: spot.y * PIXEL }));
 }
 
 type Test = (x: number, y: number) => boolean;

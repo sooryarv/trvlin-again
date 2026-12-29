@@ -29,8 +29,11 @@ export function TripGlobe({ data, groups, onJump }: Props) {
     }),
   );
 
+  // In pairs, so large text makes two even rows and never three and a leftover.
+  const pairs = [groups.slice(0, 2), groups.slice(2)].filter((pair) => pair.length > 0);
+
   return (
-    <View style={styles.row}>
+    <View style={styles.top}>
       {/* The groups are in order, so the first pin is the current or next trip. */}
       <Globe
         pins={pins}
@@ -39,18 +42,26 @@ export function TripGlobe({ data, groups, onJump }: Props) {
       />
       {groups.length > 0 && (
         <View style={styles.key}>
-          {groups.map(({ group, trips }) => (
-            <Pressable
-              key={group}
-              role="button"
-              aria-label={`${GROUP_NAMES[group]}, ${trips.length}`}
-              onPress={() => onJump(group)}
-              style={({ pressed }) => [styles.entry, pressed && styles.pressed]}
-            >
-              <GroupMark group={group} />
-              <Text style={[text.body, { color: colors.text }]}>{GROUP_NAMES[group]}</Text>
-              <Text style={[text.body, { color: colors.secondaryText }]}>{trips.length}</Text>
-            </Pressable>
+          {pairs.map((pair) => (
+            <View key={pair[0].group} style={[styles.pair, { flexGrow: pair.length }]}>
+              {pair.map(({ group, trips }) => (
+                <Pressable
+                  key={group}
+                  role="button"
+                  aria-label={`${GROUP_NAMES[group]}, ${trips.length}`}
+                  onPress={() => onJump(group)}
+                  style={({ pressed }) => [styles.entry, pressed && styles.pressed]}
+                >
+                  <View style={styles.amount}>
+                    <GroupMark group={group} />
+                    <Text style={[text.headline, { color: colors.text }]}>{trips.length}</Text>
+                  </View>
+                  <Text style={[text.footnote, { color: colors.secondaryText }]}>
+                    {GROUP_NAMES[group]}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
           ))}
         </View>
       )}
@@ -59,33 +70,22 @@ export function TripGlobe({ data, groups, onJump }: Props) {
 }
 
 const styles = StyleSheet.create({
-  // With large text the key drops below the globe.
-  row: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'center',
-    columnGap: spacing.m,
-    rowGap: spacing.s,
-    marginTop: spacing.s,
-  },
+  top: { alignItems: 'center', gap: spacing.m, marginTop: spacing.m },
   key: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    columnGap: spacing.s,
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: textSize(120),
-    // On a wide screen this makes two even columns, instead of three and a leftover.
-    maxWidth: textSize(280),
+    rowGap: spacing.s,
+    width: '100%',
+    maxWidth: textSize(400),
   },
+  pair: { flexDirection: 'row', flexBasis: textSize(150) },
   entry: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.s,
-    flexGrow: 1,
-    flexBasis: textSize(118),
-    minHeight: MIN_TOUCH,
+    justifyContent: 'center',
+    gap: spacing.xs,
+    flex: 1,
+    minHeight: MIN_TOUCH + spacing.s,
   },
+  amount: { flexDirection: 'row', alignItems: 'center', gap: spacing.s },
   pressed: { opacity: 0.6 },
 });

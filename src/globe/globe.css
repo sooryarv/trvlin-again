@@ -1,7 +1,8 @@
 .globe {
   position: relative;
   flex: none;
-  width: clamp(140px, calc(64vw - 58px), 200px);
+  /* As big as it can be while the first trip still fits on the screen below it. */
+  width: clamp(150px, min(40vh, 67vw), 300px);
   aspect-ratio: 1;
 }
 

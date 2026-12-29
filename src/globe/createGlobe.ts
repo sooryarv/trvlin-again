@@ -8,8 +8,11 @@ import type { GlobePin } from './types';
 type Options = {
   colors: Colors;
   /** Called with the chosen pin and where it is, or null when there isn't one to name. */
-  onLabel: (label: PlacedPin | null) => void;
+  onLabel: (label: Label | null) => void;
 };
+
+/** The pin to name, and the others, so the name can keep off them. */
+export type Label = PlacedPin & { others: PlacedPin[] };
 
 /** What `Globe.web.tsx` can ask the globe to do. */
 export type GlobeHandle = {
@@ -20,6 +23,8 @@ export type GlobeHandle = {
 
 /** How close a tap has to be to a pin, in points. */
 const REACH = 26;
+/** Closer than this and the finger is on the pin itself. */
+const ON_PIN = 12;
 /** A finger that moves less than this is a tap. */
 const TAP_SLOP = 6;
 
@@ -54,7 +59,8 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
     placed = drawGlobe(brush!, mask!, { view, pins, chosenId, colors });
     // The name waits until the globe is still.
     const chosen = placed.find(({ pin }) => pin.id === chosenId);
-    options.onLabel((!frame && chosen) || null);
+    const others = placed.filter((other) => other !== chosen);
+    options.onLabel(!frame && chosen ? { ...chosen, others } : null);
   }
 
   function stop() {
@@ -110,25 +116,28 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
   }
 
   function tap(x: number, y: number) {
-    const near = placed
+    const nearby = placed
       .map((spot) => ({ pin: spot.pin, away: Math.hypot(spot.x - x, spot.y - y) }))
       .filter(({ away }) => away < REACH)
-      .sort((a, b) => a.away - b.away)
-      .map(({ pin }) => pin);
+      .sort((a, b) => a.away - b.away);
+    const near = nearby.map(({ pin }) => pin);
+    const under = nearby.filter(({ away }) => away < ON_PIN);
     if (near.length === 0) {
       chosenId = null;
       return draw();
     }
-    // Trips close together share a spot at this size, so another tap picks the next one.
+    // Right on one pin picks that pin. Between pins, or on it again, picks the next one along.
     const crowd = pins.filter((pin) => near.includes(pin));
     const current = crowd.findIndex((pin) => pin.id === chosenId);
-    const next = current < 0 ? near[0] : crowd[(current + 1) % crowd.length];
+    const isDirect = under.length === 1 && near[0].id !== chosenId;
+    const next = isDirect || current < 0 ? near[0] : crowd[(current + 1) % crowd.length];
     chosenId = next.id;
     turnTo(next, 450);
   }
 
   let finger: { id: number; x: number; y: number; time: number; speed: number; moved: number } | null =
     null;
+  let wasDragged = false;
   const listening = new AbortController();
   const { signal } = listening;
 
@@ -177,11 +186,22 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
       if (finger?.id !== event.pointerId) return;
       const { moved, speed, time } = finger;
       finger = null;
-      const { left, top } = canvas.getBoundingClientRect();
-      if (moved < TAP_SLOP) return tap(event.clientX - left, event.clientY - top);
+      wasDragged = moved >= TAP_SLOP;
+      if (!wasDragged) return;
       // Holding still before letting go means "stop here", not a flick.
       const isFlick = event.timeStamp - time < 80 && Math.abs(speed) > 0.02;
       if (isFlick && !prefersStill.matches) coast(speed);
+    },
+    { signal },
+  );
+  // Listening for a click tells the browser this is something to tap. Without it, a tap on
+  // a pin goes to the nearest button instead, which is the name of another trip.
+  canvas.addEventListener(
+    'click',
+    (event) => {
+      if (wasDragged) return;
+      const { left, top } = canvas.getBoundingClientRect();
+      tap(event.clientX - left, event.clientY - top);
     },
     { signal },
   );
