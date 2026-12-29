@@ -18,6 +18,8 @@ import { useReduceMotion } from './useReduceMotion';
 const EDGE = 64;
 /** At most this fast, in points per second. */
 const FASTEST = 800;
+/** A finger has to go up or down this far to pick a place up, in points. */
+const LIFT = 4;
 /** How long places take to move apart, and to settle after you let go, in milliseconds. */
 const SETTLE = 160;
 
@@ -185,10 +187,10 @@ export function DragList({
                 isSettling && styles.glides,
               ]}
             >
+              {held.picture}
               <View style={styles.handle}>
                 <HandleIcon color={colors.text} />
               </View>
-              {held.picture}
             </View>
           )}
         </View>
@@ -213,26 +215,58 @@ export function useRoom(day: Day) {
   };
 }
 
-/** Three lines that pick a place up as soon as you touch them. */
-export function DragHandle({ stop, children }: DragHandleProps) {
+/**
+ * Three lines that pick a place up. A swipe left often starts here too, so it waits to
+ * see which way the finger goes: up or down drags, sideways is left to the row.
+ */
+export function DragHandle({ stop, isOff, children }: DragHandleProps) {
   const colors = useColors();
   const drag = useContext(DragContext);
+  /** Where a finger came down, until it's clear which way it's going. */
+  const waiting = useRef<{ x: number; y: number } | null>(null);
   // Keeps its space, so the names don't jump when dragging becomes possible.
   if (!drag?.canDrag) return <View style={styles.handle} />;
+  if (isOff) {
+    return (
+      <View aria-hidden style={styles.handle}>
+        <HandleIcon color={colors.secondaryText} />
+      </View>
+    );
+  }
 
   // Fingers are measured from the top of the page, rows from the top of the screen.
   const yOf = ({ nativeEvent }: GestureResponderEvent) => nativeEvent.pageY - window.scrollY;
+
+  function move(event: GestureResponderEvent) {
+    const y = yOf(event);
+    if (waiting.current) {
+      const down = Math.abs(y - waiting.current.y);
+      const across = Math.abs(event.nativeEvent.pageX - waiting.current.x);
+      if (down < LIFT || down < across) return;
+      drag?.start(stop, children, waiting.current.y);
+      waiting.current = null;
+    }
+    drag?.move(y);
+  }
+
+  function end(isDropped: boolean) {
+    if (!waiting.current) drag?.end(isDropped);
+    waiting.current = null;
+  }
+
   return (
     <View
       // VoiceOver uses the menu instead, which says where a place goes.
       aria-hidden
       onStartShouldSetResponder={() => true}
-      onResponderGrant={(event) => drag.start(stop, children, yOf(event))}
-      onResponderMove={(event) => drag.move(yOf(event))}
-      onResponderRelease={() => drag.end(true)}
-      onResponderTerminate={() => drag.end(false)}
-      // Neither swiping the row nor scrolling the page can take over.
-      onResponderTerminationRequest={() => false}
+      onResponderGrant={(event) => {
+        waiting.current = { x: event.nativeEvent.pageX, y: yOf(event) };
+      }}
+      onResponderMove={move}
+      onResponderRelease={() => end(true)}
+      onResponderTerminate={() => end(false)}
+      // The row can take over to swipe, but not once a place is picked up.
+      onResponderTerminationRequest={() => waiting.current !== null}
       // The row around it opens a menu when clicked, and this isn't that.
       {...({ onClick: (event: Event) => event.stopPropagation() } as object)}
       style={[styles.handle, styles.grab]}
@@ -269,20 +303,16 @@ const web = (style: object) => style as ViewStyle;
 /** How much of the handle's touch area reaches past its lines, on each side. */
 const REACH = 13;
 
-/** How far a handle pushes a row's text to the right. */
-export const HANDLE_SPACE = MIN_TOUCH - REACH * 2 - spacing.xs + spacing.m;
-
 const styles = StyleSheet.create({
   handle: {
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'stretch',
-    // Easy to hit, while its lines still start under the title above.
+    // Easy to hit, while its lines still end where the day's title line ends.
     width: MIN_TOUCH,
     minHeight: MIN_TOUCH,
     marginVertical: -spacing.s,
-    marginLeft: -REACH,
-    marginRight: -REACH - spacing.xs,
+    marginHorizontal: -REACH,
   },
   // A finger here never scrolls the page.
   grab: web({ touchAction: 'none', cursor: 'grab' }),

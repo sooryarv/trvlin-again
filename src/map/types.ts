@@ -28,6 +28,12 @@ export type MapViewProps = {
    * see it first and be able to find it again.
    */
   leastCovered?: number;
+  /**
+   * Turn this on to close the map into the small one on the page behind it. `onLeft` says
+   * when that's done, or right away if there's no small map.
+   */
+  isLeaving?: boolean;
+  onLeft?: () => void;
   /** Called when someone taps a pin. */
   onChoose?: (stop: MapStop) => void;
   /** Shown on top when the map couldn't load, with a way to try again. Pins stay where they were. */

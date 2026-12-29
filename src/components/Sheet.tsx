@@ -15,6 +15,8 @@ type Props = {
   onResize: (size: SheetSize) => void;
   /** Told how much of the screen the sheet covers each time it comes to rest, and the least it can. */
   onSettle: (height: number, smallest: number) => void;
+  /** Slides out of sight, because the screen is about to go. */
+  isLeaving?: boolean;
   /** Stays at the top. Dragging it, or tapping the bar above it, resizes the sheet. */
   header: ReactNode;
   children: ReactNode;
@@ -40,7 +42,7 @@ type Drag = { x: number; y: number; height: number; lastY: number; time: number;
  * in Apple Maps. The screen behind it still works. The content scrolls by itself,
  * so at half height you can read all of it and still see what's behind.
  */
-export function Sheet({ size, onResize, onSettle, header, children }: Props) {
+export function Sheet({ size, onResize, onSettle, isLeaving = false, header, children }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
@@ -115,6 +117,7 @@ export function Sheet({ size, onResize, onSettle, header, children }: Props) {
           styles.sheet,
           { backgroundColor: colors.background, borderColor: colors.line },
           { height: isMeasured ? (dragged ?? resting) : 0 },
+          { transform: [{ translateY: isLeaving ? resting : 0 }] },
           isMeasured && dragged === null && !reduceMotion && styles.glides,
         ]}
       >
@@ -159,7 +162,7 @@ const styles = StyleSheet.create({
     boxShadow: '0 -2px 16px rgba(0, 0, 0, 0.18)',
   },
   glides: web({
-    transitionProperty: 'height',
+    transitionProperty: 'height, transform',
     transitionDuration: '300ms',
     transitionTimingFunction: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
   }),

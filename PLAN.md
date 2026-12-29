@@ -82,9 +82,13 @@ The plan is a list, and the map helps from the corner.
       shows it. Tap a place or its pin and both stand out.
       *Check: dragging the pane, scrolling the list and moving the map never fight
       over one finger.*
-- [x] Tap the small map to open the full-screen one, on the same day. It grows until
-      its stops are where the full map's pins are, then fades into it. The "Map" button
+- [x] Tap the small map to open the full-screen one, on the same day. The "Map" button
       is gone.
+- [x] Open and close the map like a screen change in a game. It grows out of the corner
+      over the trip, with every place staying on its spot, and then the pixels open up in
+      blocks to show the detailed map. Closing is the same backwards. If you changed days
+      on the big map, the list is on that day too. Reduce Motion gets a simple fade.
+      *Check: no jump or flash either way, and it never feels slow.*
 - [x] Trail length for the day, updating as you reorder.
 - [x] Move a place to another day or to Maybe; remove it with undo.
 - [x] Reorder with "Move up" and "Move down".
@@ -92,8 +96,8 @@ The plan is a list, and the map helps from the corner.
       the list over the map. Undo covers both.
       *Check: swiping sideways never fights with scrolling.*
 - [x] Rename a place.
-- [x] Reorder by dragging a three-line handle on the left, on the trip page and in
-      the list over the map. Drag to another day too, or to one with nothing on it. The
+- [x] Reorder by dragging a three-line handle on the right, on the trip page and in
+      the list over the map. Up or down from there drags, and left swipes. Drag to another day too, or to one with nothing on it. The
       other places move apart, and a dashed outline shows where it lands. Holding a
       place at the edge scrolls the list. The small map hides while you drag.
       *Check: scrolling and dragging never fight over one finger.*
@@ -117,6 +121,9 @@ The plan is a list, and the map helps from the corner.
       connection, your pins and trail stay on both maps. The full map says what's
       wrong with a "Try again" button, and both maps retry by themselves once you're
       back online. Search already says what went wrong.
+- [ ] Trips open with no connection at all, like on a plane. The app keeps a copy of
+      itself on the phone, and swaps it for the new version when there is one.
+      *Check: it opens in Airplane Mode after closing Safari, and an update still arrives.*
 - [ ] Apple design review: check every screen against the HIG, including
       VoiceOver, larger text, contrast and Reduce Motion.
 - [x] Home Screen icon, plus export and import of trips as a backup file.
@@ -184,6 +191,8 @@ without help, close Safari, and find it still there.
 | Every screen's code loads at the start | Opening a screen for the first time used to flash blank for 0.3 seconds | 7 KB more on the first visit, about 2% |
 | A pin keeps your name for the place | "Dinner with Ana" says more than the restaurant's name | The plan doesn't say which restaurant the pin is on |
 | Swipe left only for Move and Remove | It's how iPhone apps delete. We tried both ways, and the same buttons on both sides felt odd | Swiping right does nothing for now. That leaves it free for something else |
+| Drag handles on the right, where you also swipe | Everything you do to a place starts in one area, and Apple puts its handles there too | One spot has to tell two moves apart, so a place lifts after a few points of movement, not on touch. The small map covers a few handles until you scroll |
+| The map opens and closes in pixel blocks | It turns two very different maps into one place, and it's where the game feeling belongs: between screens, never over what you read | It takes about 0.6 seconds, a little longer than a plain fade |
 | No quick delete with one long swipe | Places are easy to remove by accident, and Remove is only one more tap | One tap slower than Mail |
 
 The dashed trail is a straight line between stops, not walking directions.

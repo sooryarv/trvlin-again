@@ -8,7 +8,7 @@ import type { Stop } from '@/trips';
 import { ActionSheet } from './ActionSheet';
 import { dayInAddress, dayName } from './dayNames';
 import type { Day } from './dayNames';
-import { DragHandle, HANDLE_SPACE, useRoom } from './DragList';
+import { DragHandle, useRoom } from './DragList';
 import { DayIcon, TrashIcon } from './icons';
 import { ListCard } from './ListCard';
 import { otherDays, removePlace, upAndDown } from './placeActions';
@@ -112,8 +112,10 @@ export function DaySection({
               stop.id === chosenId && [styles.chosen, { backgroundColor: colors.background }],
             ]}
           >
-            <DragHandle stop={stop}>{label}</DragHandle>
             {label}
+            <DragHandle stop={stop} isOff={stop.id === swipedId}>
+              {label}
+            </DragHandle>
           </SwipeRow>
         );
       })}
@@ -211,7 +213,7 @@ const styles = StyleSheet.create({
   nothing: { paddingVertical: spacing.m, marginHorizontal: spacing.m },
   words: { flex: 1 },
   addRow: { flexDirection: 'row', gap: spacing.m, marginHorizontal: spacing.m },
-  // As wide as a handle and a badge, so the line starts under the names.
-  indent: { marginLeft: HANDLE_SPACE, width: textSize(28) },
+  // As wide as a badge, so the line starts under the names.
+  indent: { width: textSize(28) },
   add: { flex: 1, minHeight: MIN_TOUCH + spacing.xs },
 });
