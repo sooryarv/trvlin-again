@@ -122,6 +122,11 @@ The plan is a list, and the map helps from the corner.
       itself on the phone. With a connection you always get the newest version first, and
       then that one becomes the copy.
       *Check: it opens in Airplane Mode after closing Safari, and an update still arrives.*
+- [ ] A rustic background: the plain parchment gets some life, like an old treasure map,
+      with paper grain, worn edges and faint fold lines. It has a night version. Cards
+      stay plain so the plan is easy to read, and the maps don't change. Draw two or
+      three versions first and pick one.
+      *Check: text is as easy to read as before, and scrolling stays smooth.*
 - [ ] Apple design review: check every screen against the HIG, including
       VoiceOver, larger text, contrast and Reduce Motion.
 - [x] Home Screen icon, plus export and import of trips as a backup file.
@@ -257,8 +262,8 @@ The dashed trail is a straight line between stops, not walking directions.
     side. Everything works there today, but as a phone-sized column with empty space on
     both sides. With room to spare, the days sit on the left and the full map stays open
     on the right, so there's no small map to open. The trip list puts the globe beside
-    the passes. It also needs what people expect with a mouse and keyboard: things react
-    when you point at them, and Escape closes a box. The phone layout doesn't change.
+    the passes. Buttons and rows also react when you point at them with a mouse. The
+    phone layout doesn't change.
 12. Livelier buttons: "Map", "Edit" and "New trip" are plain text today. Give them
     some of the app's character while they still clearly read as buttons.
 13. "New trip" and "Edit" as small boxes over the page you're on, instead of
