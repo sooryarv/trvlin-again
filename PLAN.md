@@ -61,7 +61,8 @@ The plan is a list, and the map helps from the corner.
       view as you scroll, and results take the place of the plan until you're done.
       *Check: real answers arrive on an iPhone.*
 - [x] Add a place by name only, like "Dinner with Ana". It has no pin.
-- [ ] Give a place without a pin a location, by searching for it.
+- [x] Give a place without a pin a location, by searching for it: tap the place, then
+      "Add a pin". It keeps the name you gave it.
 - [ ] Small map in the lower right corner. It follows the day you're reading and
       shows search results while you search. The whole map is one button.
       Its credit is short and sits just under the map: "© OpenMapTiles
@@ -173,6 +174,7 @@ without help, close Safari, and find it still there.
 | Apple's guidelines first, theme second | Feels familiar straight away, and carries over to the app | Less room for decoration; may feel a little foreign on Android |
 | Real Apple controls only in the later app | Imitations on the web look slightly off and age badly | The web version looks simpler than the app will |
 | Buttons before dragging | Works for everyone, and is a safety net | Two ways to do one thing |
+| A pin keeps your name for the place | "Dinner with Ana" says more than the restaurant's name | The plan doesn't say which restaurant the pin is on |
 | Swipe left only for Move and Remove | It's how iPhone apps delete. We tried both ways, and the same buttons on both sides felt odd | Swiping right does nothing for now. That leaves it free for something else |
 | No quick delete with one long swipe | Places are easy to remove by accident, and Remove is only one more tap | One tap slower than Mail |
 
@@ -186,10 +188,15 @@ The dashed trail is a straight line between stops, not walking directions.
    ones, then report distance saved, speed, and how close the shortcut gets.
    In the app it's a suggestion you can accept or undo, never automatic.
 3. Our own place search, for a set of cities. A Python script takes a download of
-   OpenStreetMap's data (never Nominatim, whose rules forbid it), keeps the places travellers care about, cleans them up and saves one small
-   file per city. The app searches that file on the phone, so it's instant, works
-   offline and nobody can turn it away. Measure it: how often is the right place in
-   the top three? Nominatim stays as the backup for everywhere else.
+   OpenStreetMap's data (never Nominatim, whose rules forbid it), keeps the places
+   travellers care about, cleans them up and saves one small file per city. The app
+   searches that file on the phone, so it's instant, works offline and nobody can
+   turn it away. Measure it: how often is the right place in the top three?
+   Nominatim stays as the backup for everywhere else.
+   Start with MiniSearch, a small free search library that forgives typos. First
+   test: list 30 real places in one city and count how many OpenStreetMap has. If
+   it's weak on restaurants, try Overture Maps, another open set of places. If we
+   ever need the whole world, run our own copy of Photon.
 4. Supabase accounts: a Postgres database where each person can only read their
    own trips, then sync, then planning with friends
 5. Photos on the map, placed by the location saved in each photo. They come after

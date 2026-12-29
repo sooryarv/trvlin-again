@@ -67,6 +67,16 @@ export function renameStop(data: TripData, stopId: string, name: string): TripDa
   return stop ? replaceStops(data, [{ ...stop, name }]) : data;
 }
 
+/** Gives a place a location, and so a pin. Its name, day and spot in the list stay the same. */
+export function pinStop(
+  data: TripData,
+  stopId: string,
+  { latitude, longitude }: { latitude: number; longitude: number },
+): TripData {
+  const stop = data.stops.find(({ id }) => id === stopId);
+  return stop ? replaceStops(data, [{ ...stop, latitude, longitude }]) : data;
+}
+
 /** Removes a place and closes the gap. To undo, go back to the data from before. */
 export function removeStop(data: TripData, stopId: string): TripData {
   const stop = data.stops.find(({ id }) => id === stopId);

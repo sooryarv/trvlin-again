@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 
 import { usePlaceSearch } from '@/search';
-import type { PlaceSearch as Search } from '@/search';
+import type { FoundPlace, PlaceSearch as Search } from '@/search';
 import { MIN_TOUCH, spacing, text, useColors } from '@/theme';
 import type { Stop, Trip } from '@/trips';
 
@@ -22,20 +22,37 @@ export type NewPlace = Pick<Stop, 'name' | 'latitude' | 'longitude'>;
 
 type Props = {
   trip: Trip;
+  /**
+   * The place that needs a pin, if the search is for that. Give this component a new
+   * key when it changes, so the field starts with that place's name.
+   */
+  pinning: Stop | null;
   /** Where a place already is in the trip, in words, if it's there. */
   whereIs: (place: NewPlace & { latitude: number; longitude: number }) => string | null;
   onAdd: (place: NewPlace, day: Day) => void;
+  onPin: (stop: Stop, place: FoundPlace) => void;
   /** The results appear at the top of the page, so go there. */
   onStart: () => void;
+  /** The page below is back. */
+  onEnd: () => void;
   /** What's on the page when nobody is searching. */
   children: ReactNode;
 };
 
 /** A search field that stays in view. Its results take the place of the page below it. */
-export function PlaceSearch({ trip, whereIs, onAdd, onStart, children }: Props) {
+export function PlaceSearch({
+  trip,
+  pinning,
+  whereIs,
+  onAdd,
+  onPin,
+  onStart,
+  onEnd,
+  children,
+}: Props) {
   const colors = useColors();
   const { search, start, stop } = usePlaceSearch();
-  const [words, setWords] = useState('');
+  const [words, setWords] = useState(pinning?.name ?? '');
   const [isFocused, setIsFocused] = useState(false);
   const [adding, setAdding] = useState<NewPlace | null>(null);
   const field = useRef<ComponentRef<typeof TextInput>>(null);
@@ -50,6 +67,7 @@ export function PlaceSearch({ trip, whereIs, onAdd, onStart, children }: Props) 
     field.current?.blur();
     setWords('');
     stop();
+    onEnd();
   }
 
   return (
@@ -76,22 +94,40 @@ export function PlaceSearch({ trip, whereIs, onAdd, onStart, children }: Props) 
             autoComplete="off"
             autoCorrect={false}
             maxLength={120}
+            // The name may be the place itself, or "Dinner with Ana". Typing replaces it.
+            autoFocus={pinning !== null}
+            selectTextOnFocus={pinning !== null}
             style={[text.body, styles.words, { color: colors.text }]}
           />
         </View>
-        {(isFocused || words !== '' || search.status !== 'off') && (
-          <Button label={search.status === 'off' ? 'Cancel' : 'Done'} onPress={close} />
+        {(isFocused || words !== '' || search.status !== 'off' || pinning) && (
+          <Button label={search.status === 'off' || pinning ? 'Cancel' : 'Done'} onPress={close} />
         )}
       </View>
 
-      {search.status === 'off' ? (
+      {pinning ? (
+        <Results
+          title={`Where is ${pinning.name}?`}
+          verb="Choose"
+          search={search}
+          whereIs={whereIs}
+          onChoose={(place) => {
+            onPin(pinning, place);
+            close();
+          }}
+          onRetry={submit}
+        />
+      ) : search.status === 'off' ? (
         children
       ) : (
         <Results
+          title="Results"
+          verb="Add"
           search={search}
           whereIs={whereIs}
-          onChoose={setAdding}
-          onRetry={() => submit(search.words)}
+          onChoose={({ name, latitude, longitude }) => setAdding({ name, latitude, longitude })}
+          onChooseName={(name) => setAdding({ name, latitude: null, longitude: null })}
+          onRetry={submit}
         />
       )}
 
@@ -110,45 +146,58 @@ export function PlaceSearch({ trip, whereIs, onAdd, onStart, children }: Props) 
 }
 
 type ResultsProps = Pick<Props, 'whereIs'> & {
-  search: Exclude<Search, { status: 'off' }>;
-  onChoose: (place: NewPlace) => void;
-  onRetry: () => void;
+  title: string;
+  /** What the button beside each result does. */
+  verb: 'Add' | 'Choose';
+  search: Search;
+  onChoose: (place: FoundPlace) => void;
+  /** Leave this out if only a real place will do. */
+  onChooseName?: (name: string) => void;
+  onRetry: (words: string) => void;
 };
 
-function Results({ search, whereIs, onChoose, onRetry }: ResultsProps) {
+function Results({
+  title,
+  verb,
+  search,
+  whereIs,
+  onChoose,
+  onChooseName,
+  onRetry,
+}: ResultsProps) {
   const colors = useColors();
-  const { status, words } = search;
-  const places = status === 'done' ? search.places : [];
+  const places = search.status === 'done' ? search.places : [];
+  const isOver = search.status === 'done' || search.status === 'failed';
 
   return (
     <View style={styles.results}>
-      <ListCard title="Results">
+      <ListCard title={title}>
         <Text role="status" style={[text.footnote, styles.status, { color: colors.secondaryText }]}>
           {messageFor(search)}
         </Text>
-        {status === 'failed' && (
+        {search.status === 'failed' && (
           <View style={styles.retry}>
-            <Button label="Try again" onPress={onRetry} />
+            <Button label="Try again" onPress={() => onRetry(search.words)} />
           </View>
         )}
-        {places.map((place) => {
-          const { id, name, detail, latitude, longitude } = place;
-          return (
-            <ResultRow
-              key={id}
-              name={name}
-              detail={detail}
-              already={whereIs(place)}
-              onPress={() => onChoose({ name, latitude, longitude })}
-            />
-          );
-        })}
-        {status !== 'searching' && (
+        {places.map((place, index) => (
           <ResultRow
-            name={`“${words}” by name`}
+            key={place.id}
+            verb={verb}
+            name={place.name}
+            detail={place.detail}
+            already={whereIs(place)}
+            isLast={!onChooseName && index === places.length - 1}
+            onPress={() => onChoose(place)}
+          />
+        ))}
+        {isOver && onChooseName && (
+          <ResultRow
+            verb={verb}
+            name={`“${search.words}” by name`}
             detail="No pin on the map"
             isLast
-            onPress={() => onChoose({ name: words, latitude: null, longitude: null })}
+            onPress={() => onChooseName(search.words)}
           />
         )}
       </ListCard>
@@ -166,7 +215,10 @@ function Results({ search, whereIs, onChoose, onRetry }: ResultsProps) {
   );
 }
 
-function messageFor(search: ResultsProps['search']): string {
+function messageFor(search: Search): string {
+  if (search.status === 'off') {
+    return 'Search for the place or its address. The name you gave it stays the same.';
+  }
   if (search.status === 'searching') return 'Searching…';
   if (search.status === 'failed') return `${whyItFailed(search)} You can try again in a minute.`;
   return search.places.length > 0
@@ -188,6 +240,7 @@ function whyItFailed({ problem, code }: Extract<Search, { status: 'failed' }>): 
 }
 
 type RowProps = {
+  verb: ResultsProps['verb'];
   name: string;
   detail: string;
   already?: string | null;
@@ -195,14 +248,14 @@ type RowProps = {
   onPress: () => void;
 };
 
-function ResultRow({ name, detail, already, isLast = false, onPress }: RowProps) {
+function ResultRow({ verb, name, detail, already, isLast = false, onPress }: RowProps) {
   const colors = useColors();
   const small = [text.footnote, { color: colors.secondaryText }];
 
   return (
     <Pressable
       role="button"
-      aria-label={['Add ' + name, detail, already].filter(Boolean).join(', ')}
+      aria-label={[`${verb} ${name}`, detail, already].filter(Boolean).join(', ')}
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,
@@ -217,7 +270,7 @@ function ResultRow({ name, detail, already, isLast = false, onPress }: RowProps)
         {detail !== '' && <Text style={small}>{detail}</Text>}
         {already && <Text style={small}>{already}</Text>}
       </View>
-      <Text style={[text.headline, { color: colors.accent }]}>Add</Text>
+      <Text style={[text.headline, { color: colors.accent }]}>{verb}</Text>
     </Pressable>
   );
 }
@@ -253,7 +306,7 @@ const styles = StyleSheet.create({
     ...web<TextStyle>({ outlineStyle: 'none' }),
   },
   results: { marginTop: spacing.s },
-  status: { marginHorizontal: spacing.m, paddingTop: spacing.s },
+  status: { marginHorizontal: spacing.m, paddingVertical: spacing.s },
   retry: { alignItems: 'flex-start', marginHorizontal: spacing.m },
   row: {
     flexDirection: 'row',
