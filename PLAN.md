@@ -62,11 +62,12 @@ The plan is a list, and the map helps from the corner.
 - [ ] Give a place without a pin a location, by searching for it.
 - [ ] Small map in the lower right corner. It follows the day you're reading and
       shows search results while you search. The whole map is one button.
+      Its credit is short and sits just under the map: "© OpenMapTiles
+      OpenStreetMap", each a link. Search results come from OpenStreetMap too, so
+      if the map is hidden while you search, the results get a small credit line.
       *Check: every place and "Add" button can be scrolled clear of it.*
-      *Before building: read OpenStreetMap's credit rules for small maps. If in
-      doubt, the small map gets its own short credit.*
-      *Also needed: tighter framing and smaller pins. Tried at this size, today's
-      full credit covers over a third of the map and the pins overlap.*
+      *Also needed: tighter framing and smaller pins, which overlap at this size,
+      and the credit rule in `CLAUDE.md` updated to allow the short version.*
 - [ ] Pixel look for the small map, like a 16-bit adventure game: sand, sea, parks,
       main roads, the dashed trail and a dot for each stop. No little objects. It's
       drawn from the live map, by day and night, and fades into the detailed map as
@@ -154,6 +155,7 @@ without help, close Safari, and find it still there.
 | Colours named by job ("text", "accent"), with a contrast test | Light and dark share one set, and a change can't quietly become unreadable | Any new pair of colours has to be added to the test |
 | Titles in the phone's own serif font | A hint of a travel journal, with nothing to download | Looks slightly different on each kind of phone |
 | List first, small map in the corner | Planning is the job and the map is feedback | The big map is no longer the first thing you see |
+| A short credit under the small map, the full one on the big map | The full credit would cover over a third of a map this small. [OpenStreetMap's rules](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) allow a credit beside the map, and [OpenFreeMap](https://openfreemap.org) says its own name is optional | About two more lines of height in that corner |
 | A list you pull up over the full-screen map, resting at three heights | You see the whole trip and the map together, instead of one place at a time. People know it from Apple Maps | Dragging over a map is the trickiest interaction we have, so it needed the most testing. The list scrolls by itself, so pulling the list down doesn't close it; the bar does |
 | Trip groups on one page, not in tabs | The current trip comes first and nothing is hidden. Most people have too few trips to fill tabs | A longer page as trips add up |
 | Trip cards as travel passes | The shape of the pass shows its group. Only real details: no made-up seats or barcodes | Taller than plain cards, so fewer fit on screen |
