@@ -122,11 +122,15 @@ The plan is a list, and the map helps from the corner.
       itself on the phone. With a connection you always get the newest version first, and
       then that one becomes the copy.
       *Check: it opens in Airplane Mode after closing Safari, and an update still arrives.*
-- [ ] A rustic background: the plain parchment gets some life, like an old treasure map,
-      with paper grain, worn edges and faint fold lines. It has a night version. Cards
-      stay plain so the plan is easy to read, and the maps don't change. Draw two or
-      three versions first and pick one.
-      *Check: text is as easy to read as before, and scrolling stays smooth.*
+- [ ] A treasure-map background: pixel parchment with burnt edges, fold lines, a faint
+      coastline, and a dashed trail that leads to an X at the bottom of the page. The
+      globe sits in a pixel compass. The burnt edges stay still and the map moves with
+      the plan. It has a night version. Cards stay plain, and the trip maps don't change.
+      *Check: no trail runs behind small text, also with larger text turned on or a
+      place added, and scrolling stays smooth.*
+- [ ] The trail draws itself: its dashes appear as you scroll down, and stay once drawn.
+      With Reduce Motion on, the whole trail is there from the start. If it isn't smooth
+      on an iPhone, we leave this out and keep the background above as it is.
 - [ ] Apple design review: check every screen against the HIG, including
       VoiceOver, larger text, contrast and Reduce Motion.
 - [x] Home Screen icon, plus export and import of trips as a backup file.
@@ -202,6 +206,7 @@ without help, close Safari, and find it still there.
 | Drag handles on the right, where you also swipe | Everything you do to a place starts in one area, and Apple puts its handles there too | One spot has to tell two moves apart, so a place lifts after a few points of movement, not on touch. The small map covers a few handles until you scroll |
 | The map opens and closes in pixel blocks | It turns two very different maps into one place, and it's where the game feeling belongs: between screens, never over what you read | It takes about 0.6 seconds, a little longer than a plain fade |
 | No quick delete with one long swipe | Places are easy to remove by accident, and Remove is only one more tap | One tap slower than Mail |
+| A pixel treasure map behind the plan, with a trail that draws itself as you scroll | It matches the globe, and scrolling a trip feels like following a trail. Because the map moves with the plan, X's stay in the empty spots | The trail has to find a new way whenever the page changes length, and there's more movement on screen |
 
 The dashed trail is a straight line between stops, not walking directions.
 
