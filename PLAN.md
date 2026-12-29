@@ -128,7 +128,7 @@ The plan is a list, and the map helps from the corner.
       the plan. It has a night version. Cards stay plain, and the trip maps don't change.
       *Check: no trail runs behind small text, also with larger text turned on or a
       place added, and scrolling stays smooth.*
-- [ ] The trail draws itself: its dashes appear as you scroll down, and stay once drawn.
+- [x] The trail draws itself: its dashes appear as you scroll down, and stay once drawn.
       With Reduce Motion on, the whole trail is there from the start. If it isn't smooth
       on an iPhone, we leave this out and keep the background above as it is.
 - [ ] Apple design review: check every screen against the HIG, including

@@ -1,36 +1,17 @@
 import './paper.css';
 
 import { useEffect, useEffectEvent, useRef } from 'react';
-import type { RefObject } from 'react';
 
 import { PIXEL, useColors } from '@/theme';
 import type { Colors } from '@/theme';
 
-import {
-  COMPASS_SIZE,
-  drawTrail,
-  paintCompass,
-  paintMapTile,
-  paintParchment,
-  toDots,
-} from './drawPaper';
-import { measurePage } from './measurePage';
+import { createTrail } from './createTrail';
+import type { TrailHandle } from './createTrail';
+import { COMPASS_SIZE, paintCompass, paintMapTile, paintParchment, toDots } from './drawPaper';
 import { TILE } from './noise';
-import { layTrail } from './trail';
-
-/** Once a page changes, the trail waits this long for it to settle, in milliseconds. */
-const SETTLE = 200;
+import { resize } from './resize';
 
 type Picture = ReturnType<typeof paintParchment>;
-
-/** Sets how many dots a canvas has. The browser enlarges them, so each one stays a sharp square. */
-function resize(canvas: HTMLCanvasElement, width: number, height: number) {
-  canvas.width = width;
-  canvas.height = height;
-  canvas.style.width = `${width * PIXEL}px`;
-  canvas.style.height = `${height * PIXEL}px`;
-  return canvas.getContext('2d');
-}
 
 /** Keeps a picture the size of the element around it, and paints it again when that changes. */
 function usePicture(paint: (canvas: HTMLCanvasElement, width: number, height: number) => void) {
@@ -91,8 +72,6 @@ function mapTile(colors: Colors['paper']) {
 export function TreasureMap({ hasTrail }: { hasTrail: boolean }) {
   const { paper } = useColors();
   const map = useRef<HTMLDivElement>(null);
-  const trail = useRef<HTMLCanvasElement>(null);
-  useTrail(trail);
 
   useEffect(() => {
     if (map.current) map.current.style.backgroundImage = mapTile(paper);
@@ -106,53 +85,29 @@ export function TreasureMap({ hasTrail }: { hasTrail: boolean }) {
         className="treasure-map"
         style={{ backgroundSize: TILE * PIXEL }}
       />
-      {hasTrail && <canvas ref={trail} aria-hidden className="treasure-trail" />}
+      {hasTrail && <Trail />}
     </>
   );
 }
 
-/** Lays the trail, and lays it again when something on the page moves. */
-function useTrail(canvas: RefObject<HTMLCanvasElement | null>) {
+/** The dashed trail. It draws itself as you scroll and finds a new way when the page changes. */
+function Trail() {
   const { paper } = useColors();
-  const drawn = useRef('');
-  const settling = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const watching = useRef<{ observer: ResizeObserver; seen: WeakSet<Element> }>(undefined);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const trail = useRef<TrailHandle>(null);
 
-  const draw = useEffectEvent(() => {
-    const page = canvas.current?.parentElement;
-    if (!canvas.current || !page || !page.clientWidth) return;
-    for (const card of page.querySelectorAll('[data-paper]')) {
-      if (watching.current?.seen.has(card)) continue;
-      watching.current?.seen.add(card);
-      watching.current?.observer.observe(card);
-    }
-    const measured = measurePage(page);
-    const next = JSON.stringify([measured, paper.trail]);
-    if (next === drawn.current) return;
-    drawn.current = next;
-    const brush = resize(canvas.current, toDots(measured.width), toDots(measured.height));
-    if (brush) drawTrail(brush, layTrail(measured), paper);
-  });
-
-  const settle = useEffectEvent(() => {
-    clearTimeout(settling.current);
-    settling.current = setTimeout(() => draw(), SETTLE);
-  });
+  // Reads the newest colours without starting the trail again when they change.
+  const opening = useEffectEvent(() => paper);
 
   useEffect(() => {
-    const page = canvas.current?.parentElement;
-    if (!page) return;
-    // The first time there's nothing to wait for.
-    const observer = new ResizeObserver(() => (drawn.current ? settle() : draw()));
-    watching.current = { observer, seen: new WeakSet() };
-    observer.observe(page);
-    return () => {
-      observer.disconnect();
-      clearTimeout(settling.current);
-      drawn.current = '';
-    };
-  }, [canvas]);
+    if (!canvas.current) return;
+    trail.current = createTrail(canvas.current, opening());
+    return () => trail.current?.remove();
+  }, []);
 
+  useEffect(() => trail.current?.setColors(paper), [paper]);
   // A page that draws itself again may have moved something without changing size.
-  useEffect(() => settle());
+  useEffect(() => trail.current?.settle());
+
+  return <canvas ref={canvas} aria-hidden className="treasure-trail" />;
 }
