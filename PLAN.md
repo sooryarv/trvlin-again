@@ -229,8 +229,8 @@ without help, close Safari, and find it still there.
 | Bookings go in the days, with a thin timeline on top (planned) | The timeline shows the whole trip and the days show what happens when. Each thing is said once | Day 1 starts lower, and adding a place by name takes one more tap |
 | Every screen's code loads at the start | Opening a screen for the first time used to flash blank for 0.3 seconds | 7 KB more on the first visit, about 2% |
 | A pin keeps your name for the place | "Dinner with Ana" says more than the restaurant's name | The plan doesn't say which restaurant the pin is on |
-| Cities come from where you sleep (planned) | You know it for sure, and you enter it once for the whole trip. Guessing from pins would make a day trip look like a new city | Nothing shows until you add a stay |
-| A day's note is short, free text | It says what the day is about in your own words, and the app never guesses anything from it | 30 characters. It can't tell the app which city you're in; stays will do that later |
+| Cities come from where you sleep (planned) | You know it for sure, and you enter it once for the whole trip. Guessing from pins would make a day trip look like a new city | Nothing shows until you add a hotel |
+| A day's note is short, free text | It says what the day is about in your own words, and the app never guesses anything from it | 30 characters. It can't tell the app which city you're in; hotels will do that later |
 | Swipe left only for Move and Remove | It's how iPhone apps delete. We tried both ways, and the same buttons on both sides felt odd | Swiping right does nothing for now. That leaves it free for something else |
 | Drag handles on the right, where you also swipe | Everything you do to a place starts in one area, and Apple puts its handles there too | One spot has to tell two moves apart, so a place lifts after a few points of movement, not on touch. The small map covers a few handles until you scroll |
 | The map opens and closes in pixel blocks | It turns two very different maps into one place, and it's where the game feeling belongs: between screens, never over what you read | It takes about 0.6 seconds, a little longer than a plain fade |
@@ -243,7 +243,11 @@ without help, close Safari, and find it still there.
 | Example trips live in memory only | You can try everything, and none of it can end up between your own trips or in a backup | Reloading the page forgets what you changed in the example |
 | Your home base and countries live in the trip file (planned) | Backups, Undo and saving already cover that file | A backup then holds your home city, and says so |
 | Two welcome questions, not five (planned) | Apple says to keep it short. Only home base and countries change what you see right away | No greeting by name until there are accounts |
-| The route optimizer comes before stays and travel (planned) | It works with the trips we have, and it's the first part that shows data work, with a result to measure | Stays and travel wait longer, and the optimizer gets a second look once a day can include a train |
+| Hotels come before the route optimizer (planned) | The best order for a day depends on where it starts and ends. We first had it the other way around | The optimizer, our first big piece of data work, comes a bit later, and still gets a second look once a day can include a train |
+| Where a day starts and ends is worked out, never saved (planned) | You enter a hotel once, and changing its nights updates every day by itself. Trip groups already work this way | A day can't start somewhere else, like at a friend's house |
+| Hotels are big lines only when you check in or out (planned) | It takes up space when there's something to do there, and your places stay the main thing on other days | Not every day looks the same. We look at it again after a real trip |
+| Both maps stay on your places when the hotel is far away (planned) | Showing both squashed three places in Sintra into one pile | You tap once more to see where the hotel is |
+| Days get a trail grade, not a mark (planned) | "Tough" describes a day, like on a hiking trail. A "B-" would judge someone's holiday | It doesn't know about hills, opening hours or how long you stay, so it always says why |
 | Countries you've visited are coloured land, not flags (planned) | Nothing can cover a trip's pin, and the globe fills up as you travel | It needs country borders, a bigger file than the coastline |
 
 The dashed trail is a straight line between stops, not walking directions.
@@ -285,29 +289,53 @@ done.
 ## Later, not now
 Versions 3 to 5 are in the order we'd build them. The rest has no version yet.
 
-### Version 3: a better order
+### Version 3: hotels and a better order
+In this order, because the best order for a day depends on where it starts and ends.
+
+- Hotels (or any other place you sleep), one card each: a name, a place on the map, the
+  first night and the number of nights. You enter it once, and every day starts and ends
+  there. "Add" at the bottom of each day opens a small menu: Place or Hotel.
+  - *The app works out the rest and never saves it.* A day starts where you slept last
+    night and ends where you sleep tonight. So the first day only ends at a hotel, the
+    last day only starts at one, and a day without a hotel looks like it does today.
+  - *In the list, a mix:* on days you check in or out, the hotel is the first or last
+    line of the day. On other days it's one quiet line under the day's name. This is a
+    first version: look at it again after a real trip. Always the first and last line,
+    or always the quiet line, are the two other ways we drew.
+  - *On the maps:* a dark square with a bed, and a plain square on the small map. It has
+    no number, so your places are still 1, 2, 3. A house would look like home base.
+  - *A hotel far away:* both maps stay on your places. The way to it runs off the edge,
+    and the full map has a bed there with the distance. Tap it to see both.
+  - *Changing hotels:* the way between two cities doesn't count towards the day's trail,
+    and the maps open on the city you'll sleep in.
+  - *The day's distance grows,* because the way there and back counts too. In our
+    mock-up, a day of 3.6 km became 11.2 km.
+- Trail grades for days: Easy, Steady or Tough, from the number of places and the
+  distance. Tapping one says why, like "6 places, 14 km in a straight line". It grades
+  how full a day is, never how good it is. Choose the limits with the hotel in the
+  distance, and later compare them with what people say in their trip reviews.
 - Python route optimizer: a small API that suggests a better order for a day.
   Try every order on short days (the exact answer) and a faster shortcut on long
   ones, then report distance saved, speed, and how close the shortcut gets.
   In the app it's a suggestion you can accept or undo, never automatic.
-  - *It works with the trips we already have.* It only changes the order of places in a
-    day, and the straight-line distance is the number to beat.
+  - *It starts and ends at your hotel,* or anywhere if there isn't one. The straight-line
+    distance is the number to beat.
+  - *Places you've ticked off stay where they are,* once ticking off exists. It only
+    changes the order of the rest, so it can also help in the middle of a day.
   - *It needs our first small server.* Find a free one and agree on it before starting.
   - *Look at it again after version 4,* when a day can include a train.
 
 ### Version 4: the whole trip
-- Stays, travel and cars in the plan. "Add" at the bottom of each day opens a small
-  menu: Place, Travel, Stay or Car. Flights, trains, buses and ferries are tickets in
-  the day. A stay is big on the day you check in and one quiet line on the other
-  nights. A car shows when you pick it up and when you return it. A thin timeline on
-  top shows the whole trip, once there's something to put on it, and tapping a day
-  goes there. Build stays first, then travel, cars and the timeline, one at a time.
-  They need new kinds of data: a place is one point, a journey goes from A to B, and
-  a stay or a car lasts several days. Draw a two-week trip first, because that's
-  where the timeline gets tight.
+- Travel and cars in the plan, as two more choices in the "Add" menu. Flights, trains,
+  buses and ferries are tickets in the day. A car shows when you pick it up and when you
+  return it. A thin timeline on top shows the whole trip, once there's something to put
+  on it, and tapping a day goes there. Build travel first, then cars and the timeline,
+  one at a time. They need new kinds of data: a place is one point, a journey goes from
+  A to B, and a car lasts several days. Draw a two-week trip first, because that's where
+  the timeline gets tight.
 - Trips with several cities. Where you sleep decides the city, so cities come from
-  your stays and nobody picks a trip type. A stay can start as only a city and a
-  number of nights, like "Paris, 3 nights", with the hotel added later.
+  your hotels and nobody picks a trip type. A hotel can start as only a city and a
+  number of nights, like "Paris, 3 nights", with its name added later.
   - *Days:* a heading like "Paris · 3 nights" sits above that city's days. A trip
     with one city has no headings and looks like it does today.
   - *Trip card:* the route, like "Lisbon → Paris → Rome".
@@ -320,7 +348,7 @@ Versions 3 to 5 are in the order we'd build them. The rest has no version yet.
     The app asks first, because a hotel that's booked shouldn't move by itself.
   - *Still to decide:* whether the pin follows you to today's city during a trip.
   - *Not in the first version:* suggesting a city from your places ("Days 4 to 6 look
-    like Paris. Add it as a stay?") and a better order for the cities.
+    like Paris. Add a hotel there?") and a better order for the cities.
 
 ### Version 5: accounts
 - Accounts: a Supabase Postgres database where each person can only read their own
@@ -346,6 +374,30 @@ Versions 3 to 5 are in the order we'd build them. The rest has no version yet.
   the cities inside a country you've visited.
 
 ### No version yet
+These four could make the app stand out. The first two belong together.
+
+- A trip map that fills in. While you plan, the small map has all its colours. Once the
+  trip starts it fades, and each place you tick off brings back the colours around it. At
+  the end you have a finished treasure map to send to a friend. If you never ticked
+  anything off, a past trip simply has its colours. The full map doesn't change, because
+  you need it to find your way.
+  - *Why faded:* we also drew a pencil sketch, but it got in the way of the trail at that
+    size.
+  - *Test first:* do people tick places off on a real trip, or does it feel like homework?
+- Trip reviews, only for you. When a trip has ended, at most three taps: how was it
+  (which becomes the stamp on its pass), were the days too full, just right or too empty,
+  and what was the best place (which gets a mark on the finished map). No stars and no
+  public reviews: those need accounts and someone to deal with spam.
+- Places on your way. Between two stops, suggest places that are only a small detour.
+  Work out how big a detour is worth it, and use open map data.
+- A person who looks at your plan, for money. No AI. It needs accounts, payments and
+  people who answer, so try it by hand first with three friends' trips.
+
+The rest:
+
+- The real walking route and time between two stops on our own map, instead of a straight
+  line. Turn-by-turn directions stay in the phone's own maps app. It needs a routing
+  service, so find a free one and agree on it first.
 - Expenses: who paid for what, on any trip, and a short list of payments that
   settles everyone up. One person can enter everything, so it needs no accounts.
 - Our own place search, for a set of cities. A Python script takes a download of
