@@ -52,6 +52,21 @@ export function OpenIcon({ color }: Props) {
   );
 }
 
+/** A cog wheel: eight teeth around a ring, and a smaller ring inside. */
+export function GearIcon({ color }: Props) {
+  return (
+    <View style={styles.gear}>
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((turn) => (
+        <View key={turn} style={[styles.spoke, { transform: [{ rotate: `${turn}deg` }] }]}>
+          <View style={[styles.tooth, { backgroundColor: color }]} />
+        </View>
+      ))}
+      <View style={[styles.rim, { borderColor: color }]} />
+      <View style={[styles.hub, { borderColor: color }]} />
+    </View>
+  );
+}
+
 /** A magnifying glass. */
 export function SearchIcon({ color }: Props) {
   return (
@@ -114,6 +129,18 @@ const styles = StyleSheet.create({
     borderRadius: at(1),
     transform: [{ rotate: '45deg' }],
   },
+  gear: { width: at(26), height: at(26), alignItems: 'center', justifyContent: 'center' },
+  // As tall as the wheel, so turning it carries the tooth at its top around the middle.
+  spoke: { position: 'absolute', width: at(5), height: at(26), alignItems: 'center' },
+  tooth: { width: at(5), height: at(5), borderRadius: at(1.5) },
+  rim: {
+    position: 'absolute',
+    width: at(19),
+    height: at(19),
+    borderWidth: at(2.5),
+    borderRadius: at(10),
+  },
+  hub: { width: at(8), height: at(8), borderWidth: at(2), borderRadius: at(4) },
   lines: { gap: 4 },
   dragLine: { width: 18, height: 2, borderRadius: 1 },
   corner: { position: 'absolute', width: 8, height: 8, borderWidth: 0 },

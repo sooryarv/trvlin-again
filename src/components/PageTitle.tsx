@@ -40,7 +40,7 @@ export function PageTitle({
       aria-level={1}
       tabIndex={-1}
       style={[
-        isSmall ? text.title : text.largeTitle,
+        isSmall ? text.title : [text.largeTitle, styles.large],
         styles.title,
         { color: colors.text },
         isCentered && styles.centered,
@@ -52,19 +52,26 @@ export function PageTitle({
   );
 }
 
+/** The size of a page's title, up to this much of the screen's width. */
+function atMost(percent: number): TextStyle {
+  if (Platform.OS !== 'web') return {};
+  const { fontSize, lineHeight } = text.largeTitle;
+  return {
+    fontSize: `min(${fontSize}, ${percent}vw)`,
+    lineHeight: `min(${lineHeight}, ${percent * 1.206}vw)`,
+  } as object;
+}
+
 const styles = StyleSheet.create({
   // Only the website knows this style. It's chosen by the app, so it needs no ring.
   title: { outlineStyle: 'none' } as unknown as TextStyle,
+  // On the website, the size stops growing where a long word would break in two.
+  large: atMost(22),
   centered: {
     textAlign: 'center',
-    // On the website, lines get about as many words. The size stops growing where a long
-    // word would break in two.
-    ...(Platform.OS === 'web' &&
-      ({
-        textWrap: 'balance',
-        fontSize: `min(${text.largeTitle.fontSize}, 17vw)`,
-        lineHeight: `min(${text.largeTitle.lineHeight}, 20.5vw)`,
-      } as object)),
+    ...atMost(17),
+    // Lines get about as many words.
+    ...(Platform.OS === 'web' && ({ textWrap: 'balance' } as object)),
   },
   hidden: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
 });
