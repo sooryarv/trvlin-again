@@ -221,8 +221,50 @@ without help, close Safari, and find it still there.
 | The map opens and closes in pixel blocks | It turns two very different maps into one place, and it's where the game feeling belongs: between screens, never over what you read | It takes about 0.6 seconds, a little longer than a plain fade |
 | No quick delete with one long swipe | Places are easy to remove by accident, and Remove is only one more tap | One tap slower than Mail |
 | A pixel treasure map behind the plan, with a trail that draws itself as you scroll | It matches the globe, and scrolling a trip feels like following a trail. Because the map moves with the plan, X's stay in the empty spots | The trail has to find a new way whenever the page changes length, and there's more movement on screen |
+| Try first, sign up later (planned) | Apple says to put off sign-in for as long as possible, and anyone can look around without an account. It also works offline | Two places to keep trips, the phone and online, that have to agree |
+| A front page for newcomers only (planned) | It says what the app is, and nobody with trips has to tap past it | You don't see it on a phone that has trips, so it also gets its own link |
+| Your name, home and countries live in the trip file (planned) | Backups, Undo and saving already cover that file | A backup then holds your name and home city, and says so |
+| Countries you've visited are coloured land, not flags (planned) | Nothing can cover a trip's pin, and the globe fills up as you travel | It needs country borders, a bigger file than the coastline |
 
 The dashed trail is a straight line between stops, not walking directions.
+
+## Version 2 starts with "Make it yours"
+Someone new lands on an empty list that never says what the app is. This gives them a
+front page and a few short questions, and gives settings a home. It's all saved on the
+phone, so it needs no account. It starts once version 1 is done, and stays, travel and
+several cities come right after it.
+
+- [ ] A mock-up to tap through: the front page, the questions, settings, and the globe
+      with coloured countries in a few looks, by day and by night. We agree on it first.
+- [ ] Settings, opened with an icon at the top left of the trip list: the backup buttons
+      (now at the bottom of the list), the map and search credits, what's saved and
+      where, and "Delete everything" with Undo. No dark mode or text size setting,
+      because the phone already has those.
+- [ ] Trip format, version 3. Two new things are saved:
+      *profile* (name, home base as a city with its location, kilometres or miles, and
+      whether the questions were asked) and *countries* (a two-letter code, and which
+      list it's on: visited or wishlist). A country can be on both.
+      *Check: older trips and backups still open. Opening a backup adds its countries and
+      only fills in what you've left empty.*
+- [ ] Name and home base, in Settings. Home base is a city, never a street address. It's
+      a home icon on the globe, and when you're not on a trip the globe turns to it. A
+      trip you're on comes first, then one that just ended, so its pin still turns into
+      an X while you watch.
+- [ ] Kilometres or miles. The phone's region decides, and Settings can change it.
+- [ ] Countries you've visited, and a wishlist: one list by continent with a filter. It's
+      all on the phone, so it works offline and needs no search service.
+- [ ] Those countries on the globe: visited in a solid colour, the wishlist as a dotted
+      pattern, and "12 countries" under it. Tiny ones like Malta get a dot.
+      *Check: measure the borders file and the spin first. If it's too heavy, show only
+      the number.*
+- [ ] The front page, for people without trips: the globe, one sentence, "Start a trip",
+      "See an example" and "Open a backup". Then three short pages, each with Skip: you
+      (name, home base, kilometres or miles), where you've been, and where you want to
+      go. They're asked once. It also has its own link, `/welcome`, to show it from a
+      phone that already has trips.
+      *Check: someone who skips everything still gets to their first trip.*
+
+**Not yet:** starting a trip from the wishlist, and counting countries from past trips.
 
 ## Later, not now
 1. Stays, travel and cars in the plan. "Add" at the bottom of each day opens a small
@@ -267,29 +309,38 @@ The dashed trail is a straight line between stops, not walking directions.
    it's weak on restaurants, try Overture Maps, another open set of places. If we
    ever need the whole world, run our own copy of Photon. Show the results on the
    small map too.
-6. Supabase accounts: a Postgres database where each person can only read their
-   own trips, then sync, then planning with friends
+6. Accounts, in version 3: a Supabase Postgres database where each person can only
+   read their own trips, then the same trips on every device, then friends.
+   - *Never required.* Settings and the front page offer it: "Keep your trips on every
+     device".
+   - *Nothing gets lost.* Trips on the phone move into the account, and the phone keeps
+     its copy, so the app still opens offline or when the database doesn't answer.
+   - *Leaving is easy.* "Delete my account" is there from the first day. Apple asks for
+     that too.
+   - *To decide first, because it can cost money:* Supabase's free plan
+     [pauses a project after a quiet week](https://supabase.com/kb/faqs/platform/free-project-pausing),
+     and [its own email only reaches our team](https://supabase.com/docs/guides/auth/auth-smtp),
+     so sign-up codes need an email service. Check both again when we start.
 7. Photos on the map, placed by the location saved in each photo. They come after
    accounts because they'd soon fill the space a browser allows. Test first:
    iPhones can remove the location when you give a photo to a website.
 8. Passport: past trips as a collection of passes and visa stamps (illustrated,
-   never scans of real documents, which hold personal data)
+   never scans of real documents, which hold personal data). This is also where you add
+   the cities inside a country you've visited.
 9. XP and badges
-10. Home base: a home icon that marks where you live, for example on the globe. How
-    you set it, and where else it shows, is still to decide.
-11. A layout for wide windows, like Safari or Chrome on a computer, or an iPad on its
+10. A layout for wide windows, like Safari or Chrome on a computer, or an iPad on its
     side. Everything works there today, but as a phone-sized column with empty space on
     both sides. With room to spare, the days sit on the left and the full map stays open
     on the right, so there's no small map to open. The trip list puts the globe beside
     the passes. Buttons and rows also react when you point at them with a mouse. The
     phone layout doesn't change.
-12. Livelier buttons: "Map", "Edit" and "New trip" are plain text today. Give them
+11. Livelier buttons: "Map", "Edit" and "New trip" are plain text today. Give them
     some of the app's character while they still clearly read as buttons.
-13. "New trip" and "Edit" as small boxes over the page you're on, instead of
+12. "New trip" and "Edit" as small boxes over the page you're on, instead of
     separate pages. Apple's own apps do this for short tasks.
-14. A date picker in our own style. Today's is the iPhone's own, which people
+13. A date picker in our own style. Today's is the iPhone's own, which people
     already know and which works with VoiceOver, so ours has to match that.
-15. iPhone app, with native tab bar, sheets and maps. The animated welcome comes with
+14. iPhone app, with native tab bar, sheets and maps. The animated welcome comes with
     it: something small, like a plane, circles the globe a couple of times and leaves
     a dashed trail, then the globe settles into its place at the top of the trip list.
     It plays the first time you open the app, a tap skips it, and Reduce Motion gets a
