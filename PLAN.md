@@ -161,9 +161,10 @@ The plan is a list, and the map helps from the corner.
       stays above it.*
 - [ ] Try it on a friend who has never seen the app. Hand them the iPhone, ask them to
       plan two days somewhere, and don't help. Write down where they stop or hesitate,
-      and fix that before the README.
-- [ ] README as a short case study: the problem, design choices and screenshots,
-      then the data model and what comes next.
+      and fix that.
+- [x] README as a short case study: the problem, design choices and screenshots,
+      then the data model and what comes next. Look at it again after the test with a
+      friend.
 
 **Version 1 is done when** someone new can plan a two-day trip on an iPhone
 without help, close Safari, and find it still there.
