@@ -13,6 +13,8 @@ type Props = {
   /** Buttons at the top: going back on the left, the main action on the right. */
   left?: ReactNode;
   right?: ReactNode;
+  /** For a page with a picture at the top, which can go up behind the phone's clock. */
+  isCover?: boolean;
   /** Draws a dashed trail down the page, between its cards. */
   hasTrail?: boolean;
   /** For scrolling to a part of the page. */
@@ -22,14 +24,25 @@ type Props = {
 };
 
 /** A page that scrolls over old paper, with room for the notch and the Home bar. */
-export function Screen({ children, left, right, hasTrail = false, scroller, onScroll }: Props) {
+export function Screen({
+  children,
+  left,
+  right,
+  isCover = false,
+  hasTrail = false,
+  scroller,
+  onScroll,
+}: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
 
   return (
     <View
       role="main"
-      style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}
+      style={[
+        styles.screen,
+        { backgroundColor: colors.background, paddingTop: isCover ? 0 : insets.top },
+      ]}
     >
       <Parchment />
       {(left || right) && (
@@ -50,6 +63,7 @@ export function Screen({ children, left, right, hasTrail = false, scroller, onSc
           styles.page,
           { paddingTop: left || right ? spacing.s : spacing.xl },
           { paddingBottom: insets.bottom + BOTTOM_SPACE },
+          isCover && { paddingTop: 0, paddingBottom: insets.bottom + spacing.m },
         ]}
       >
         <TreasureMap hasTrail={hasTrail} />

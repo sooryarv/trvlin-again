@@ -9,7 +9,7 @@ type Props = {
   /** Goes right beside the title, and moves the small text to its own line. */
   beside?: ReactNode;
   /** Small text at the other end of the title. */
-  note?: string;
+  note?: ReactNode;
   /** On the website, notes about the card that other code can find it by. */
   data?: Record<string, string>;
   /** Told how far down the card its list begins. */

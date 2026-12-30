@@ -49,12 +49,17 @@ type Scene = {
   ground: Kind[];
   /** Where each stop is, in big pixels, in order. */
   stops: Dot[];
+  /** How far each stop's dot is off the ground, while it hops. */
+  heights?: number[];
   isTrail: boolean;
   colors: Colors;
 };
 
 /** Paints the map like a 16-bit game: sand, sea, parks, roads, the trail and a dot for each stop. */
-export function paintMap(grid: Grid, { ground, stops, isTrail, colors }: Scene): Uint8ClampedArray {
+export function paintMap(
+  grid: Grid,
+  { ground, stops, heights = [], isTrail, colors }: Scene,
+): Uint8ClampedArray {
   const { width, height } = grid;
   const paint = colors.pixelMap;
   const picture = new Uint8ClampedArray(width * height * 4);
@@ -111,7 +116,8 @@ export function paintMap(grid: Grid, { ground, stops, isTrail, colors }: Scene):
     });
   }
   // Backwards, so the first stop ends up on top.
-  for (const stop of [...stops].reverse()) {
+  const dots = stops.map((stop, index) => plus(stop, [0, -(heights[index] ?? 0)]));
+  for (const stop of dots.reverse()) {
     disc(7).forEach((dot) => put(plus(stop, dot), colors.card));
     disc(5).forEach((dot) => put(plus(stop, dot), isTrail ? colors.accent : colors.text));
     // A place in Maybe is a ring, the same shape as in the list.

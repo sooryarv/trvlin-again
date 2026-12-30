@@ -5,6 +5,7 @@ import type { Colors } from '@/theme';
 
 import type { FlatView } from './flatView';
 import { mapStyle, START_VIEW, TRAIL } from './mapStyle';
+import { changesIn, hopPins, landPins } from './pinMoves';
 import { trailBetween } from './trail';
 import type { Coordinates, MapStop } from './types';
 import { whenBack } from './whenBack';
@@ -86,6 +87,9 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
     if (event.originalEvent) isFramed = false;
   });
 
+  /** Where the map will be once all the stops are framed. */
+  let goal: ReturnType<Map['cameraForBounds']>;
+
   /** Shows every stop in the part of the map that isn't covered. */
   function frame(move: 'jump' | 'glide' | 'fly') {
     if (stops.length === 0) return;
@@ -104,15 +108,31 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
       maxZoom: 15,
     };
     isFramed = true;
+    goal = map.cameraForBounds(bounds, options);
     // MapLibre skips the movement by itself for Reduce Motion.
     if (move === 'fly') map.fitBounds(bounds, options);
     else if (move === 'glide') map.fitBounds(bounds, { ...options, linear: true, duration: 300 });
-    else map.jumpTo(map.cameraForBounds(bounds, options) ?? {});
+    else map.jumpTo(goal ?? {});
   }
   frame('jump');
 
   let pins: { id: string; marker: Marker }[] = [];
   let chosen: string | null = null;
+  /** Pins that are about to land or hop, once the map is where it's going. */
+  let waiting: { start: () => void }[] = [];
+
+  function movePins() {
+    waiting.forEach((pin) => pin.start());
+    waiting = [];
+  }
+  // A flight slows down so much that its last bit would be a wait, so the pins don't wait for it.
+  map.on('move', () => {
+    if (!waiting.length || !goal?.center || goal.zoom === undefined) return;
+    const away = map.project(goal.center).dist(map.project(map.getCenter()));
+    if (away < 60 && Math.abs(goal.zoom - map.getZoom()) < 0.3) movePins();
+  });
+  // Someone who grabs the map ends its flight too.
+  map.on('moveend', movePins);
 
   // The trail is part of the map drawing, so it has to wait for the map's style.
   const drawTrail = () => map.getSource<GeoJSONSource>(TRAIL)?.setData(trail);
@@ -158,6 +178,13 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
       // Compare the places themselves, so redrawing the screen never moves the map.
       const next = JSON.stringify([nextStops, isTrail]);
       if (next === shown) return;
+      // The first time, the map is already unfolding, so nothing else moves.
+      const isFirst = shown === '';
+      const ids = nextStops.map(({ id }) => id);
+      const { arrived, moved } = changesIn(
+        pins.map(({ id }) => id),
+        ids,
+      );
       stops = nextStops;
       pins.forEach(({ marker }) => marker.remove());
       pins = stops.map((stop, index) => ({
@@ -167,8 +194,13 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
       trail = trailBetween(isTrail ? stops : []);
       drawTrail();
       // An empty day keeps the view where it was.
-      if (shown) frame('fly');
+      if (!isFirst) frame('fly');
       shown = next;
+      // Only now, because setting off ends the flight before this one.
+      const pinsOf = (wanted: string[]) =>
+        pins.filter(({ id }) => wanted.includes(id)).map(({ marker }) => marker.getElement());
+      waiting = isFirst ? [] : [landPins(pinsOf(arrived)), hopPins(pinsOf(moved))];
+      if (!map.isMoving()) movePins();
     },
     choose(id) {
       for (const pin of pins) {
@@ -227,7 +259,10 @@ function stopPin(stop: MapStop, number: number | null, onChoose: (stop: MapStop)
   const pin = document.createElement('button');
   pin.type = 'button';
   pin.className = number ? 'stop-pin' : 'stop-pin maybe-pin';
-  pin.textContent = number ? String(number) : '';
+  // MapLibre moves the button, so what you see is inside it, where it can move by itself.
+  const face = document.createElement('span');
+  face.textContent = number ? String(number) : '';
+  pin.append(face);
   // VoiceOver reads this instead of just a number.
   pin.setAttribute('aria-label', number ? `Stop ${number}: ${stop.name}` : stop.name);
   pin.addEventListener('click', () => onChoose(stop));

@@ -4,10 +4,13 @@ import type { Colors } from '@/theme';
 import { drawGlobe, MARGIN } from './drawGlobe';
 import type { PlacedPin } from './drawGlobe';
 import { turnBetween } from './sphere';
+import type { GlobeView } from './sphere';
 import type { GlobePin } from './types';
 
 type Options = {
   colors: Colors;
+  /** How it's turned at first, if it takes over from another globe. */
+  from: GlobeView | null;
   /** Called with the chosen pin and where it is, or null when there isn't one to name. */
   onLabel: (label: Label | null) => void;
 };
@@ -22,12 +25,17 @@ export type GlobeHandle = {
   remove: () => void;
 };
 
+/** How it's turned when there's nothing to turn to. */
+const START: GlobeView = { longitude: -9, tilt: 20 };
+
 /** How close a tap has to be to a pin, in points. */
 const REACH = 26;
 /** Closer than this and the finger is on the pin itself. */
 const ON_PIN = 12;
 /** How long the ring takes to spread from a pin that turned into an X, in milliseconds. */
 const RING = 700;
+/** How long it takes to turn when it takes over from another globe. */
+const TAKE_OVER = 900;
 /** A finger that moves less than this is a tap. */
 const TAP_SLOP = 6;
 
@@ -43,7 +51,7 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
   const frameAround = canvas.parentElement ?? canvas;
   const prefersStill = matchMedia('(prefers-reduced-motion: reduce)');
   let { colors } = options;
-  let view = { longitude: -9, tilt: 20 };
+  let view = options.from ?? START;
   let pins: GlobePin[] = [];
   let placed: PlacedPin[] = [];
   let chosenId: string | null = null;
@@ -89,14 +97,18 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
     frame = requestAnimationFrame(next);
   }
 
-  /** Turns to a pin, slowing down at the end. `extra` adds whole turns on the way. */
-  function turnTo(pin: GlobePin, duration: number, extra = 0) {
-    const from = view;
-    const turn = turnBetween(from.longitude, pin.longitude) + extra;
+  /** Turns to a pin. `extra` adds whole turns on the way. */
+  function turnTo({ latitude, longitude }: GlobePin, duration: number, extra = 0) {
     // Leaning only part of the way keeps the globe looking upright.
-    const tilt = Math.max(-28, Math.min(32, pin.latitude * 0.6));
+    turn({ longitude, tilt: Math.max(-28, Math.min(32, latitude * 0.6)) }, duration, extra);
+  }
+
+  /** Turns to another view, slowing down at the end. */
+  function turn({ longitude, tilt }: GlobeView, duration: number, extra = 0) {
+    const from = view;
+    const degrees = turnBetween(from.longitude, longitude) + extra;
     const at = (part: number) => ({
-      longitude: from.longitude + turn * part,
+      longitude: from.longitude + degrees * part,
       tilt: from.tilt + (tilt - from.tilt) * part,
     });
     if (prefersStill.matches || duration === 0) {
@@ -231,8 +243,10 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
       pins = nextPins;
       if (!pins.some(({ id }) => id === chosenId)) chosenId = null;
       const rest = pins.find(({ id }) => id === restOn);
-      if (!rest) return draw();
-      if (!hasSpun) turnTo(rest, 4200, 360);
+      const goesOn = hasJustOpened && options.from !== null;
+      if (!rest) return goesOn ? turn(START, TAKE_OVER) : draw();
+      if (goesOn) turnTo(rest, TAKE_OVER);
+      else if (!hasSpun) turnTo(rest, 4200, 360);
       else turnTo(rest, hasJustOpened ? 0 : 900);
       hasSpun = true;
     },

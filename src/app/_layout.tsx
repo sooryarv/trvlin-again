@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform, useColorScheme } from 'react-native';
 
+import { ExampleFrame } from '@/components/ExampleFrame';
 import { StorageGate } from '@/components/StorageGate';
 import { Toast } from '@/components/Toast';
 import { keepAppOnPhone } from '@/offline';
@@ -25,15 +26,17 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={{ ...base, colors }}>
       <StorageGate>
-        <Stack screenOptions={{ headerShown: false, title: 'Trvlin Again' }}>
-          <Stack.Screen
-            name="trip/[id]/map"
-            // On the website the trip stays in view while the map opens out of its corner.
-            // The phone app can use Apple's own zoom for that.
-            options={{ presentation: Platform.OS === 'web' ? 'transparentModal' : 'card' }}
-          />
-        </Stack>
-        <Toast />
+        <ExampleFrame>
+          <Stack screenOptions={{ headerShown: false, title: 'Trvlin Again' }}>
+            <Stack.Screen
+              name="trip/[id]/map"
+              // On the website the trip stays in view while the map opens out of its corner.
+              // The phone app can use Apple's own zoom for that.
+              options={{ presentation: Platform.OS === 'web' ? 'transparentModal' : 'card' }}
+            />
+          </Stack>
+          <Toast />
+        </ExampleFrame>
       </StorageGate>
       <StatusBar style="auto" />
     </ThemeProvider>

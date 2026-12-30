@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import type { ComponentRef, Ref } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Globe } from '@/globe';
@@ -17,10 +18,14 @@ type Props = {
   onJump: (group: TripGroup) => void;
   /** The trip that just ended. Its pin turns into an X when it's stamped. */
   ended?: TripSection;
+  /** Whether it takes over from the big globe on the front page. */
+  goesOn: boolean;
+  /** The globe with its compass, for moving them. */
+  ref?: Ref<ComponentRef<typeof View>>;
 };
 
 /** Every trip on a globe, and a key that jumps to each group. */
-export function TripGlobe({ data, groups, onJump, ended }: Props) {
+export function TripGlobe({ data, groups, onJump, ended, goesOn, ref }: Props) {
   const router = useRouter();
   const colors = useColors();
 
@@ -44,12 +49,15 @@ export function TripGlobe({ data, groups, onJump, ended }: Props) {
   return (
     <View style={styles.top}>
       <View {...paperMarks.start}>
-        <Compass />
-        <Globe
-          pins={pins}
-          restOn={restOn?.id ?? null}
-          onOpen={(id) => router.push(`/trip/${id}`)}
-        />
+        <View ref={ref}>
+          <Compass />
+          <Globe
+            pins={pins}
+            restOn={restOn?.id ?? null}
+            goesOn={goesOn}
+            onOpen={(id) => router.push(`/trip/${id}`)}
+          />
+        </View>
       </View>
       {groups.length > 0 && (
         <View style={styles.key}>

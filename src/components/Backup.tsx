@@ -9,27 +9,35 @@ import type { DateText } from '@/trips';
 import { Button } from './Button';
 import { count } from './dateRange';
 
-/** Saves every trip to a file, or brings trips back from one. */
-export function Backup({ today }: { today: DateText }) {
-  const colors = useColors();
-  const { data } = useTrips();
+/** Brings trips back from a backup file. `open` answers whether it did. */
+export function useOpenBackup() {
   const [problem, setProblem] = useState<string | null>(null);
-  if (!canBackUp) return null;
 
-  async function open() {
+  async function open(): Promise<boolean> {
     // Clear old messages, so whatever shows next is about this file.
     setProblem(null);
     forgetUndo();
     try {
       const backup = await chooseBackup();
-      if (!backup) return;
+      if (!backup) return false;
       const added = `${count(backup.trips.length, 'trip')} opened from the backup`;
       await changeTrips((latest) => mergeTrips(latest, backup), added);
+      return true;
     } catch (error) {
       const reason = error instanceof TripDataError ? error.message : 'The file couldn’t be read.';
       setProblem(`${reason} Your trips haven’t changed.`);
+      return false;
     }
   }
+  return { problem, open };
+}
+
+/** Saves every trip to a file, or brings trips back from one. */
+export function Backup({ today }: { today: DateText }) {
+  const colors = useColors();
+  const { data } = useTrips();
+  const { problem, open } = useOpenBackup();
+  if (!canBackUp) return null;
 
   return (
     <View style={[styles.section, { borderColor: colors.line }]}>

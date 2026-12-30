@@ -9,6 +9,8 @@ export type SmallMapProps = {
   stops: MapStop[];
   /** Whether these are one day's stops, joined by a dashed trail. */
   isTrail: boolean;
+  /** Stops that were just added, maybe while this map wasn't on the page. Their dots hop once. */
+  newIds?: string[];
 };
 
 export type MapViewProps = {

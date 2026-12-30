@@ -19,6 +19,8 @@ import { useToastHeight } from './toastHeight';
 type Props = {
   day: Day;
   stops: Stop[];
+  /** Places that were just added, so you can see where they went. */
+  newIds: string[];
   onOpen: () => void;
   /** Out of the way for now, while something else needs the space. */
   isHidden: boolean;
@@ -31,7 +33,7 @@ const WIDTH = SMALL_MAP.width + EDGE * 2;
  * One day on a small map that stays in the lower right corner of a page. Put it last:
  * its own place is after the list, so everything above can be scrolled clear of it.
  */
-export function CornerMap({ day, stops, onOpen, isHidden }: Props) {
+export function CornerMap({ day, stops, newIds, onOpen, isHidden }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
@@ -64,7 +66,7 @@ export function CornerMap({ day, stops, onOpen, isHidden }: Props) {
           onPress={onOpen}
           style={({ pressed }) => pressed && styles.pressed}
         >
-          <SmallMap stops={stops.filter(hasLocation)} isTrail={day !== null} />
+          <SmallMap stops={stops.filter(hasLocation)} isTrail={day !== null} newIds={newIds} />
           <View style={[styles.tag, styles.day, { backgroundColor: colors.card }]}>
             <Text style={[text.footnote, styles.dayName, { color: colors.text }]}>
               {dayName(day)}

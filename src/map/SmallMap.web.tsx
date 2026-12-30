@@ -8,8 +8,10 @@ import { registerSmallMap } from './openAndClose';
 import { SMALL_MAP } from './smallMapSize';
 import type { SmallMapProps } from './types';
 
+const NONE: string[] = [];
+
 /** A small pixel-art map of some places. It's only a picture, so put it inside a button to open it. */
-export function SmallMap({ stops, isTrail }: SmallMapProps) {
+export function SmallMap({ stops, isTrail, newIds = NONE }: SmallMapProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const hidden = useRef<HTMLDivElement>(null);
   const map = useRef<SmallMapHandle>(null);
@@ -33,7 +35,7 @@ export function SmallMap({ stops, isTrail }: SmallMapProps) {
   }, []);
 
   useEffect(() => map.current?.setColors(colors), [colors]);
-  useEffect(() => map.current?.show(stops, isTrail), [stops, isTrail]);
+  useEffect(() => map.current?.show(stops, isTrail, newIds), [stops, isTrail, newIds]);
 
   return (
     <div style={{ position: 'relative', ...SMALL_MAP, background: colors.pixelMap.land }}>

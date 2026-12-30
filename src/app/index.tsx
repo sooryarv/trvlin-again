@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Backup } from '@/components/Backup';
 import { Button } from '@/components/Button';
 import { count } from '@/components/dateRange';
+import { FrontPage } from '@/components/FrontPage';
 import { GroupMark } from '@/components/GroupMark';
 import { PageTitle } from '@/components/PageTitle';
 import { Screen } from '@/components/Screen';
@@ -14,13 +15,14 @@ import { TripGlobe } from '@/components/TripGlobe';
 import { TripPass } from '@/components/TripPass';
 import { tripSections } from '@/components/tripSections';
 import type { TripSection } from '@/components/tripSections';
+import { useArrival } from '@/components/useArrival';
 import { useReduceMotion } from '@/components/useReduceMotion';
 import { useSeen } from '@/components/useSeen';
 import { useTicketMoment } from '@/components/useTicketMoment';
 import { useToday } from '@/components/useToday';
-import { changeTrips, useTrips } from '@/storage';
+import { useExample, useTrips } from '@/storage';
 import { spacing, text, useColors } from '@/theme';
-import { addSampleTrips, groupTrips } from '@/trips';
+import { groupTrips } from '@/trips';
 import type { TripGroup } from '@/trips';
 
 /** Past trips add up, so only the latest few show at first. */
@@ -30,20 +32,29 @@ const LOOK = 500;
 /** When the app opens, the globe gets to finish most of its spin before that. */
 const SPIN = 2300;
 
-/** The home screen: every trip on one page, grouped by when it is. */
-export default function TripsScreen() {
+/** The home screen: your trips, or the front page as long as there are none. */
+export default function HomeScreen() {
+  const { data } = useTrips();
+  return data.trips.length > 0 ? <TripList /> : <FrontPage />;
+}
+
+/** Every trip on one page, grouped by when it is. */
+function TripList() {
   const router = useRouter();
   const colors = useColors();
   const today = useToday();
   const { data } = useTrips();
+  const { isExample } = useExample();
   const [showAllPast, setShowAllPast] = useState(false);
   const reduceMotion = useReduceMotion();
   const scroller = useRef<Scroller>(null);
   const page = useRef<ComponentRef<typeof View>>(null);
   const places = useRef<Partial<Record<TripSection['key'], ComponentRef<typeof View> | null>>>({});
   const endedPass = useRef<ComponentRef<typeof View>>(null);
+  const globe = useRef<ComponentRef<typeof View>>(null);
+  const newPass = useRef<ComponentRef<typeof View>>(null);
+  const arrival = useArrival({ globe, pass: newPass });
   const [hasOpened, setHasOpened] = useState(false);
-  const newTrip = () => router.push('/trip/new');
   const groups = groupTrips(data.trips, today);
   const ended = useTicketMoment(data.trips, today);
   const isWhole = ended?.stage === 'whole';
@@ -68,31 +79,23 @@ export default function TripsScreen() {
 
   return (
     <Screen
-      hasTrail
+      // The trail finds its way around things, so it waits until they're where they belong.
+      hasTrail={!arrival.isMoving}
       scroller={scroller}
-      right={
-        groups.length > 0 && (
-          <Button label="New trip" bold onPress={newTrip} />
-        )
-      }
+      // A trip made in the example would be gone afterwards, so there it's left out.
+      right={!isExample && <Button label="New trip" bold onPress={() => router.push('/trip/new')} />}
     >
       <View ref={page}>
         <PageTitle tab="Trvlin Again">Trips</PageTitle>
 
-        <TripGlobe data={data} groups={groups} ended={back} onJump={jumpTo} />
-
-        {groups.length === 0 && (
-          <View style={styles.empty}>
-            <Text style={[text.body, styles.centered, { color: colors.secondaryText }]}>
-              Every expedition starts with a name. The dates can wait.
-            </Text>
-            <Button label="New trip" kind="filled" onPress={newTrip} />
-            <Button
-              label="Load sample trips"
-              onPress={() => void changeTrips((latest) => addSampleTrips(latest, today))}
-            />
-          </View>
-        )}
+        <TripGlobe
+          ref={globe}
+          data={data}
+          groups={groups}
+          ended={back}
+          goesOn={arrival.isMoving}
+          onJump={jumpTo}
+        />
 
         {sections.map(({ key, title, mark, trips }) => {
           const isLong = key === 'past' && trips.length > PAST_SHOWN;
@@ -115,7 +118,13 @@ export default function TripsScreen() {
               {shown.map((trip) => (
                 <Link key={trip.id} href={`/trip/${trip.id}`} asChild>
                   <Pressable
-                    ref={key === 'back' ? endedPass : undefined}
+                    ref={
+                      key === 'back'
+                        ? endedPass
+                        : trip.id === arrival.tripId
+                          ? newPass
+                          : undefined
+                    }
                     style={({ pressed }) => pressed && styles.pressed}
                   >
                     <TripPass
@@ -137,15 +146,13 @@ export default function TripsScreen() {
           );
         })}
 
-        <Backup today={today} />
+        {!isExample && <Backup today={today} />}
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  empty: { alignItems: 'center', gap: spacing.m, paddingVertical: spacing.xl },
-  centered: { textAlign: 'center' },
   group: { gap: spacing.m, marginTop: spacing.xl },
   heading: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   above: { zIndex: 1 },

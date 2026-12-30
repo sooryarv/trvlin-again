@@ -58,6 +58,7 @@ export default function TripScreen() {
   const [pinning, setPinning] = useState<Stop | null>(null);
   const [swipedId, setSwipedId] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [newIds, setNewIds] = useState<string[]>([]);
   const trip = data.trips.find((other) => other.id === id);
   const days = trip ? daysOf(trip) : [null];
   const reading = useDayInView(days, spacing.m);
@@ -73,6 +74,7 @@ export default function TripScreen() {
     const { name, latitude, longitude } = place;
     const stop = { id: newId(), tripId: id, name, latitude, longitude, day };
     reading.setDay(day);
+    setNewIds([...newIds, stop.id]);
     void changeTrips((latest) => addStop(latest, stop), message);
   }
 
@@ -120,7 +122,10 @@ export default function TripScreen() {
           return stop.day === null ? 'Already in Maybe' : `Already on ${dayName(stop.day)}`;
         }}
         onAdd={(place, day) => add(place, day, `${place.name} added to ${dayName(day)}`)}
-        onPin={pinPlace}
+        onPin={(stop, place) => {
+          setNewIds([...newIds, stop.id]);
+          pinPlace(stop, place);
+        }}
         onStart={goToTop}
         onEnd={() => {
           setPinning(null);
@@ -169,6 +174,7 @@ export default function TripScreen() {
           <CornerMap
             day={shownDay}
             stops={stopsOn(data, id, shownDay)}
+            newIds={newIds}
             isHidden={isDragging}
             onOpen={() => router.push(`/trip/${id}/map?day=${dayInAddress(shownDay)}`)}
           />
