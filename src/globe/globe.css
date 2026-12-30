@@ -11,9 +11,23 @@
   bottom: 0;
   left: 50%;
   /* Wider than a phone, so it's cut off at the top and on both sides. */
-  width: clamp(480px, min(155vw, 100vh), 900px);
+  --size: clamp(480px, min(155vw, 100vh), 900px);
+  width: var(--size);
   aspect-ratio: 1;
   transform: translateX(-50%);
+}
+
+/* So low that a phone shows nothing but globe down to its keyboard. */
+.big-globe.is-close {
+  top: min(var(--size) * -0.14, 100% - var(--size));
+  bottom: auto;
+}
+
+/* A tall iPad has room for the whole globe. There it sinks to the foot of the page. */
+@media (min-width: 600px) {
+  .big-globe.is-close {
+    top: min(max(var(--size) * -0.14, 100% - var(--size) - 60px), 100% - var(--size));
+  }
 }
 
 .globe canvas,

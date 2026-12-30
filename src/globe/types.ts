@@ -12,6 +12,8 @@ export type GlobePin = {
 export type BigGlobeProps = {
   /** Whether it slowly turns by itself. It never does with Reduce Motion. */
   isTurning: boolean;
+  /** Hangs lower, so a phone shows nothing but globe down to its keyboard. */
+  isClose?: boolean;
 };
 
 export type GlobeProps = {

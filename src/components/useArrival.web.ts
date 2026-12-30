@@ -29,6 +29,22 @@ export function sendToList(tripId: string, from: StartParts) {
   };
 }
 
+/**
+ * The list scrolls under a bar, which would cut the top off a globe this big. During the flight
+ * it reaches up behind the bar, while everything in it stays where it was.
+ */
+function reachUp(inside: HTMLElement) {
+  let page = inside.parentElement;
+  while (page && !/auto|scroll/.test(getComputedStyle(page).overflowY)) page = page.parentElement;
+  if (!page) return () => {};
+  const { style, offsetTop } = page;
+  style.marginTop = `${-offsetTop}px`;
+  style.paddingTop = `${offsetTop}px`;
+  return () => {
+    style.marginTop = style.paddingTop = '';
+  };
+}
+
 /** Plays the flight. The list starts out looking like the front page did. */
 function fly({ globe, ticket, copy }: Start, compass: HTMLElement, pass: HTMLElement) {
   // It grows around the middle of the compass, so that decides how far it has to move.
@@ -75,8 +91,12 @@ export function useArrival({ globe, pass }: ArrivalParts) {
     forget();
     const [compass, paper] = [elementOf(globe), elementOf(pass)];
     if (!start) return;
+    const settle = compass ? reachUp(compass) : () => {};
     if (compass && paper) fly(start, compass, paper);
-    const land = () => start.copy.remove();
+    const land = () => {
+      start.copy.remove();
+      settle();
+    };
     const timer = setTimeout(() => {
       land();
       setIsMoving(false);

@@ -9,7 +9,7 @@ import type { BigGlobeHandle } from './createBigGlobe';
 import type { BigGlobeProps } from './types';
 
 /** A globe so big that you only see part of it. It hangs from the top of what it's in. */
-export function BigGlobe({ isTurning }: BigGlobeProps) {
+export function BigGlobe({ isTurning, isClose = false }: BigGlobeProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const globe = useRef<BigGlobeHandle>(null);
   const colors = useColors();
@@ -28,7 +28,7 @@ export function BigGlobe({ isTurning }: BigGlobeProps) {
 
   // It's a picture. The words beside it say everything.
   return (
-    <div aria-hidden className="big-globe">
+    <div aria-hidden className={isClose ? 'big-globe is-close' : 'big-globe'}>
       <canvas ref={canvas} />
     </div>
   );

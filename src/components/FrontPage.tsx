@@ -14,8 +14,8 @@ import { PageTitle } from './PageTitle';
 import { Screen } from './Screen';
 import { StartTicket } from './StartTicket';
 import { sendToList } from './useArrival';
+import { useCloseIn } from './useCloseIn';
 import { useToday } from './useToday';
-import { useUnroll } from './useUnroll';
 
 type ViewRef = ComponentRef<typeof View>;
 
@@ -35,9 +35,7 @@ export function FrontPage() {
   const sky = useRef<ViewRef>(null);
   const words = useRef<ViewRef>(null);
   const ticket = useRef<ViewRef>(null);
-  const cover = useRef<ViewRef>(null);
-  const stub = useRef<ViewRef>(null);
-  const remember = useUnroll({ sky, words, ticket, cover, stub }, isOpen);
+  const remember = useCloseIn({ sky, words }, isOpen);
 
   // Whatever someone starts here has to be theirs, and not a part of the example.
   useEffect(() => {
@@ -63,53 +61,61 @@ export function FrontPage() {
 
   return (
     <Screen isCover>
-      <View ref={sky} style={[styles.sky, isOpen ? styles.low : styles.high]}>
-        <BigGlobe isTurning={isOnTop && !isOpen} />
-      </View>
-
-      <View ref={words}>
-        <PageTitle tab="Trvlin Again" isCentered>
-          Plan trips like an expedition
-        </PageTitle>
-        <Text style={[text.body, styles.about, { color: colors.secondaryText }]}>
-          Plan each day and see it on a map. No account needed.
-        </Text>
-
-        <StartTicket
-          isOpen={isOpen}
-          onOpen={() => {
-            remember();
-            setHasOpened(true);
-          }}
-          onStart={startTrip}
-          {...{ ticket, cover, stub }}
-        />
-
-        <View style={styles.others}>
-          <Button label="See an example" onPress={() => void seeExample()} />
-          {canBackUp && (
-            <Button
-              label="Open a backup"
-              onPress={() => void open().then((isDone) => isDone && goToList())}
-            />
-          )}
-          {hasOwnTrips && <Button label="Your trips" onPress={goToList} />}
+      <View style={styles.stage}>
+        <View ref={sky} style={isOpen ? StyleSheet.absoluteFill : styles.sky}>
+          <BigGlobe isTurning={isOnTop} isClose={isOpen} />
         </View>
-        <Text role="status" style={[text.body, styles.centered, { color: colors.accent }]}>
-          {problem}
-        </Text>
+
+        {/* VoiceOver can still read these while the globe is close. */}
+        <View ref={words} style={isOpen && styles.faded}>
+          <PageTitle tab="Trvlin Again" isCentered>
+            Plan trips like an expedition
+          </PageTitle>
+          <Text style={[text.body, styles.about, { color: colors.secondaryText }]}>
+            Plan each day and see it on a map. No account needed.
+          </Text>
+        </View>
+
+        <View style={isOpen && styles.landing}>
+          <StartTicket
+            isOpen={isOpen}
+            onOpen={() => {
+              remember();
+              setHasOpened(true);
+            }}
+            onStart={startTrip}
+            ticket={ticket}
+          />
+        </View>
       </View>
+
+      <View style={styles.others}>
+        <Button label="See an example" onPress={() => void seeExample()} />
+        {canBackUp && (
+          <Button
+            label="Open a backup"
+            onPress={() => void open().then((isDone) => isDone && goToList())}
+          />
+        )}
+        {hasOwnTrips && <Button label="Your trips" onPress={goToList} />}
+      </View>
+      <Text role="status" style={[text.body, styles.centered, { color: colors.accent }]}>
+        {problem}
+      </Text>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  stage: { flexGrow: 1 },
   // The globe hangs from above and ends a little before the words begin.
-  sky: { marginBottom: spacing.xl },
-  high: { flexGrow: 1, minHeight: 180 },
-  // Leaves room for the keyboard. On a tall screen there's more to spare, so the ticket stays
-  // nearer the middle.
-  low: { minHeight: 72, ...({ height: 'calc(55vh - 360px)' } as object) },
+  sky: { flexGrow: 1, minHeight: 180, marginBottom: spacing.xl },
+  faded: { position: 'absolute', left: 0, right: 0, opacity: 0, pointerEvents: 'none' },
+  // Where the open ticket lies. Its lower edge stays above an iPhone's keyboard.
+  landing: {
+    marginBottom: spacing.m,
+    ...({ marginTop: 'max(24px, 44vh - 7.3rem)' } as object),
+  },
   about: {
     textAlign: 'center',
     marginTop: spacing.s,

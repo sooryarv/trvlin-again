@@ -7,22 +7,21 @@ import { MIN_TOUCH, spacing, text, textSize, useColors } from '@/theme';
 
 import { Cross } from './GroupMark';
 import { Notches } from './Notches';
+import { useUnroll } from './useUnroll';
 
-type Part = RefObject<ComponentRef<typeof View> | null>;
+type ViewRef = ComponentRef<typeof View>;
 
 type Props = {
   isOpen: boolean;
   onOpen: () => void;
   /** Called with a name that isn't empty. */
   onStart: (name: string) => void;
-  /** For the animation that unrolls it. */
-  ticket: Part;
-  cover: Part;
-  stub: Part;
+  /** For the ticket's flight to the list. */
+  ticket: RefObject<ViewRef | null>;
 };
 
 /** A button that opens into a blank ticket. Fill in a name and it's your first trip. */
-export function StartTicket({ isOpen, onOpen, onStart, ticket, cover, stub }: Props) {
+export function StartTicket({ isOpen, onOpen, onStart, ticket }: Props) {
   const colors = useColors();
   const field = useRef<ComponentRef<typeof TextInput>>(null);
   const [name, setName] = useState('');
@@ -33,11 +32,19 @@ export function StartTicket({ isOpen, onOpen, onStart, ticket, cover, stub }: Pr
   const [stacked, setStacked] = useState(false);
   const paper = { backgroundColor: colors.card, borderColor: colors.line };
 
+  const whole = useRef<ViewRef>(null);
+  const shadow = useRef<ViewRef>(null);
+  const cover = useRef<ViewRef>(null);
+  const stub = useRef<ViewRef>(null);
+  const blank = useRef<ViewRef>(null);
+  const word = useRef<ComponentRef<typeof Text>>(null);
+  const rest = useRef<ComponentRef<typeof Text>>(null);
+  const unroll = useUnroll({ whole, shadow, ticket, cover, stub, blank, word, rest });
+
   function press() {
     if (!isOpen) {
-      onOpen();
       // An iPhone only brings up the keyboard during the tap itself, so the field is always here.
-      field.current?.focus();
+      unroll(onOpen, () => field.current?.focus());
     } else if (name.trim()) {
       field.current?.blur();
       onStart(name.trim());
@@ -48,7 +55,8 @@ export function StartTicket({ isOpen, onOpen, onStart, ticket, cover, stub }: Pr
   }
 
   return (
-    <View>
+    <View ref={whole}>
+      {isOpen && <View ref={shadow} aria-hidden style={[StyleSheet.absoluteFill, styles.shadow]} />}
       <View
         ref={ticket}
         onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
@@ -64,8 +72,13 @@ export function StartTicket({ isOpen, onOpen, onStart, ticket, cover, stub }: Pr
               : styles.folded
           }
         >
-          <Text aria-hidden style={[text.footnote, { color: colors.secondaryText }]}>
-            Where to first?
+          {!problem && (
+            <Text aria-hidden style={[text.footnote, { color: colors.secondaryText }]}>
+              Where to first?
+            </Text>
+          )}
+          <Text role="status" style={[text.footnote, styles.problem, { color: colors.accent }]}>
+            {problem}
           </Text>
           <TextInput
             ref={field}
@@ -119,16 +132,22 @@ export function StartTicket({ isOpen, onOpen, onStart, ticket, cover, stub }: Pr
               pressed && styles.pressed,
             ]}
           >
-            <Text style={[text.headline, styles.label, { color: colors.onAccent }]}>
-              {isOpen ? 'Start' : 'Start a trip'}
-            </Text>
             {isOpen && <Notches side={stacked ? 'top' : 'left'} line={colors.line} over={2} />}
+            {/* Red over the line and the notches, until the ticket is nearly there. */}
+            <View
+              ref={blank}
+              aria-hidden
+              style={[styles.blank, styles.cover, { backgroundColor: colors.accent }]}
+            />
+            <Text ref={word} style={[text.headline, styles.label, { color: colors.onAccent }]}>
+              Start
+              <Text ref={rest} aria-hidden={isOpen} style={isOpen && styles.rest}>
+                {' a trip'}
+              </Text>
+            </Text>
           </Pressable>
         </View>
       </View>
-      <Text role="status" style={[text.body, styles.label, { color: colors.accent }]}>
-        {problem}
-      </Text>
     </View>
   );
 }
@@ -160,7 +179,11 @@ const styles = StyleSheet.create({
   },
   way: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 14, marginTop: spacing.s },
   dashes: { flex: 1, borderTopWidth: 2, borderStyle: 'dashed' },
+  problem: { fontWeight: '600' },
+  // It lies on the globe instead of on paper, so it needs an edge.
+  shadow: { borderRadius: CORNER, boxShadow: '0 6px 14px rgba(0, 0, 0, 0.35)' },
   cover: { opacity: 0, pointerEvents: 'none' },
+  blank: { position: 'absolute', top: -2, right: -2, bottom: -2, left: -2 },
   whole: { flexGrow: 1 },
   stub: { flexGrow: 1, flexShrink: 0, flexBasis: textSize(104) },
   button: {
@@ -184,6 +207,8 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 0,
     borderTopRightRadius: 0,
   } as ViewStyle,
-  label: { textAlign: 'center' },
+  // As wide as its words, so the animation knows where they are.
+  label: { position: 'relative', alignSelf: 'center', textAlign: 'center' },
+  rest: { position: 'absolute', left: '100%', opacity: 0, ...({ whiteSpace: 'pre' } as object) },
   pressed: { opacity: 0.6 },
 });

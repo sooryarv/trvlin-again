@@ -151,12 +151,14 @@ The plan is a list, and the map helps from the corner.
 - [x] Home Screen icon, plus export and import of trips as a backup file.
 - [x] A front page for people without trips, in place of the empty list: a big globe that
       turns slowly, one sentence that says what this is, "Start a trip", "See an example"
-      and "Open a backup". "Start a trip" unrolls into a blank ticket. Give it a name and
-      the ticket flies to the list, while the globe settles into its compass. Reduce
-      Motion skips the flying. The example is five made-up trips you can change as you
+      and "Open a backup". "Start a trip" unrolls into a blank ticket, while the globe
+      closes in until it fills the screen. Give the ticket a name and it flies to the
+      list, while the globe settles into its compass. With Reduce Motion, the ticket
+      fades in and nothing flies. The example is five made-up trips you can change as you
       like. A bar says none of it is saved, and leads back to your own. The page also has
       its own link, `/welcome`, to show it from a phone that already has trips.
-      *Check: the ticket stays above the iPhone's keyboard.*
+      *Check: the page doesn't jump when the iPhone's keyboard comes up, and the ticket
+      stays above it.*
 - [ ] Try it on a friend who has never seen the app. Hand them the iPhone, ask them to
       plan two days somewhere, and don't help. Write down where they stop or hesitate,
       and fix that before the README.
@@ -237,6 +239,7 @@ without help, close Safari, and find it still there.
 | Try first, sign up later (planned) | Apple says to put off sign-in for as long as possible, and anyone can look around without an account. It also works offline | Two places to keep trips, the phone and online, that have to agree |
 | A front page for newcomers only | It says what the app is, and nobody with trips has to tap past it | You don't see it on a phone that has trips, so it also gets its own link |
 | "Start a trip" asks for a name and nothing else | You're in your first trip after one word. Dates can come later | One tap more than going straight to the form, and dates wait until you edit the trip |
+| The globe closes in when you start a trip | Every movement leads somewhere: the globe fills the screen, and then shrinks into the compass on your list | Once the ticket is open, the headline stays away until you come back to the page |
 | Example trips live in memory only | You can try everything, and none of it can end up between your own trips or in a backup | Reloading the page forgets what you changed in the example |
 | Your home base and countries live in the trip file (planned) | Backups, Undo and saving already cover that file | A backup then holds your home city, and says so |
 | Two welcome questions, not five (planned) | Apple says to keep it short. Only home base and countries change what you see right away | No greeting by name until there are accounts |
