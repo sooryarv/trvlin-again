@@ -1,4 +1,4 @@
-/** A random ID that no other device will make, so trips can sync later without clashing. */
+/** A random ID that works offline and that no other device will make. */
 export function newId(): string {
   return crypto.randomUUID();
 }

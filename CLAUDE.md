@@ -12,7 +12,9 @@ thinking. PLAN.md has the checklist. Work on one task at a time.
 - Testing happens on an iPhone through preview links. Never ask for a step
   that needs a computer terminal.
 - Tick the task in PLAN.md in the same PR. Add big choices to its Decisions table.
-- Ask before adding a dependency, a paid service, or anything under "Later".
+- Ask before adding a dependency, a paid service, or anything that isn't in PLAN.md.
+- This project is public, and ideas we haven't started on are private. Keep them out of
+  files, commits and pull requests. The owner has them on a private page.
 
 ## Stack
 - Latest stable Expo SDK (58 at the start), Expo Router, TypeScript in strict mode
@@ -41,7 +43,7 @@ A lint rule enforces this, so storage or maps can be swapped in one folder.
 
 ## Rules
 - Trip dates are `YYYY-MM-DD` text, not timestamps (avoids time zone bugs).
-- The trip format is shared by the app, backup files and later Python. It has a
+- The trip format is shared by the app, backup files and any other program. It has a
   version number. Changing it means updating `docs/trip-format.md`, the version
   and the code that upgrades old saved trips.
 - Every trip and stop has a unique ID made on the device.

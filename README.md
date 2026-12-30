@@ -103,15 +103,15 @@ erDiagram
 - **Days are numbers, not dates.** Move a trip by a week and one row changes, not every place.
 - **What can be worked out is never saved.** Now, Upcoming, Possible and Past come from the
   dates, so they can't go out of date.
-- **IDs are made on the phone.** Trips made offline can sync later without clashing.
+- **IDs are made on the phone.** They work offline, and two phones never make the same one.
 - **Old files keep opening.** A new version of the format comes with the code that upgrades
   the one before it.
 - **It never guesses.** A file it can't read is refused with a reason and left untouched,
   because a wrong guess could quietly ruin a trip.
 
-The same format is used for saving and for backup files. The route optimizer in Python and the
-online database will use it too. *The cost of saving on the phone:* trips stay on one device,
-and Safari may clear them if you don't come back for a while. That's what backups are for.
+The same format is used for saving and for backup files, and it has a page of its own, so any
+other program could read it. *The cost of saving on the phone:* trips stay on one device, and
+Safari may clear them if you don't come back for a while. That's what backups are for.
 
 ## How it's built
 
@@ -135,14 +135,9 @@ says what changed, why, and what we gave up.
 
 ## What's next
 
-1. **Make it yours:** a home base, and the countries you've visited coloured in on the globe.
-2. **Hotels and a better order:** days start and end where you sleep, and a small Python service
-   will suggest a shorter route. On short days it'll try every order. On long ones it'll take
-   a shortcut, and measure how close that gets to the best answer.
-3. **The whole trip:** flights, trains, cars and trips with several cities.
-4. **Accounts:** the same trips on every device, and later trips with friends.
-
-The [plan](PLAN.md) has the full list, with every decision and its trade-off.
+A test with someone who has never seen the app: they plan two days somewhere, and nobody helps.
+Whatever makes them hesitate gets fixed first. What comes after that isn't public yet, but I'm
+happy to talk about it.
 
 ## Run it yourself
 
@@ -158,3 +153,8 @@ Maps by [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://openma
 data from [OpenStreetMap](https://www.openstreetmap.org/copyright). Search by
 [Nominatim](https://nominatim.org). The globe's coastlines are from
 [Natural Earth](https://www.naturalearthdata.com). The artwork is drawn for this app.
+
+## Copyright
+
+© 2026 sooryarv. All rights reserved. You're welcome to read the code and try the app. Please
+ask before you copy or reuse any of it. The libraries, maps and map data keep their own licences.

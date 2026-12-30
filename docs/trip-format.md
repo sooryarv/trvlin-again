@@ -1,8 +1,8 @@
 # Trip format, version 2
 
-One shape for everything that reads or writes trips: the app, backup files, the
-Python route optimizer and, later, the database. It's JSON with a version number
-and three lists. Each list is already a database table.
+One shape for everything that reads or writes trips: the app, backup files and any
+other program. It's JSON with a version number and three lists. Each list has the
+shape of a database table.
 
 See [`example.json`](../src/trips/example.json) for a small, complete file: a trip with
 dates, an idea without them, a place with a location, one that's only a name, and a
@@ -41,7 +41,7 @@ Only days with a note have a row, so a trip without notes has none.
 - **Notes stay with their day number.** If the trip gets shorter, the note is kept out of
   sight, and it's back when the trip has that day again.
 - **Now, Upcoming, Possible and Past aren't saved.** They come from the dates.
-- **The optimizer only changes `position`,** and skips places without a location.
+- **A new order only changes `position`.** Nothing else about a place moves.
 - **Positions may have gaps when a file comes in.** The app sorts by `position`,
   then numbers each day from 0 again.
 - **Anything else that's wrong is refused, with a reason.** The app never guesses,
