@@ -7,11 +7,13 @@ import { BigGlobe } from '@/globe';
 import { canBackUp, changeTrips, closeExample, openExample, useExample } from '@/storage';
 import { spacing, text, useColors } from '@/theme';
 import { addTrip, groupOf, newId, sampleTrips } from '@/trips';
+import type { Dates } from '@/trips';
 
 import { useOpenBackup } from './Backup';
 import { Button } from './Button';
 import { PageTitle } from './PageTitle';
 import { Screen } from './Screen';
+import type { Scroller } from './Screen';
 import { StartTicket } from './StartTicket';
 import { sendToList } from './useArrival';
 import { useCloseIn } from './useCloseIn';
@@ -32,6 +34,7 @@ export function FrontPage() {
   const [hasOpened, setHasOpened] = useState(false);
   const isOpen = hasOpened || start === 'open';
 
+  const scroller = useRef<Scroller>(null);
   const sky = useRef<ViewRef>(null);
   const words = useRef<ViewRef>(null);
   const ticket = useRef<ViewRef>(null);
@@ -44,11 +47,10 @@ export function FrontPage() {
 
   const goToList = () => router.dismissTo('/');
 
-  function startTrip(name: string) {
+  function startTrip(name: string, dates: Dates) {
     const id = newId();
     sendToList(id, { sky, ticket });
-    const trip = { id, name, startDate: null, endDate: null };
-    void changeTrips((data) => addTrip(data, trip, today)).then(goToList);
+    void changeTrips((data) => addTrip(data, { id, name, ...dates }, today)).then(goToList);
   }
 
   async function seeExample() {
@@ -60,7 +62,7 @@ export function FrontPage() {
   }
 
   return (
-    <Screen isCover>
+    <Screen isCover scroller={scroller}>
       <View style={styles.stage}>
         <View ref={sky} style={isOpen ? StyleSheet.absoluteFill : styles.sky}>
           <BigGlobe isTurning={isOnTop} isClose={isOpen} />
@@ -84,6 +86,8 @@ export function FrontPage() {
             isOpen={isOpen}
             onOpen={() => {
               remember();
+              // With large text the button can be further down than the ticket it opens into.
+              scroller.current?.scrollTo({ y: 0, animated: false });
               setHasOpened(true);
             }}
             onStart={startTrip}
@@ -122,7 +126,7 @@ const styles = StyleSheet.create({
   // Where the open ticket lies. Its lower edge stays above an iPhone's keyboard.
   landing: {
     marginBottom: spacing.m,
-    ...({ marginTop: 'max(24px, 44vh - 7.3rem)' } as object),
+    ...({ marginTop: 'max(24px, 44vh - 10.8rem)' } as object),
   },
   about: {
     textAlign: 'center',

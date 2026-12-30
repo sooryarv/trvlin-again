@@ -30,6 +30,25 @@ export function DayIcon({ color }: Props) {
   );
 }
 
+/** A pencil, for something you can change right here. */
+export function PenIcon({ color }: Props) {
+  return (
+    <View style={[styles.icon, styles.pencil]}>
+      <View style={[styles.shaft, { borderColor: color }]} />
+      <View style={[styles.point, { borderTopColor: color }]} />
+    </View>
+  );
+}
+
+/** Points down, beside a name that opens a menu. */
+export function MenuIcon({ color }: Props) {
+  return (
+    <View style={styles.icon}>
+      <View style={[styles.arrow, { borderColor: color }]} />
+    </View>
+  );
+}
+
 /** Three lines, for something you can drag up and down. */
 export function HandleIcon({ color }: Props) {
   return (
@@ -111,6 +130,33 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   header: { height: at(4) },
+  // Two sides of a small square, turned.
+  arrow: {
+    width: at(10),
+    height: at(10),
+    marginBottom: at(5),
+    borderRightWidth: at(2.5),
+    borderBottomWidth: at(2.5),
+    transform: [{ rotate: '45deg' }],
+  },
+  pencil: { width: at(16), height: at(16), transform: [{ rotate: '45deg' }] },
+  shaft: {
+    width: at(6),
+    height: at(11),
+    borderWidth: at(1.5),
+    borderTopLeftRadius: at(1.5),
+    borderTopRightRadius: at(1.5),
+  },
+  // A triangle: the top side of a box that has no size of its own.
+  point: {
+    width: 0,
+    height: 0,
+    borderLeftWidth: at(3),
+    borderRightWidth: at(3),
+    borderTopWidth: at(4),
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+  },
   lens: {
     position: 'absolute',
     top: at(3),

@@ -1,4 +1,4 @@
-import { count, dateRange, monthYear, weekday } from './dateRange';
+import { count, dateRange, dayMonth, monthYear, weekday } from './dateRange';
 
 test('a date range never repeats a month or year', () => {
   expect(dateRange('2027-05-12', '2027-05-12')).toBe('12 May 2027');
@@ -10,6 +10,7 @@ test('a date range never repeats a month or year', () => {
 test('weekdays are right wherever you are', () => {
   expect(weekday('2027-05-12')).toBe('Wed 12 May');
   expect(weekday('2028-02-29')).toBe('Tue 29 Feb');
+  expect(dayMonth('2028-02-29')).toBe('29 Feb');
 });
 
 test('a month can also be only a year', () => {

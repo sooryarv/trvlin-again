@@ -78,6 +78,8 @@ If they clash, the HIG wins.
 - Touch targets at least 44x44. Everything draggable also works with buttons.
 - Text grows with the reader's text size setting. Respect safe areas, light and
   dark mode, and Reduce Motion. Never use colour alone to carry meaning.
+- Changes count right away, without a Save button. A form with Add or Save is only for
+  something that doesn't exist yet, or for typing a text.
 - Every page has one `PageTitle`. It names the browser tab and tells VoiceOver which page
   opened. Icons beside words get their size from `iconSize`, so they grow with the text.
 - Use the device's system font. Don't bundle Apple's fonts or icons on the web;

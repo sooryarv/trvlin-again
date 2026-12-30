@@ -159,6 +159,13 @@ The plan is a list, and the map helps from the corner.
       also has its own link, `/welcome`, to show it from a phone that already has trips.
       *Check: the page doesn't jump when the iPhone's keyboard comes up, and the ticket
       stays above it.*
+- [x] Dates where you need them. The first ticket has room for "Starts" and "Ends", and one
+      word is still enough. A trip without dates shows two boxes at its top. Once it has
+      them, they fold into one line, and a tap on it brings the boxes back. A new date counts
+      right away, with Undo when places move to Maybe. The trip's name opens a small menu
+      with Rename and "Delete trip", so there's no Edit page any more.
+      *Check: pick a start and an end with the iPhone's own calendar. The boxes stay open
+      until you tap Done or something else.*
 - [ ] Try it on a friend who has never seen the app. Hand them the iPhone, ask them to
       plan two days somewhere, and don't help. Write down where they stop or hesitate,
       and fix that.
@@ -263,7 +270,10 @@ account. Each task comes onto this list when we start on it.
 | No quick delete with one long swipe | Places are easy to remove by accident, and Remove is only one more tap | One tap slower than Mail |
 | A pixel treasure map behind the plan, with a trail that draws itself as you scroll | It matches the globe, and scrolling a trip feels like following a trail. Because the map moves with the plan, X's stay in the empty spots | The trail has to find a new way whenever the page changes length, and there's more movement on screen |
 | A front page for newcomers only | It says what the app is, and nobody with trips has to tap past it | You don't see it on a phone that has trips, so it also gets its own link |
-| "Start a trip" asks for a name and nothing else | You're in your first trip after one word. Dates can come later | One tap more than going straight to the form, and dates wait until you edit the trip |
+| "Start a trip" needs only a name, and takes dates if you have them | You're in your first trip after one word. With dates it lands as Upcoming and counts down | A ticket with three things to fill in looks a bit more like a form |
+| Dates are changed on the trip itself, and there's no Edit page | You see your days change while you pick. Undo does the job of Save and Cancel | An accidental date counts too. Until you leave the boxes, going back to the old date puts every place back |
+| The boxes only fold when you tap | On an iPhone, closing the calendar also leaves the box. Folding then would hide "Ends" before you got to it | They stay open until you tap Done or something else |
+| A small arrow beside the trip's name, for renaming and deleting | You rarely need them, so they don't take up a button. Apple's own apps put such a menu at the name too | Someone has to notice the arrow |
 | The globe closes in when you start a trip | Every movement leads somewhere: the globe fills the screen, and then shrinks into the compass on your list | Once the ticket is open, the headline stays away until you come back to the page |
 | Kilometres or miles is saved in the trip file, beside the trips | Saving, Undo and backups already look after that file, so nothing new has to | The format gets a new version, and an app from before it can't open the file |
 | Distances are worked out in kilometres, and only turned into miles to show them | One number to test, and changing your mind changes no trip | A little rounding, in the last digit |

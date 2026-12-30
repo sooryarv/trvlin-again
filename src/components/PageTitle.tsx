@@ -1,10 +1,12 @@
 import { useRef } from 'react';
 import type { ComponentRef } from 'react';
-import { Platform, StyleSheet, Text } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { TextStyle } from 'react-native';
 
-import { text, useColors } from '@/theme';
+import { paperMarks } from '@/paper';
+import { MIN_TOUCH, spacing, text, useColors } from '@/theme';
 
+import { MenuIcon } from './icons';
 import { usePageOnTop } from './usePageOnTop';
 
 type Props = {
@@ -16,6 +18,8 @@ type Props = {
   isHidden?: boolean;
   /** The browser's own name for the page, if it isn't the same. */
   tab?: string;
+  /** Makes the name a button, for a menu with what you can do with the whole page. */
+  menu?: { accessibilityLabel: string; onOpen: () => void };
 };
 
 /**
@@ -28,10 +32,30 @@ export function PageTitle({
   isCentered = false,
   isHidden = false,
   tab,
+  menu,
 }: Props) {
   const colors = useColors();
   const title = useRef<ComponentRef<typeof Text>>(null);
   usePageOnTop(title, tab ?? `${name} · Trvlin Again`);
+
+  if (menu) {
+    return (
+      <View ref={title} role="heading" aria-level={1} tabIndex={-1} style={styles.title}>
+        <Pressable
+          {...paperMarks.words}
+          role="button"
+          aria-label={menu.accessibilityLabel}
+          onPress={menu.onOpen}
+          style={({ pressed }) => [styles.menu, pressed && styles.pressed]}
+        >
+          <Text style={[text.largeTitle, styles.large, styles.name, { color: colors.text }]}>
+            {name}
+          </Text>
+          <MenuIcon color={colors.accent} />
+        </Pressable>
+      </View>
+    );
+  }
 
   return (
     <Text
@@ -73,5 +97,15 @@ const styles = StyleSheet.create({
     // Lines get about as many words.
     ...(Platform.OS === 'web' && ({ textWrap: 'balance' } as object)),
   },
+  menu: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: spacing.s,
+    maxWidth: '100%',
+    minHeight: MIN_TOUCH,
+  },
+  name: { flexShrink: 1 },
+  pressed: { opacity: 0.6 },
   hidden: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
 });

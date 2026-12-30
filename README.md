@@ -10,7 +10,7 @@ needs no account.
 [Trip format](docs/trip-format.md)
 
 <p align="center">
-  <img src="docs/images/start.gif" width="300" alt="A button that says Start a trip unrolls into a blank ticket while a pixel globe closes in. The name Lisbon is typed on it, and the ticket flies to the list of trips.">
+  <img src="docs/images/start.gif" width="300" alt="A button that says Start a trip unrolls into a blank ticket, with room for a name and dates, while a pixel globe closes in. The name Lisbon is typed on it, and the ticket flies to the list of trips.">
 </p>
 
 ## The problem

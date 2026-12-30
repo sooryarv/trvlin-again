@@ -7,8 +7,11 @@ import { resize } from './resize';
 import { layTrail } from './trail';
 import type { Step } from './trail';
 
-/** Once a page changes, the trail waits this long for it to settle, in milliseconds. */
-const SETTLE = 200;
+/**
+ * Once a page changes, the trail waits this long for it to settle, in milliseconds. That's a little
+ * longer than things take to glide to a new place.
+ */
+const SETTLE = 320;
 
 type Paint = Colors['paper'];
 

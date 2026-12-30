@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { LayoutChangeEvent } from 'react-native';
+import type { ComponentRef, RefObject } from 'react';
+import type { LayoutChangeEvent, View } from 'react-native';
 
 import { dayName } from './dayNames';
 import type { Day } from './dayNames';
@@ -8,10 +9,16 @@ import { partInView } from './sheetHeights';
 /** Scrolling has stopped once it's been quiet for this long, in milliseconds. */
 const IDLE = 140;
 
-/** Which day of a list someone is reading, on a page with other things above and below the list. */
-export function useDayInView(days: Day[], gap: number) {
+/**
+ * Which day of a list someone is reading, on a page with other things above and below the list.
+ * What's above it can grow or fold, so the list's own place is looked up each time.
+ */
+export function useDayInView(
+  days: Day[],
+  list: RefObject<ComponentRef<typeof View> | null>,
+  gap: number,
+) {
   const [read, setRead] = useState<Day>(days[0]);
-  const top = useRef(0);
   const heights = useRef<Record<string, number>>({});
   const idle = useRef<ReturnType<typeof setTimeout>>(undefined);
   /** Where the page was sent, until someone scrolls away from there. Or that it's on its way. */
@@ -25,7 +32,7 @@ export function useDayInView(days: Day[], gap: number) {
     clearTimeout(idle.current);
     idle.current = setTimeout(() => {
       const parts = days.map((day) => (heights.current[dayName(day)] ?? 0) + gap);
-      setRead(days[partInView(parts, y - top.current, viewport)]);
+      setRead(days[partInView(parts, y - (list.current?.offsetTop ?? 0), viewport)]);
     }, IDLE);
   }
 
@@ -38,7 +45,7 @@ export function useDayInView(days: Day[], gap: number) {
       .slice(0, days.indexOf(day))
       .reduce<number>(
         (sum, before) => sum + (heights.current[dayName(before)] ?? 0) + gap,
-        top.current,
+        list.current?.offsetTop ?? 0,
       );
   }
 
@@ -48,9 +55,6 @@ export function useDayInView(days: Day[], gap: number) {
     day: days.includes(read) ? read : days[0],
     setDay: setRead,
     onScroll,
-    onListLayout: ({ nativeEvent }: LayoutChangeEvent) => {
-      top.current = nativeEvent.layout.y;
-    },
     onDayLayout: (day: Day, { nativeEvent }: LayoutChangeEvent) => {
       heights.current[dayName(day)] = nativeEvent.layout.height;
     },
