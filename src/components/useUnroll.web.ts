@@ -2,11 +2,10 @@ import { flushSync } from 'react-dom';
 
 import type { UnrollParts } from './useUnroll';
 
-/** Quick at first and then a soft landing, like the iPhone's keyboard that comes up below it. */
-const UNROLL = {
-  duration: 620,
-  easing: 'cubic-bezier(0.24, 0.72, 0.14, 1)',
-};
+/** Sets off gently, but soon enough to stay ahead of the iPhone's keyboard that comes up below it. */
+const RISE = { duration: 900, easing: 'cubic-bezier(0.3, 0.2, 0.1, 1)' };
+/** The paper takes a little longer, so it still unrolls while the ticket comes to rest. */
+const UNROLL = { duration: 1150, easing: 'cubic-bezier(0.4, 0.15, 0.2, 1)' };
 
 /** On the website these are ordinary elements. */
 const elementOf = (part: UnrollParts[keyof UnrollParts]) => part.current as unknown as Element;
@@ -30,6 +29,7 @@ function play(parts: UnrollParts, was: Places, now: Places) {
     parts.whole,
     { transform: `translateY(${was.ticket.top - now.ticket.top}px)` },
     { transform: 'none' },
+    RISE,
   );
   const round = 'round 14px';
   const rolledUp = `${now.ticket.height - was.ticket.height}px`;
@@ -55,7 +55,7 @@ function play(parts: UnrollParts, was: Places, now: Places) {
   const x = was.word.left - now.word.left;
   const y = was.word.top - was.ticket.top - (now.word.top - now.ticket.top);
   animate(parts.word, { transform: `translate(${x}px, ${y}px)` }, { transform: 'none' });
-  animate(parts.rest, { opacity: 1 }, { opacity: 0 }, { duration: 190 });
+  animate(parts.rest, { opacity: 1 }, { opacity: 0 }, { duration: 300 });
   elementOf(parts.blank).animate(
     [{ opacity: 1 }, { opacity: 1, offset: 0.65 }, { opacity: 0 }],
     UNROLL.duration,

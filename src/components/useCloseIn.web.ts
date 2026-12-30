@@ -4,10 +4,10 @@ import type { CloseInParts } from './useCloseIn';
 
 /** A little longer than the ticket takes, so the globe comes to rest behind it. */
 const SINK: KeyframeAnimationOptions = {
-  duration: 900,
-  easing: 'cubic-bezier(0.3, 0.5, 0.12, 1)',
+  duration: 1250,
+  easing: 'cubic-bezier(0.35, 0.15, 0.15, 1)',
 };
-const FADE: KeyframeAnimationOptions = { duration: 240, easing: 'ease-out' };
+const FADE: KeyframeAnimationOptions = { duration: 300, easing: 'ease-out' };
 
 /** On the website a View is an ordinary element. */
 const elementOf = (part: CloseInParts['sky']) => part.current as unknown as Element;
@@ -35,7 +35,8 @@ export function useCloseIn(parts: CloseInParts, isClose: boolean): () => void {
     const now = measure({ sky, words });
     const [fall, lift] = [was.globe - now.globe, was.words - now.words];
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      elementOf(sky).animate([{ opacity: 0 }, { opacity: 1 }], FADE);
+      // As long as the ticket's own fade.
+      elementOf(sky).animate([{ opacity: 0 }, { opacity: 1 }], 240);
       return;
     }
     elementOf(sky).animate([{ transform: `translateY(${fall}px)` }, { transform: 'none' }], SINK);
