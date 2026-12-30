@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { MIN_TOUCH, spacing, text, useColors } from '@/theme';
@@ -10,12 +11,22 @@ type Props = {
   /** What VoiceOver reads, when the label alone isn't clear enough. */
   accessibilityLabel?: string;
   bold?: boolean;
+  /** Sits before the words. */
+  icon?: ComponentType<{ color: string }>;
 };
 
 /** A button with words, always tall enough to tap. */
-export function Button({ label, onPress, kind = 'plain', accessibilityLabel, bold }: Props) {
+export function Button({
+  label,
+  onPress,
+  kind = 'plain',
+  accessibilityLabel,
+  bold,
+  icon: Icon,
+}: Props) {
   const colors = useColors();
   const isFilled = kind === 'filled';
+  const color = isFilled ? colors.onAccent : colors.accent;
 
   return (
     <Pressable
@@ -25,14 +36,17 @@ export function Button({ label, onPress, kind = 'plain', accessibilityLabel, bol
       style={({ pressed }) => [
         styles.button,
         isFilled && [styles.filled, { backgroundColor: colors.accent }],
+        Icon && styles.withIcon,
         pressed && styles.pressed,
       ]}
     >
+      {Icon && <Icon color={color} />}
       <Text
         style={[
           bold || isFilled ? text.headline : text.body,
           styles.label,
-          { color: isFilled ? colors.onAccent : colors.accent },
+          Icon && styles.besideIcon,
+          { color },
         ]}
       >
         {label}
@@ -44,6 +58,9 @@ export function Button({ label, onPress, kind = 'plain', accessibilityLabel, bol
 const styles = StyleSheet.create({
   button: { minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, justifyContent: 'center' },
   filled: { paddingHorizontal: spacing.l, paddingVertical: spacing.s, borderRadius: 14 },
+  withIcon: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   pressed: { opacity: 0.6 },
   label: { textAlign: 'center' },
+  // Very large words go onto a second line instead of off the screen.
+  besideIcon: { flexShrink: 1 },
 });

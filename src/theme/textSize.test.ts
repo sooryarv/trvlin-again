@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-import { textSize } from './textSize';
+import { iconSize, textSize } from './textSize';
 
 // Every test runs twice: once as the website and once as an iPhone app.
 if (Platform.OS === 'web') {
@@ -8,9 +8,14 @@ if (Platform.OS === 'web') {
     expect(textSize(17)).toBe('1rem');
     expect(textSize(34)).toBe('2rem');
   });
+
+  test('icons grow with the words beside them, up to twice their size', () => {
+    expect(iconSize(17)).toBe('min(1rem, 34px)');
+  });
 } else {
   test('in the phone app, sizes stay in points because the phone scales them', () => {
     expect(textSize(17)).toBe(17);
     expect(textSize(34)).toBe(34);
+    expect(iconSize(17)).toBe(17);
   });
 }

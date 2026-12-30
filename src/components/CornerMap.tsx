@@ -119,6 +119,7 @@ const styles = StyleSheet.create({
   // Stays inside the small map, however large the reader's text is.
   dayName: { fontWeight: '600', ...web({ fontSize: `min(${textSize(13)}, 18px)` }) },
   open: { right: 6, alignItems: 'center', width: 26 },
-  credit: { paddingTop: 3 },
-  link: web({ fontSize: 11, lineHeight: 18 }) ?? {},
+  // Apple's least for something small to tap is 28 points, so the last link reaches past the card.
+  credit: { marginBottom: -6 },
+  link: { paddingVertical: 5, ...web({ fontSize: 11, lineHeight: 18 }) },
 });

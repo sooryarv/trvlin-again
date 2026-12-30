@@ -10,6 +10,7 @@ import type { Day } from '@/components/dayNames';
 import { MapNotice } from '@/components/MapNotice';
 import { leaveMapOn } from '@/components/lastDayOnMap';
 import { NoTrip } from '@/components/NoTrip';
+import { PageTitle } from '@/components/PageTitle';
 import { PlanSheet } from '@/components/PlanSheet';
 import { useToday } from '@/components/useToday';
 import { MapView } from '@/map';
@@ -64,7 +65,8 @@ export default function TripMapScreen() {
 
   return (
     // No background of its own, so the trip shows behind the map as it opens and closes.
-    <View style={styles.screen}>
+    <View role="main" style={styles.screen}>
+      <PageTitle isHidden>{`Map of ${trip.name}`}</PageTitle>
       {covered !== null && (
         <MapView
           stops={pinsOn(day)}

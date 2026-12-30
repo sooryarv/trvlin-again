@@ -134,8 +134,18 @@ The plan is a list, and the map helps from the corner.
 - [x] The trail draws itself: its dashes appear as you scroll down, and stay once drawn.
       With Reduce Motion on, the whole trail is there from the start. If it isn't smooth
       on an iPhone, we leave this out and keep the background above as it is.
-- [ ] Apple design review: check every screen against the HIG, including
-      VoiceOver, larger text, contrast and Reduce Motion.
+- [x] Apple design review: every screen checked against the HIG, for VoiceOver, larger
+      text, contrast, Reduce Motion and keyboards. Every page now has its own name, which
+      VoiceOver says when it opens. Nothing runs off the screen at the iPhone's largest
+      text size, and icons grow with the words beside them.
+      *Check: with VoiceOver on, a trip and its map open at their names, and closing a
+      box puts you back on what you tapped.*
+- [ ] A day's distance rolls to its new number when you move, add or remove a place, like
+      the counter in a car. It takes 0.9 seconds and is red while it rolls. Reduce Motion
+      changes the number at once.
+- [ ] Pins land on the full map in visiting order when you change days, 0.8 seconds for
+      the whole day, with a little squash as they touch down. They don't when the map
+      first opens, because it already unfolds then. Reduce Motion just shows them.
 - [x] Home Screen icon, plus export and import of trips as a backup file.
 - [ ] README as a short case study: the problem, design choices and screenshots,
       then the data model and what comes next.
@@ -173,7 +183,7 @@ without help, close Safari, and find it still there.
 | Storage behind an interface | Supabase can replace it in one folder | A little more code up front |
 | One documented trip format | App, backups, database and Python all agree | Changes need a version number and an upgrade step |
 | Refuse data we can't read, with a reason | A wrong guess could quietly ruin a trip, and the original stays untouched | A damaged file needs fixing before it opens |
-| Undo goes back to the trips from just before | One small piece of code covers every change, so nothing needs an "Are you sure?" | Only the last change can be undone, for 10 seconds |
+| Undo goes back to the trips from just before | One small piece of code covers every change, so nothing needs an "Are you sure?" | Only the last change can be undone, until your next tap |
 | The browser's own date picker | iPhone users already know it, and it needs no library | It looks different in each browser, and the phone app needs its own |
 | Opening a backup adds to your trips | It can never wipe out newer ones, and it can be undone | A trip that's in both goes back to how it is in the backup |
 | IDs made on the device | Trips made offline can sync later without clashing | IDs are long and unreadable |

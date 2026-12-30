@@ -53,6 +53,7 @@ export function ListCard({ title, beside, note, data, onListStart, children }: P
 const styles = StyleSheet.create({
   titleLine: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'baseline',
     columnGap: spacing.m,
     width: '100%',

@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MIN_TOUCH, spacing, text, useColors } from '@/theme';
+import { MIN_TOUCH, spacing, text, textSize, useColors } from '@/theme';
 
 import { Button } from './Button';
+import { useFocusBack } from './useFocusBack';
 
 type Props = {
   title: string;
@@ -36,6 +37,7 @@ export function TextBox({
 }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  useFocusBack();
   const [draft, setDraft] = useState(value);
 
   function save() {
@@ -45,15 +47,15 @@ export function TextBox({
   }
 
   return (
-    <Modal transparent animationType="fade" onRequestClose={onClose}>
+    <Modal
+      transparent
+      animationType="fade"
+      aria-label={accessibilityLabel}
+      onRequestClose={onClose}
+    >
       <View style={[styles.screen, { paddingTop: insets.top + spacing.xl }]}>
-        <View
-          role="dialog"
-          aria-modal
-          aria-label={accessibilityLabel}
-          style={[styles.box, { backgroundColor: colors.card }]}
-        >
-          <Text role="heading" style={[text.title, { color: colors.text }]}>
+        <View style={[styles.box, { backgroundColor: colors.card }]}>
+          <Text role="heading" aria-level={2} style={[text.title, { color: colors.text }]}>
             {title}
           </Text>
           <TextInput
@@ -111,9 +113,11 @@ const styles = StyleSheet.create({
   },
   buttons: {
     flexDirection: 'row',
+    // With large text, the count gets its own line.
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'flex-end',
-    gap: spacing.l,
+    columnGap: spacing.l,
   },
-  used: { flex: 1 },
+  used: { flexGrow: 1, flexBasis: textSize(60) },
 });

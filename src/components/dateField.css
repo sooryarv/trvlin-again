@@ -2,10 +2,13 @@
 .date-field {
   position: relative;
   display: inline-flex;
+  max-width: 100%;
 }
 
 .date-field input {
-  min-width: 8rem;
+  /* Wide enough to tap, but never wider than the form. */
+  width: 100%;
+  min-width: min(8rem, 100%);
   margin: 0;
   padding: 0;
   border: 0;

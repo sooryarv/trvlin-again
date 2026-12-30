@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { count } from '@/components/dateRange';
+import { TrashIcon } from '@/components/icons';
 import { NoTrip } from '@/components/NoTrip';
 import { TripForm } from '@/components/TripForm';
 import type { TripFields } from '@/components/TripForm';
@@ -50,9 +51,9 @@ export default function EditTripScreen() {
         return moving && `${moving} will move to Maybe.`;
       }}
     >
-      {/* On its own, so it's hard to hit by mistake. */}
+      {/* On its own and with a trash can, so nobody takes it for "Remove dates". */}
       <View style={styles.apart}>
-        <Button label="Delete trip" onPress={remove} />
+        <Button label="Delete trip" icon={TrashIcon} onPress={remove} />
       </View>
     </TripForm>
   );

@@ -27,7 +27,10 @@ export function Screen({ children, left, right, hasTrail = false, scroller, onSc
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
+    <View
+      role="main"
+      style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}
+    >
       <Parchment />
       {(left || right) && (
         <View style={[styles.width, styles.bar]}>

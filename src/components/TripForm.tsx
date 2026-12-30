@@ -9,6 +9,7 @@ import type { Trip } from '@/trips';
 
 import { Button } from './Button';
 import { DateField } from './DateField';
+import { PageTitle } from './PageTitle';
 import { Screen } from './Screen';
 
 export type TripFields = Pick<Trip, 'name' | 'startDate' | 'endDate'>;
@@ -52,9 +53,7 @@ export function TripForm({ title, saveLabel, start, onSave, warning, children }:
       left={<Button label="Cancel" onPress={close} />}
       right={<Button label={saveLabel} bold onPress={save} />}
     >
-      <Text role="heading" aria-level={1} style={[text.largeTitle, { color: colors.text }]}>
-        {title}
-      </Text>
+      <PageTitle>{title}</PageTitle>
 
       <View style={group}>
         <TextInput

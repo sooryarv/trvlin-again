@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import type { ComponentRef } from 'react';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { forgetUndo, undo, useTrips } from '@/storage';
@@ -7,25 +8,21 @@ import { spacing, text, useColors } from '@/theme';
 
 import { Button } from './Button';
 import { setToastHeight } from './toastHeight';
-
-/** Long enough to read, reach for and change your mind. */
-const SHOW_FOR = 10_000;
+import { useNextTap } from './useNextTap';
 
 /**
- * Says what just happened and offers to undo it. If saving fails, it says that
- * instead, and stays until a save works.
+ * Says what just happened and offers to undo it, until you tap something else. Apple
+ * advises against messages that leave by themselves: not everyone reads or reaches as fast.
+ * If saving fails, it says that instead, and stays until a save works.
  */
 export function Toast() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { undoMessage, saveFailed, data } = useTrips();
 
-  useEffect(() => {
-    if (!undoMessage) return;
-    const timer = setTimeout(forgetUndo, SHOW_FOR);
-    return () => clearTimeout(timer);
-    // A new change restarts the clock, even when the message is the same.
-  }, [undoMessage, data]);
+  const area = useRef<ComponentRef<typeof View>>(null);
+  // Every change makes new data, so a second message is as new as the first.
+  useNextTap(undoMessage === null ? null : data, area, forgetUndo);
 
   const isShown = saveFailed || undoMessage !== null;
   useEffect(() => {
@@ -37,7 +34,7 @@ export function Toast() {
     : undoMessage;
 
   return (
-    <View role="status" style={[styles.area, { bottom: insets.bottom + spacing.m }]}>
+    <View ref={area} role="status" style={[styles.area, { bottom: insets.bottom + spacing.m }]}>
       {message && (
         <View
           onLayout={({ nativeEvent }) => setToastHeight(nativeEvent.layout.height)}
@@ -62,14 +59,24 @@ const styles = StyleSheet.create({
   },
   toast: {
     flexDirection: 'row',
+    // With very large text, Undo goes underneath.
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: spacing.m,
-    maxWidth: 480,
+    justifyContent: 'flex-end',
+    columnGap: spacing.m,
+    // On the website also never wider than the screen, however long a name is.
+    maxWidth: (Platform.OS === 'web' ? 'min(480px, 100%)' : 480) as number,
     paddingHorizontal: spacing.m,
     paddingVertical: spacing.xs,
     borderWidth: 1,
     borderRadius: 16,
     boxShadow: '0 2px 12px rgba(0, 0, 0, 0.2)',
   },
-  message: { flexShrink: 1, paddingVertical: spacing.s },
+  message: {
+    flexShrink: 1,
+    maxWidth: '100%',
+    paddingVertical: spacing.s,
+    // On the website, only a word too long to sit beside Undo sends it to the next line.
+    ...(Platform.OS === 'web' && { flexGrow: 1, flexBasis: 0 }),
+  },
 });
