@@ -22,7 +22,7 @@ export function straightLineKm(from: Pinned, to: Pinned): number {
 
 /**
  * How long a day's trail is, stop to stop in straight lines. It skips places
- * without a location. The route optimizer will have to beat this number.
+ * without a location.
  */
 export function trailKm(stops: Place[]): number {
   const pinned = stops.filter(hasLocation);
