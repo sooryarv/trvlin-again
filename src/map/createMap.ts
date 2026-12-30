@@ -4,8 +4,8 @@ import type { GeoJSONSource } from 'maplibre-gl';
 import type { Colors } from '@/theme';
 
 import type { FlatView } from './flatView';
-import { landPins } from './landPins';
 import { mapStyle, START_VIEW, TRAIL } from './mapStyle';
+import { changesIn, hopPins, landPins } from './pinMoves';
 import { trailBetween } from './trail';
 import type { Coordinates, MapStop } from './types';
 import { whenBack } from './whenBack';
@@ -118,20 +118,21 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
 
   let pins: { id: string; marker: Marker }[] = [];
   let chosen: string | null = null;
-  let landing: ReturnType<typeof landPins> | null = null;
+  /** Pins that are about to land or hop, once the map is where it's going. */
+  let waiting: { start: () => void }[] = [];
 
-  function land() {
-    landing?.start();
-    landing = null;
+  function movePins() {
+    waiting.forEach((pin) => pin.start());
+    waiting = [];
   }
   // A flight slows down so much that its last bit would be a wait, so the pins don't wait for it.
   map.on('move', () => {
-    if (!landing || !goal?.center || goal.zoom === undefined) return;
+    if (!waiting.length || !goal?.center || goal.zoom === undefined) return;
     const away = map.project(goal.center).dist(map.project(map.getCenter()));
-    if (away < 60 && Math.abs(goal.zoom - map.getZoom()) < 0.3) land();
+    if (away < 60 && Math.abs(goal.zoom - map.getZoom()) < 0.3) movePins();
   });
   // Someone who grabs the map ends its flight too.
-  map.on('moveend', land);
+  map.on('moveend', movePins);
 
   // The trail is part of the map drawing, so it has to wait for the map's style.
   const drawTrail = () => map.getSource<GeoJSONSource>(TRAIL)?.setData(trail);
@@ -177,8 +178,13 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
       // Compare the places themselves, so redrawing the screen never moves the map.
       const next = JSON.stringify([nextStops, isTrail]);
       if (next === shown) return;
-      // The first time, the map is already unfolding. A day that only changed keeps its pins down.
-      const isOtherDay = shown !== '' && !nextStops.some(({ id }) => pins.some((p) => p.id === id));
+      // The first time, the map is already unfolding, so nothing else moves.
+      const isFirst = shown === '';
+      const ids = nextStops.map(({ id }) => id);
+      const { arrived, moved } = changesIn(
+        pins.map(({ id }) => id),
+        ids,
+      );
       stops = nextStops;
       pins.forEach(({ marker }) => marker.remove());
       pins = stops.map((stop, index) => ({
@@ -188,11 +194,13 @@ export function createMap(container: HTMLElement, options: Options): MapHandle {
       trail = trailBetween(isTrail ? stops : []);
       drawTrail();
       // An empty day keeps the view where it was.
-      if (shown) frame('fly');
+      if (!isFirst) frame('fly');
       shown = next;
       // Only now, because setting off ends the flight before this one.
-      landing = isOtherDay ? landPins(pins.map(({ marker }) => marker.getElement())) : null;
-      if (!map.isMoving()) land();
+      const pinsOf = (wanted: string[]) =>
+        pins.filter(({ id }) => wanted.includes(id)).map(({ marker }) => marker.getElement());
+      waiting = isFirst ? [] : [landPins(pinsOf(arrived)), hopPins(pinsOf(moved))];
+      if (!map.isMoving()) movePins();
     },
     choose(id) {
       for (const pin of pins) {

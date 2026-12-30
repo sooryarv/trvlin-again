@@ -145,7 +145,9 @@ The plan is a list, and the map helps from the corner.
       changes the number at once.
 - [x] Pins land on the full map in visiting order when you change days, 0.8 seconds for
       the whole day, with a little squash as they touch down. They don't when the map
-      first opens, because it already unfolds then. Reduce Motion just shows them.
+      first opens, because it already unfolds then. When you swap two places their pins
+      hop, and a new place's pin lands too. On the small map the dots hop for both. Reduce
+      Motion just shows them.
 - [x] Home Screen icon, plus export and import of trips as a backup file.
 - [ ] A front page for people without trips, in place of today's empty list: the globe,
       one sentence that says what this is, "Start a trip", "See an example" and "Open a

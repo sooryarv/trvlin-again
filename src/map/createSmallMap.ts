@@ -7,6 +7,7 @@ import type { GroundMap } from './createGroundMap';
 import { loadMapCode } from './loadMapCode';
 import { dissolve, Ground, paintMap, readGround } from './pixelArt';
 import type { Grid } from './pixelArt';
+import { changesIn, EACH, hopHeight, prefersStill, waits } from './pinMoves';
 import { SMALL_MAP } from './smallMapSize';
 import type { MapStop } from './types';
 import { whenBack } from './whenBack';
@@ -24,12 +25,15 @@ const CLOSEST = 13;
 const PATIENCE = 1500;
 const DISSOLVE = 320;
 
+/** New places whose dots have hopped. Once is enough, also when the map leaves and comes back. */
+const hopped = new Set<string>();
+
 const plainLand = ({ width, height }: Grid) =>
   new Array<(typeof Ground)[keyof typeof Ground]>(width * height).fill(Ground.land);
 
 /** What `SmallMap.web.tsx` can ask the small map to do. */
 export type SmallMapHandle = {
-  show: (stops: MapStop[], isTrail: boolean) => void;
+  show: (stops: MapStop[], isTrail: boolean, newIds: string[]) => void;
   setColors: (colors: Colors) => void;
   /** What it's looking at, once there's something to look at. */
   view: () => FlatView | null;
@@ -61,6 +65,8 @@ export function createSmallMap(
   let colors = startColors;
   let stops: MapStop[] = [];
   let isTrail = true;
+  /** Stops whose dots will hop as soon as they're on the picture. */
+  let hopping: string[] = [];
   let view: FlatView | null = null;
   let shown = '';
   /** Plain land until the map data arrives, so there's a trail to see from the start. */
@@ -74,23 +80,28 @@ export function createSmallMap(
   /** Something didn't arrive, so it's worth trying again later. */
   let isMissing = false;
 
+  const put = (bytes: Uint8ClampedArray) =>
+    brush.putImageData(new ImageData(new Uint8ClampedArray(bytes), GRID.width), 0, 0);
+
+  const pictureOf = (from: FlatView, heights?: number[]) =>
+    paintMap(GRID, {
+      ground,
+      stops: stops.map((stop): [number, number] => {
+        const [x, y] = pointOn(stop, from, SMALL_MAP);
+        return [Math.floor(x / PIXEL), Math.floor(y / PIXEL)];
+      }),
+      heights,
+      isTrail,
+      colors,
+    });
+
   /** Paints the map again, and changes from the last picture to the new one in a few steps. */
   function paint() {
     if (!view) return;
     const from = picture;
-    const to = paintMap(GRID, {
-      ground,
-      stops: stops.map((stop): [number, number] => {
-        const [x, y] = pointOn(stop, view!, SMALL_MAP);
-        return [Math.floor(x / PIXEL), Math.floor(y / PIXEL)];
-      }),
-      isTrail,
-      colors,
-    });
+    const to = pictureOf(view);
     picture = to;
     cancelAnimationFrame(frame);
-    const put = (bytes: Uint8ClampedArray) =>
-      brush!.putImageData(new ImageData(new Uint8ClampedArray(bytes), GRID.width), 0, 0);
     if (!from) return put(to);
 
     let start: number | null = null;
@@ -99,6 +110,33 @@ export function createSmallMap(
       const part = Math.min(1, (now - start) / DISSOLVE);
       put(dissolve(from, to, GRID, part));
       if (part < 1) frame = requestAnimationFrame(next);
+      else hop();
+    };
+    frame = requestAnimationFrame(next);
+  }
+
+  /** The dots of new and moved places hop, one big pixel at a time. */
+  function hop() {
+    const delays = waits(hopping.length);
+    const delayOf = new Map(hopping.map((id, index) => [id, delays[index]]));
+    hopping = [];
+    if (!view || delayOf.size === 0 || prefersStill()) return;
+
+    const from = view;
+    let start: number | null = null;
+    let last = '';
+    const next = (now: number) => {
+      start ??= now;
+      const elapsed = now - start;
+      const isOver = elapsed > Math.max(...delays) + EACH;
+      const heights = stops.map(({ id }) =>
+        hopHeight((elapsed - (delayOf.get(id) ?? Infinity)) / EACH),
+      );
+      // Most frames look the same as the one before, because the pixels are so big.
+      if (isOver) put(picture!);
+      else if (heights.join() !== last) put(pictureOf(from, heights));
+      last = heights.join();
+      if (!isOver) frame = requestAnimationFrame(next);
     };
     frame = requestAnimationFrame(next);
   }
@@ -160,11 +198,16 @@ export function createSmallMap(
   });
 
   return {
-    show(nextStops, nextIsTrail) {
+    show(nextStops, nextIsTrail, newIds) {
       // Compare the places themselves, so redrawing the screen never redraws the map.
       const next = JSON.stringify([nextStops, nextIsTrail]);
       if (next === shown || nextStops.length === 0) return;
       shown = next;
+      const ids = (list: MapStop[]) => list.map(({ id }) => id);
+      const { isOtherDay, arrived, moved } = changesIn(ids(stops), ids(nextStops));
+      const fresh = ids(nextStops).filter((id) => newIds.includes(id) && !hopped.has(id));
+      fresh.forEach((id) => hopped.add(id));
+      hopping = [...new Set(isOtherDay ? fresh : [...fresh, ...arrived, ...moved])];
       stops = nextStops;
       isTrail = nextIsTrail;
       const nextView = viewOf(stops, SMALL_MAP, PADDING, CLOSEST);
