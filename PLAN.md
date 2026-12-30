@@ -143,7 +143,7 @@ The plan is a list, and the map helps from the corner.
 - [x] A day's distance rolls to its new number when you move, add or remove a place, like
       the counter in a car. It takes 0.9 seconds and is red while it rolls. Reduce Motion
       changes the number at once.
-- [ ] Pins land on the full map in visiting order when you change days, 0.8 seconds for
+- [x] Pins land on the full map in visiting order when you change days, 0.8 seconds for
       the whole day, with a little squash as they touch down. They don't when the map
       first opens, because it already unfolds then. Reduce Motion just shows them.
 - [x] Home Screen icon, plus export and import of trips as a backup file.

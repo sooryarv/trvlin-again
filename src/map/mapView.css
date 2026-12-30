@@ -20,32 +20,44 @@
 }
 
 /*
- * Grows with the reader's text size, but never so much that it hides the map.
- * MapLibre moves pins with `transform`, so never set or animate it here.
+ * The part you tap. It grows with the reader's text size, but never so much that it hides
+ * the map. MapLibre moves it with `transform`, so never set or animate that here.
  */
 .stop-pin {
   --size: clamp(32px, 1.9rem, 52px);
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The part you see. `landPins.ts` moves it when a day's pins land. */
+.stop-pin span {
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--size);
-  height: var(--size);
-  padding: 0;
+  width: 100%;
+  height: 100%;
   border: 2px solid var(--paper);
   border-radius: 50%;
   color: var(--on-stamp);
   background: var(--stamp);
   box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
   font: 700 calc(var(--size) / 2) / 1 system-ui, sans-serif;
-  cursor: pointer;
-  -webkit-user-select: none;
-  user-select: none;
 }
 
 /* The chosen pin gets a dark ring and sits on top, so it isn't only told apart by colour. */
 .stop-pin[aria-current] {
   z-index: 1;
+}
+
+.stop-pin[aria-current] span {
   box-shadow:
     0 0 0 3px var(--ink),
     0 1px 6px rgb(0 0 0 / 50%);
@@ -61,6 +73,9 @@
 /* A hollow ring, like the one beside it in the list. It differs by shape, not only colour. */
 .maybe-pin {
   --size: 26px;
+}
+
+.stop-pin.maybe-pin span {
   border: 5px solid var(--ink);
   background: var(--paper);
 }
