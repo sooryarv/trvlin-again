@@ -64,8 +64,7 @@ function play(parts: UnrollParts, was: Places, now: Places) {
 
 /**
  * Unrolls a button into a ticket. The answer opens it, puts the cursor in it, and only then plays
- * the way there. In this order, because Safari scrolls to a field that would be behind its
- * keyboard, and at the end of the movement this one isn't.
+ * the way there. In this order, because an iPhone only brings up its keyboard during the tap.
  */
 export function useUnroll(parts: UnrollParts): (open: () => void, focus: () => void) => void {
   return (open, focus) => {

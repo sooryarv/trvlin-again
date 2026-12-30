@@ -5,6 +5,7 @@ import type { ViewStyle } from 'react-native';
 
 import { MIN_TOUCH, spacing, text, textSize, useColors } from '@/theme';
 
+import { focusStill } from './focusStill';
 import { Cross } from './GroupMark';
 import { Notches } from './Notches';
 import { useUnroll } from './useUnroll';
@@ -44,13 +45,13 @@ export function StartTicket({ isOpen, onOpen, onStart, ticket }: Props) {
   function press() {
     if (!isOpen) {
       // An iPhone only brings up the keyboard during the tap itself, so the field is always here.
-      unroll(onOpen, () => field.current?.focus());
+      unroll(onOpen, () => focusStill(field));
     } else if (name.trim()) {
       field.current?.blur();
       onStart(name.trim());
     } else {
       setProblem('Give the trip a name.');
-      field.current?.focus();
+      focusStill(field);
     }
   }
 

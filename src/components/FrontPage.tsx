@@ -68,6 +68,9 @@ export function FrontPage() {
 
         {/* VoiceOver can still read these while the globe is close. */}
         <View ref={words} style={isOpen && styles.faded}>
+          <Text style={[text.headline, styles.centered, { color: colors.secondaryText }]}>
+            Trvlin Again
+          </Text>
           <PageTitle tab="Trvlin Again" isCentered>
             Plan trips like an expedition
           </PageTitle>
@@ -108,8 +111,13 @@ export function FrontPage() {
 
 const styles = StyleSheet.create({
   stage: { flexGrow: 1 },
-  // The globe hangs from above and ends a little before the words begin.
-  sky: { flexGrow: 1, minHeight: 180, marginBottom: spacing.xl },
+  // The globe hangs from above and ends a little before the words begin. On a phone that's held
+  // sideways it shows less of itself, so the button still fits.
+  sky: {
+    flexGrow: 1,
+    marginBottom: spacing.xl,
+    ...({ minHeight: 'min(180px, 36vh)' } as object),
+  },
   faded: { position: 'absolute', left: 0, right: 0, opacity: 0, pointerEvents: 'none' },
   // Where the open ticket lies. Its lower edge stays above an iPhone's keyboard.
   landing: {

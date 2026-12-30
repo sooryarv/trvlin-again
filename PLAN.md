@@ -150,13 +150,13 @@ The plan is a list, and the map helps from the corner.
       Motion just shows them.
 - [x] Home Screen icon, plus export and import of trips as a backup file.
 - [x] A front page for people without trips, in place of the empty list: a big globe that
-      turns slowly, one sentence that says what this is, "Start a trip", "See an example"
-      and "Open a backup". "Start a trip" unrolls into a blank ticket, while the globe
-      closes in until it fills the screen. Give the ticket a name and it flies to the
-      list, while the globe settles into its compass. With Reduce Motion, the ticket
-      fades in and nothing flies. The example is five made-up trips you can change as you
-      like. A bar says none of it is saved, and leads back to your own. The page also has
-      its own link, `/welcome`, to show it from a phone that already has trips.
+      turns slowly, the app's name, one sentence that says what this is, "Start a trip",
+      "See an example" and "Open a backup". "Start a trip" unrolls into a blank ticket,
+      while the globe closes in until it fills the screen. Give the ticket a name and it
+      flies to the list, while the globe settles into its compass. With Reduce Motion, the
+      ticket fades in and nothing flies. The example is five made-up trips you can change
+      as you like. A bar says none of it is saved, and leads back to your own. The page
+      also has its own link, `/welcome`, to show it from a phone that already has trips.
       *Check: the page doesn't jump when the iPhone's keyboard comes up, and the ticket
       stays above it.*
 - [ ] Try it on a friend who has never seen the app. Hand them the iPhone, ask them to
@@ -398,6 +398,10 @@ The rest:
 - The real walking route and time between two stops on our own map, instead of a straight
   line. Turn-by-turn directions stay in the phone's own maps app. It needs a routing
   service, so find a free one and agree on it first.
+- AI suggestions for a day. Most trip planners have them, so this catches up more than it
+  stands out. Every use costs money, and it needs a server that keeps a secret key.
+  *Decide first* how it goes together with a person who looks at your plan, because "no
+  AI" is what makes that one special.
 - Expenses: who paid for what, on any trip, and a short list of payments that
   settles everyone up. One person can enter everything, so it needs no accounts.
 - Our own place search, for a set of cities. A Python script takes a download of
