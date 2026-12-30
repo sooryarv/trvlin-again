@@ -3,6 +3,7 @@ import { setDayNote } from './days';
 import { newId } from './newId';
 import { addStop } from './stops';
 import { addTrip } from './trips';
+import { NO_TRIPS } from './types';
 import type { DateText, TripData } from './types';
 
 /** A place is its name and location, or only a name. */
@@ -108,8 +109,8 @@ const SAMPLES: Sample[] = [
   },
 ];
 
-/** Adds a few made-up trips to try the app with. */
-export function addSampleTrips(data: TripData, on: DateText): TripData {
+/** A few made-up trips, to show what the app is like with some in it. */
+export function sampleTrips(on: DateText): TripData {
   return SAMPLES.reduce((result, { name, starts, days, notes = [], maybe = [] }) => {
     const tripId = newId();
     const startDate = starts === null ? null : addDays(on, starts);
@@ -129,5 +130,5 @@ export function addSampleTrips(data: TripData, on: DateText): TripData {
         ),
       notes.reduce((sum, note, index) => setDayNote(sum, tripId, index + 1, note), trip),
     );
-  }, data);
+  }, NO_TRIPS);
 }

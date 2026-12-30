@@ -9,6 +9,7 @@ import type { DateText, Trip } from '@/trips';
 
 import { count, dateRange } from './dateRange';
 import { Cross } from './GroupMark';
+import { Notches } from './Notches';
 import { useReduceMotion } from './useReduceMotion';
 import { useTear } from './useTear';
 
@@ -174,26 +175,6 @@ function Stamp({ ref, isHidden }: { ref: ViewRef; isHidden: boolean }) {
   );
 }
 
-type Side = 'left' | 'right' | 'top' | 'bottom';
-
-/** Bites out of the two corners where the parts meet. `over` is the width of the line they cover. */
-function Notches({ side, line, over = 1 }: { side: Side; line: string; over?: number }) {
-  const { background } = useColors();
-  const isRow = side === 'left' || side === 'right';
-  const ends: Side[] = isRow ? ['top', 'bottom'] : ['left', 'right'];
-
-  return ends.map((end) => (
-    <View key={end} style={[styles.notchArea, { [side]: -over, [end]: -1 }]}>
-      <View
-        style={[
-          styles.notch,
-          { [side]: -NOTCH, [end]: -NOTCH, backgroundColor: background, borderColor: line },
-        ]}
-      />
-    </View>
-  ));
-}
-
 /** Small round bites along the edge where the stub used to be. */
 function TornEdge({ below }: { below: boolean }) {
   const { background } = useColors();
@@ -207,7 +188,6 @@ function TornEdge({ below }: { below: boolean }) {
   );
 }
 
-const NOTCH = 8;
 const CORNER = 14;
 
 const styles = StyleSheet.create({
@@ -280,14 +260,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 1,
     textTransform: 'uppercase',
-  },
-  notchArea: { position: 'absolute', width: NOTCH + 2, height: NOTCH + 1, overflow: 'hidden' },
-  notch: {
-    position: 'absolute',
-    width: NOTCH * 2,
-    height: NOTCH * 2,
-    borderWidth: 1,
-    borderRadius: NOTCH,
   },
   torn: { position: 'absolute', gap: 2, overflow: 'hidden' },
   tornBeside: { top: -1, bottom: -1, right: -4 },

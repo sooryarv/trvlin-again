@@ -56,11 +56,16 @@ export function Button({
 }
 
 const styles = StyleSheet.create({
-  button: { minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, justifyContent: 'center' },
+  button: {
+    minWidth: MIN_TOUCH,
+    minHeight: MIN_TOUCH,
+    // Very large words go onto a second line instead of off the screen.
+    maxWidth: '100%',
+    justifyContent: 'center',
+  },
   filled: { paddingHorizontal: spacing.l, paddingVertical: spacing.s, borderRadius: 14 },
   withIcon: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   pressed: { opacity: 0.6 },
   label: { textAlign: 'center' },
-  // Very large words go onto a second line instead of off the screen.
   besideIcon: { flexShrink: 1 },
 });

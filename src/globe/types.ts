@@ -9,7 +9,14 @@ export type GlobePin = {
   longitude: number;
 };
 
+export type BigGlobeProps = {
+  /** Whether it slowly turns by itself. It never does with Reduce Motion. */
+  isTurning: boolean;
+};
+
 export type GlobeProps = {
+  /** Starts turned the way the big globe was, for when that shrinks into this one. */
+  goesOn?: boolean;
   pins: GlobePin[];
   /** The pin to come to rest on. */
   restOn: string | null;

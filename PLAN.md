@@ -50,8 +50,8 @@ needs one extra file, which is copied into `public/` on every install.
 - [x] "New trip" form. Leaving the dates empty makes it a Possible trip.
 - [x] Edit and delete a trip. Shortening it, or removing its dates, moves leftover
       places to Maybe.
-- [x] "Load sample trips" button (each preview link starts empty). The same trips
-      later become test data for the optimizer.
+- [x] "Load sample trips" button (each preview link starts empty). It's now "See an
+      example" on the front page. The same trips later become test data for the optimizer.
 
 ## 4. Trip screen
 The plan is a list, and the map helps from the corner.
@@ -149,12 +149,17 @@ The plan is a list, and the map helps from the corner.
       hop, and a new place's pin lands too. On the small map the dots hop for both. Reduce
       Motion just shows them.
 - [x] Home Screen icon, plus export and import of trips as a backup file.
-- [ ] A front page for people without trips, in place of today's empty list: the globe,
-      one sentence that says what this is, "Start a trip", "See an example" and "Open a
-      backup". It also has its own link, `/welcome`, to show it from a phone that already
-      has trips. We agree on a mock-up first.
-      *Check: someone who has never seen the app knows what it's for and gets to their
-      first trip.*
+- [x] A front page for people without trips, in place of the empty list: a big globe that
+      turns slowly, one sentence that says what this is, "Start a trip", "See an example"
+      and "Open a backup". "Start a trip" unrolls into a blank ticket. Give it a name and
+      the ticket flies to the list, while the globe settles into its compass. Reduce
+      Motion skips the flying. The example is five made-up trips you can change as you
+      like. A bar says none of it is saved, and leads back to your own. The page also has
+      its own link, `/welcome`, to show it from a phone that already has trips.
+      *Check: the ticket stays above the iPhone's keyboard.*
+- [ ] Try it on a friend who has never seen the app. Hand them the iPhone, ask them to
+      plan two days somewhere, and don't help. Write down where they stop or hesitate,
+      and fix that before the README.
 - [ ] README as a short case study: the problem, design choices and screenshots,
       then the data model and what comes next.
 
@@ -230,7 +235,9 @@ without help, close Safari, and find it still there.
 | No quick delete with one long swipe | Places are easy to remove by accident, and Remove is only one more tap | One tap slower than Mail |
 | A pixel treasure map behind the plan, with a trail that draws itself as you scroll | It matches the globe, and scrolling a trip feels like following a trail. Because the map moves with the plan, X's stay in the empty spots | The trail has to find a new way whenever the page changes length, and there's more movement on screen |
 | Try first, sign up later (planned) | Apple says to put off sign-in for as long as possible, and anyone can look around without an account. It also works offline | Two places to keep trips, the phone and online, that have to agree |
-| A front page for newcomers only (planned) | It says what the app is, and nobody with trips has to tap past it | You don't see it on a phone that has trips, so it also gets its own link |
+| A front page for newcomers only | It says what the app is, and nobody with trips has to tap past it | You don't see it on a phone that has trips, so it also gets its own link |
+| "Start a trip" asks for a name and nothing else | You're in your first trip after one word. Dates can come later | One tap more than going straight to the form, and dates wait until you edit the trip |
+| Example trips live in memory only | You can try everything, and none of it can end up between your own trips or in a backup | Reloading the page forgets what you changed in the example |
 | Your home base and countries live in the trip file (planned) | Backups, Undo and saving already cover that file | A backup then holds your home city, and says so |
 | Two welcome questions, not five (planned) | Apple says to keep it short. Only home base and countries change what you see right away | No greeting by name until there are accounts |
 | The route optimizer comes before stays and travel (planned) | It works with the trips we have, and it's the first part that shows data work, with a result to measure | Stays and travel wait longer, and the optimizer gets a second look once a day can include a train |

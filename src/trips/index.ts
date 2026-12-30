@@ -15,7 +15,7 @@ export { DAY_NOTE_LENGTH, dayNote, setDayNote } from './days';
 export { hasLocation, straightLineKm, trailKm } from './distance';
 export { newId } from './newId';
 export { readTripData, TripDataError, writeTripData } from './readTripData';
-export { addSampleTrips } from './sampleTrips';
+export { sampleTrips } from './sampleTrips';
 export {
   addStop,
   findStop,

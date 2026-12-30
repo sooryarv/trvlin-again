@@ -6,7 +6,18 @@
   aspect-ratio: 1;
 }
 
-.globe canvas {
+.big-globe {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  /* Wider than a phone, so it's cut off at the top and on both sides. */
+  width: clamp(480px, min(155vw, 100vh), 900px);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+}
+
+.globe canvas,
+.big-globe canvas {
   display: block;
   image-rendering: pixelated;
   /* Sideways turns the globe. Up and down still scrolls the page. */

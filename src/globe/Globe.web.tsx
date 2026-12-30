@@ -5,13 +5,14 @@ import type { CSSProperties } from 'react';
 
 import { useColors } from '@/theme';
 
+import { lastBigView } from './createBigGlobe';
 import { createGlobe } from './createGlobe';
 import type { GlobeHandle, Label } from './createGlobe';
 import { placeName } from './placeName';
 import type { GlobeProps } from './types';
 
 /** A small pixel-art globe with a pin for each trip. */
-export function Globe({ pins, restOn, onOpen }: GlobeProps) {
+export function Globe({ pins, restOn, onOpen, goesOn = false }: GlobeProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const globe = useRef<GlobeHandle>(null);
   const tag = useRef<HTMLButtonElement>(null);
@@ -21,7 +22,11 @@ export function Globe({ pins, restOn, onOpen }: GlobeProps) {
   const colors = useColors();
 
   // Reads the newest colours without starting the globe again when they change.
-  const opening = useEffectEvent(() => ({ colors, onLabel: setLabel }));
+  const opening = useEffectEvent(() => ({
+    colors,
+    from: goesOn ? lastBigView() : null,
+    onLabel: setLabel,
+  }));
 
   useEffect(() => {
     if (!canvas.current) return;
