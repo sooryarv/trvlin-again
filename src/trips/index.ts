@@ -6,6 +6,7 @@ export {
   groupOf,
   groupTrips,
   isDate,
+  isMonth,
   today,
   TRIP_GROUPS,
   withStart,
@@ -14,7 +15,14 @@ export type { Dates, TripGroup } from './dates';
 export { DAY_NOTE_LENGTH, dayNote, setDayNote } from './days';
 export { hasLocation, straightLineKm, trailKm } from './distance';
 export { newId } from './newId';
-export { inUnit, setCountry, setDistances, setHome } from './profile';
+export {
+  addCountry,
+  inUnit,
+  removeCountry,
+  setDistances,
+  setHome,
+  setLastVisit,
+} from './profile';
 export { readTripData, TripDataError, writeTripData } from './readTripData';
 export { sampleTrips } from './sampleTrips';
 export {

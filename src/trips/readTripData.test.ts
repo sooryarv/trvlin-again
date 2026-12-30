@@ -67,7 +67,9 @@ test.each<[string, (file: any) => void]>([
   ['a home that is nowhere', (file) => (file.profile.home.latitude = null)],
   ['a country by its name', (file) => (file.countries[0].code = 'Canada')],
   ['a country on no list', (file) => delete file.countries[0].list],
-  ['a country on both lists', (file) => (file.countries[1].code = 'NO')],
+  ['a country twice on one list', (file) => file.countries.push(file.countries[0])],
+  ['a last visit that isn’t a month', (file) => (file.countries[0].lastVisit = 'July')],
+  ['a last visit to a wish', (file) => (file.countries.at(-1).lastVisit = '2019')],
   ['a trip that is just text', (file) => (file.trips[0] = 'Lisbon')],
 ])('refuses %s', (_, change) => {
   expect(() => readTripData(changed(change))).toThrow(TripDataError);

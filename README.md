@@ -55,8 +55,8 @@ only the last change can be undone.
 
 **Never colour alone.** A trip that's happening now is a red target, an upcoming one a teal
 dot, a possible one a dashed ring and a past one an X. Countries you've been to have a line
-around them, and the ones on your wishlist are dotted. You can tell them all apart without
-seeing the colours.
+around them, and the ones on your wishlist are dotted. One you'd go back to has both. You can
+tell them all apart without seeing the colours.
 
 ## What changed after trying it on an iPhone
 
@@ -103,7 +103,8 @@ erDiagram
     }
     COUNTRIES {
         text code PK "like PT"
-        text list "visited or wishlist"
+        text list PK "visited or wishlist, and both if you'd go back"
+        text lastVisit "a month or only a year, can be empty"
     }
     DAYS {
         text tripId FK

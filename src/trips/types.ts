@@ -48,11 +48,13 @@ export type Profile = {
 /** Where you've been, or where you'd like to go. */
 export type CountryList = 'visited' | 'wishlist';
 
-/** A country on one of your lists. It's never on both. */
+/** A country on one of your lists. One you'd go back to has a row on each. */
 export type Country = {
   /** Two capital letters, like "PT". They're the same in every language (ISO 3166-1). */
   code: string;
   list: CountryList;
+  /** `YYYY-MM`, or only `YYYY`. Empty if you haven't said, and always on the wishlist. */
+  lastVisit: string | null;
 };
 
 /** Everything we save. `docs/trip-format.md` describes it for other programs. */

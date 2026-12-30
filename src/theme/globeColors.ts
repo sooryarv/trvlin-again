@@ -15,6 +15,8 @@ export type GlobeColors = {
   visited: Tones;
   visitedEdge: string;
   visitedLine: string;
+  /** The dots on a country you'd go back to. */
+  goBack: string;
   /** The dots and dashes on a country you'd like to see. */
   wishlist: string;
 };
@@ -28,6 +30,7 @@ export const lightGlobeColors: GlobeColors = {
   visited: ['#A9BD6B', '#93AB58', '#7D9648'],
   visitedEdge: '#667F38',
   visitedLine: '#839C4C',
+  goBack: '#F6E1AE',
   wishlist: '#6B8638',
 };
 
@@ -40,5 +43,6 @@ export const darkGlobeColors: GlobeColors = {
   visited: ['#7F9850', '#64803F', '#4B642F'],
   visitedEdge: '#A5BF72',
   visitedLine: '#93AD63',
+  goBack: '#E3CFA6',
   wishlist: '#9DB968',
 };

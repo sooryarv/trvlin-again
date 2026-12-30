@@ -5,6 +5,7 @@ import {
   groupOf,
   groupTrips,
   isDate,
+  isMonth,
   today,
   withStart,
 } from './dates';
@@ -18,6 +19,11 @@ test('only real dates written as YYYY-MM-DD count', () => {
   for (const wrong of ['2027-02-29', '2027-02-30', '2027-13-01', '2027-5-1', '12 May', '', null]) {
     expect(isDate(wrong)).toBe(false);
   }
+});
+
+test('a month needs its year, and a year is enough by itself', () => {
+  expect(['2019-07', '2019'].every(isMonth)).toBe(true);
+  expect(['2019-13', '2019-7', '07', '2019-07-01', '', null].some(isMonth)).toBe(false);
 });
 
 test('today is the date on the reader’s own clock, even just before and after midnight', () => {

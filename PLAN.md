@@ -186,14 +186,17 @@ account. Each task comes onto this list when we start on it.
       *Check: the house drops where you live, and one Undo takes back all of it.*
 - [x] The countries you've been to and the ones you'd like to see, in Settings: by continent,
       with a field that finds one as you type. The globe turns to a country you tick and
-      colours it in: green with a line around it if you've been, dotted if you'd like to go.
+      colours it in: green with a line around it if you've been, dotted if you'd like to go,
+      and green with dots if you've been and you'd go back. You can say when you were last
+      there: a month and a year, or only the year.
       A line under the globe on the trip list says how many, and leads to the lists.
       *Check: small countries like Malta show up too, and the globe still spins smoothly.*
 
 ## The data, in one picture
     Profile  kilometres or miles (empty = go by the phone),
              home: a city's name, latitude, longitude (all empty = not set)
-    Country  two-letter code, been there or on the wishlist
+    Country  two-letter code, been there or on the wishlist (you'd go back = both),
+             last visit: a year and a month, or only a year (can be empty)
     Trip     id, name, start date, end date (both empty = Possible),
              whether its ticket moment has played
     Stop     id, trip id, name, latitude, longitude (both empty = name only),
@@ -267,7 +270,8 @@ account. Each task comes onto this list when we start on it.
 | "Delete everything" has Undo instead of a question | It works like deleting one trip, and nobody has to stop at a warning | Undo is there until your next tap. After that, only a backup brings trips back |
 | Home is a city, never an address | It's enough for a house on a globe, and the file never holds where you live | If your village isn't on the map, you pick the nearest town |
 | Between trips, the globe rests on home instead of on the next trip | It shows where you are: on a trip, or at home | The next trip can be round the back. It's still in the list and one flick away |
-| A country is on one list at a time | Two answers can't disagree, and once you've been somewhere it's no longer a wish | You can't say that you'd like to go back |
+| A country can be on both lists, as two rows | You've been, and you'd go back. Each row says one thing, so neither list has to know about the other | Going somewhere doesn't end the wish by itself. It turns into "I'd go back", and one tap takes it off |
+| The last visit is a month and a year, or only a year | That's what people remember years later, and "2019" beats nothing | One date for each country, not a row for every visit |
 | Disputed borders the way the UN draws them | One rule from outside, instead of us deciding each case. The list is the UN's members and observers, plus Kosovo and Taiwan | Not everyone will agree with every line. Greenland counts as Denmark, and Hong Kong as China |
 | The shapes of countries load once you have a country on a list | 24 KB that a new visitor never waits for | The colours come a moment after the globe |
 | Countries too small for our pixels get a mark | About sixty of them would show as three dots or none, and that's no fun if you've been there | The mark is bigger than the country, and it has no shape |

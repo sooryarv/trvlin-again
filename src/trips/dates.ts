@@ -13,6 +13,10 @@ export function isDate(text: unknown): text is DateText {
   return !Number.isNaN(days) && fromDays(days) === text;
 }
 
+/** Whether this is a month written as `YYYY-MM`, or only a year. */
+export const isMonth = (text: unknown): text is string =>
+  typeof text === 'string' && /^\d{4}(-(0[1-9]|1[0-2]))?$/.test(text);
+
 /** Today where the reader is, not in London. */
 export function today(now = new Date()): DateText {
   const two = (value: number) => String(value).padStart(2, '0');

@@ -1,7 +1,13 @@
 import { addStop, findStop, firstPinned, moveStop, pinStop, removeStop, renameStop, stopsOn } from './stops';
 import { dayNote, setDayNote } from './days';
 import { addTrip, deleteTrip, editTrip, mergeTrips } from './trips';
-import { setCountry, setDistances, setHome } from './profile';
+import {
+  addCountry,
+  removeCountry,
+  setDistances,
+  setHome,
+  setLastVisit,
+} from './profile';
 import { readTripData, writeTripData } from './readTripData';
 import { NO_TRIPS } from './types';
 import type { TripData } from './types';
@@ -177,15 +183,22 @@ test('a backup fills in your home, but never moves you', () => {
   expect(after(at('Porto'), sample())).toBe('Porto');
 });
 
-test('a backup adds its countries, and having been somewhere beats wanting to go', () => {
+test('a backup adds its countries, but an old wish never comes back for one you’ve listed', () => {
   const lists = (visited: string, wishlist: string) => {
-    const all = visited.split(' ').reduce((data, code) => setCountry(data, code, 'visited'), sample());
-    return wishlist.split(' ').reduce((data, code) => setCountry(data, code, 'wishlist'), all);
+    const all = visited.split(' ').reduce((data, code) => addCountry(data, code, 'visited'), sample());
+    return wishlist.split(' ').reduce((data, code) => addCountry(data, code, 'wishlist'), all);
   };
-  const { countries } = mergeTrips(lists('CA PT', 'JP NO'), lists('JP IT', 'PT PE'));
+  const { countries } = mergeTrips(lists('CA PT', 'JP NO'), lists('JP IT', 'PT PE IT'));
   const on = (which: string) => countries.filter(({ list }) => list === which).map(({ code }) => code);
   expect(on('visited')).toEqual(['CA', 'PT', 'JP', 'IT']);
-  expect(on('wishlist')).toEqual(['NO', 'PE']);
+  expect(on('wishlist')).toEqual(['JP', 'NO', 'PE', 'IT']);
+});
+
+test('a backup fills in when you were last somewhere, but never changes what you said', () => {
+  const at = (when: string | null) => setLastVisit(addCountry(sample(), 'PT', 'visited'), 'PT', when);
+  const after = (data: TripData, backup: TripData) => mergeTrips(data, backup).countries[0].lastVisit;
+  expect(after(at(null), at('2019-07'))).toBe('2019-07');
+  expect(after(at('2024'), at('2019-07'))).toBe('2024');
 });
 
 test('a place that has moved to another trip’s ID is refused, not doubled', () => {
@@ -203,7 +216,8 @@ test('no rule changes the data it was given, so undo can go back to it', () => {
   removeStop(data, 'castle');
   editTrip(data, 'lisbon', { startDate: null, endDate: null }, ON);
   deleteTrip(data, 'lisbon');
-  setCountry(data, 'PT', 'visited');
+  setLastVisit(addCountry(data, 'PT', 'visited'), 'PT', '2019');
+  removeCountry(data, 'PT', 'visited');
   expect(JSON.stringify(data)).toBe(before);
 });
 

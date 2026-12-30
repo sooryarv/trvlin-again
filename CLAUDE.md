@@ -52,8 +52,8 @@ A lint rule enforces this, so storage or maps can be swapped in one folder.
 - A trip's dates and a place's location can both be empty. Work out Now, Upcoming,
   Possible and Past from the dates; never save them.
 - Say "straight line" wherever we show a distance that isn't a real route.
-- Home is a city, never an address. A country is on one list at a time: been there, or
-  wishlist. Disputed borders follow the UN.
+- Home is a city, never an address. A country can be on both lists: been there, and on the
+  wishlist because you'd go back. Disputed borders follow the UN.
 - Work distances out in kilometres. `useDistances` says whether to show them in miles.
 - Never silently delete a place. If its day disappears, move it to Maybe.
 - Search runs when the user submits, not on every keystroke, and at most once a
@@ -90,7 +90,7 @@ If they clash, the HIG wins.
   shape: Now is a red target, Upcoming a teal dot, Possible a dashed ochre ring,
   Past an ink X.
 - On the globe, markers are trips, the house is home, and colours are countries: green with
-  a line around it for been there, dotted for the wishlist.
+  a line around it for been there, dotted for the wishlist, green with dots for both.
 - Trip cards are travel passes. Show only real details (no made-up seats or
   barcodes), and don't assume a plane.
 

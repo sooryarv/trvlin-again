@@ -28,3 +28,9 @@ export function weekday(date: DateText): string {
 export function count(amount: number, thing: string): string {
   return `${amount} ${thing}${amount === 1 ? '' : 's'}`;
 }
+
+/** A month on its own, "July 2019", or only its year. */
+export function monthYear(month: string): string {
+  const [year, number] = month.split('-');
+  return number ? `${MONTHS[Number(number) - 1]} ${year}` : year;
+}

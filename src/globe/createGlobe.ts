@@ -1,7 +1,7 @@
 import type { Borders } from '@/countries';
 import { PIXEL } from '@/theme';
 import type { Colors } from '@/theme';
-import type { Country } from '@/trips';
+import type { Country, CountryList } from '@/trips';
 
 import { drawGlobe, MARGIN } from './drawGlobe';
 import type { PlacedPin } from './drawGlobe';
@@ -76,11 +76,13 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
   let { colors } = options;
   let view = options.from ?? START;
   let { pins, countries, restOn }: Shown = { pins: [], countries: [], restOn: null };
+  /** Each country once, with the lists it's on. */
+  let listed: [code: string, lists: Set<CountryList>][] = [];
   let borders: Borders | null = null;
   let placed: PlacedPin[] = [];
   let chosenId: string | null = null;
   let shown = '';
-  /** What has just changed: a pin that became an X, the house, or countries you added. */
+  /** What has just changed: a pin that became an X, the house, or what you added to a list. */
   let news: { since: number; endedId?: string; hasMoved: boolean; added: string[] } | null = null;
   let frame = 0;
 
@@ -100,9 +102,11 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
     placed = drawGlobe(brush!, mask!, {
       view,
       pins,
-      countries: countries.flatMap(({ code, list }) => {
+      countries: listed.flatMap(([code, lists]) => {
         const border = borders?.[code];
-        return border ? { ...border, list, part: news?.added.includes(code) ? partOf(FILL) : 1 } : [];
+        const amount = (list: CountryList) =>
+          !lists.has(list) ? 0 : news?.added.includes(`${list} ${code}`) ? partOf(FILL) : 1;
+        return border ? { ...border, visited: amount('visited'), wishlist: amount('wishlist') } : [];
       }),
       chosenId,
       homeLift: news?.hasMoved ? liftAt(partOf(DROP)) : 0,
@@ -295,6 +299,11 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
       shown = text;
       const before = { pins, countries };
       ({ pins, countries, restOn } = next);
+      const codes = [...new Set(countries.map(({ code }) => code))];
+      listed = codes.map((code) => {
+        const lists = countries.filter((country) => country.code === code).map(({ list }) => list);
+        return [code, new Set(lists)];
+      });
       if (!pins.some(({ id }) => id === chosenId)) chosenId = null;
 
       news = null;
@@ -312,7 +321,7 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
             (old?.latitude !== home.latitude || old.longitude !== home.longitude),
           added: countries
             .filter(({ code, list }) => !before.countries.some((c) => c.code === code && c.list === list))
-            .map(({ code }) => code),
+            .map(({ code, list }) => `${list} ${code}`),
         };
       }
       const goesOn = hasJustOpened && options.from !== null;

@@ -3,12 +3,15 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { BackLink } from '@/components/BackLink';
 import { Button } from '@/components/Button';
-import { ContinentRow, CountryRow } from '@/components/CountryRows';
+import { ContinentRow, CountryRow, TickLine } from '@/components/CountryRows';
 import { countCountries, globeWords } from '@/components/countryWords';
+import { monthYear } from '@/components/dateRange';
+import { MonthField } from '@/components/MonthField';
 import { PageTitle } from '@/components/PageTitle';
 import { Screen } from '@/components/Screen';
 import { SearchField } from '@/components/SearchField';
 import { Segments } from '@/components/Segments';
+import { useToday } from '@/components/useToday';
 import { useWayBack } from '@/components/useWayBack';
 import { CONTINENTS, COUNTRIES, findCountries } from '@/countries';
 import type { Continent, Nation } from '@/countries';
@@ -16,47 +19,90 @@ import { Globe } from '@/globe';
 import { paperMarks } from '@/paper';
 import { changeTrips, useTrips } from '@/storage';
 import { spacing, text, useColors } from '@/theme';
-import { setCountry } from '@/trips';
+import { addCountry, removeCountry, setLastVisit } from '@/trips';
 import type { CountryList } from '@/trips';
+
+/** For a country that's on both lists. */
+const GO_BACK = 'I’d go back';
 
 /** Where you've been and where you'd like to go. The globe colours in each country you tick. */
 export default function CountriesScreen() {
   const back = useWayBack();
   const colors = useColors();
+  const today = useToday();
   const { profile, countries } = useTrips().data;
   const { home } = profile;
   const [list, setList] = useState<CountryList>('visited');
   const [typed, setTyped] = useState('');
   const [open, setOpen] = useState<Continent[]>([]);
+  /** The country that shows when you were there. */
+  const [openCountry, setOpenCountry] = useState<string | null>(null);
   /** The last country you ticked. The globe turns to it. */
   const [latest, setLatest] = useState<string | null>(null);
 
   const { visited, wishlist } = countCountries(countries);
-  const listOf = (code: string) => countries.find((country) => country.code === code)?.list;
+  const find = (code: string, on: CountryList) =>
+    countries.find((country) => country.code === code && country.list === on);
+  const isOn = (code: string, on: CountryList) => find(code, on) !== undefined;
+  const lastVisit = (code: string) => find(code, 'visited')?.lastVisit ?? null;
   const isVisited = list === 'visited';
   const newest = latest ?? (home ? null : countries.at(-1)?.code);
 
   function toggle({ code, name }: Nation) {
-    const before = listOf(code);
-    if (before === list) return void changeTrips((data) => setCountry(data, code, null));
-    setLatest(code);
-    // Been there now, so it's no longer a wish. That's worth saying, and undoing.
-    const news = before === 'wishlist' ? `${name} is no longer on your wishlist` : null;
-    void changeTrips((data) => setCountry(data, code, list), news);
+    if (!isOn(code, list)) {
+      setLatest(code);
+      return void changeTrips((data) => addCountry(data, code, list));
+    }
+    setOpenCountry(null);
+    // Only a month you filled in is more than a tap to put back.
+    const news = isVisited && lastVisit(code) ? `${name} is off your list` : null;
+    void changeTrips((data) => removeCountry(data, code, list), news);
+  }
+
+  /** You've been, and you'd go back. That puts it on the wishlist too. */
+  function toggleGoBack(code: string) {
+    const change = isOn(code, 'wishlist') ? removeCountry : addCountry;
+    void changeTrips((data) => change(data, code, 'wishlist'));
   }
 
   const row = (nation: Nation) => {
-    const on = listOf(nation.code);
-    const note = on && on !== list ? (isVisited ? 'On your wishlist' : 'Been there') : undefined;
+    const { code, name } = nation;
+    const [hasBeen, isWished] = [isOn(code, 'visited'), isOn(code, 'wishlist')];
+    const goBack = hasBeen && isWished && GO_BACK;
+    if (!isVisited || !hasBeen) {
+      const note = goBack || (hasBeen ? 'Been there' : isWished && isVisited && 'On your wishlist');
+      return (
+        <CountryRow
+          key={code}
+          name={name}
+          isOn={isOn(code, list)}
+          note={note || undefined}
+          onPress={() => toggle(nation)}
+        />
+      );
+    }
+    const last = lastVisit(code);
     return (
       <CountryRow
-        key={nation.code}
-        name={nation.name}
-        isOn={on === list}
-        note={note}
-        // Somewhere you've been can't go back to being a wish by accident.
-        onPress={!isVisited && on === 'visited' ? undefined : () => toggle(nation)}
-      />
+        key={code}
+        name={name}
+        isOn
+        note={[last ? monthYear(last) : 'Add when', goBack].filter(Boolean).join(' · ')}
+        isAsking={!last}
+        onPress={() => toggle(nation)}
+        isOpen={openCountry === code}
+        onOpen={() => setOpenCountry(openCountry === code ? null : code)}
+      >
+        <Text style={[text.footnote, styles.ask, { color: colors.secondaryText }]}>
+          When were you last there?
+        </Text>
+        <MonthField
+          value={last}
+          today={today}
+          onChange={(next) => void changeTrips((data) => setLastVisit(data, code, next))}
+        />
+        <TickLine label={GO_BACK} isOn={isWished} onPress={() => toggleGoBack(code)} />
+      </CountryRow>
     );
   };
 
@@ -92,7 +138,10 @@ export default function CountriesScreen() {
       >
         {typed.trim() ? (
           <>
-            <Text role="status" style={[text.footnote, styles.status, { color: colors.secondaryText }]}>
+            <Text
+              role="status"
+              style={[text.footnote, styles.status, { color: colors.secondaryText }]}
+            >
               {found.length === 0 && `No country starts with “${typed.trim()}”.`}
             </Text>
             {found.map(row)}
@@ -100,7 +149,7 @@ export default function CountriesScreen() {
         ) : (
           CONTINENTS.map((name) => {
             const all = COUNTRIES.filter(({ continent }) => continent === name);
-            const chosen = all.filter(({ code }) => listOf(code) === list);
+            const chosen = all.filter(({ code }) => isOn(code, list));
             const isOpen = open.includes(name);
             return (
               <View key={name}>
@@ -128,4 +177,5 @@ const styles = StyleSheet.create({
   search: { flexDirection: 'row', alignItems: 'center', gap: spacing.m, marginVertical: spacing.m },
   card: { borderWidth: 1, borderRadius: 14, overflow: 'hidden' },
   status: { paddingHorizontal: spacing.m },
+  ask: { marginBottom: spacing.xs },
 });

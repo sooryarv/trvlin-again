@@ -6,7 +6,7 @@ the shape of a database table, and the profile that of a table with one row per 
 
 See [`example.json`](../src/trips/example.json) for a small, complete file: a trip with
 dates, an idea without them, a place with a location, one that's only a name, a day
-with a note, a home, and a country on each list.
+with a note, a home, and countries on each list and on both.
 
 ## Profile
 What's about you, and not about one of your trips.
@@ -21,8 +21,9 @@ Only countries you've put on a list have a row, in the order you added them.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `code` | text | Two capital letters, like `PT` ([ISO 3166-1](https://www.iso.org/iso-3166-country-codes.html)). One row per code at most. A code the app doesn't know is kept, and not counted or shown |
-| `list` | `visited` or `wishlist` | You've been there, or you'd like to go. Never both |
+| `code` | text | Two capital letters, like `PT` ([ISO 3166-1](https://www.iso.org/iso-3166-country-codes.html)). One row per list at most. A code the app doesn't know is kept, and not counted or shown |
+| `list` | `visited` or `wishlist` | You've been there, or you'd like to go. A country you'd go back to has a row for each |
+| `lastVisit` | text or empty | When you were last there: `YYYY-MM`, or only `YYYY` if you don't know the month. Always empty on the wishlist. A file may leave it out |
 
 ## Trips
 | Field | Type | Meaning |
@@ -56,9 +57,10 @@ Only days with a note have a row, so a trip without notes has none.
   turned into miles to show them. No distance is ever saved.
 - **A backup never changes what you chose.** Opening one only fills in what's still empty
   in your profile. It adds its countries to yours, and if one of the two says you've been
-  somewhere, you have.
+  somewhere, you have. Its wishes only count for countries you haven't listed at all,
+  because you may have been there since.
 - **A trip doesn't say which country it's in,** and the countries don't say which trip they
-  came from. You choose them yourself.
+  came from. You choose them yourself, and `lastVisit` is for trips that were never in here.
 - **Days are numbers, not dates.** Moving a trip by a week doesn't touch its places.
 - **No place is lost.** If its day disappears, it goes to the end of Maybe.
 - **Notes stay with their day number.** If the trip gets shorter, the note is kept out of

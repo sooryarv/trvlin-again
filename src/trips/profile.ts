@@ -1,4 +1,4 @@
-import type { CountryList, Distances, Home, TripData } from './types';
+import type { Country, CountryList, Distances, Home, TripData } from './types';
 
 const KM_PER_MILE = 1.609344;
 
@@ -12,13 +12,26 @@ export function setHome(data: TripData, home: Home | null): TripData {
   return { ...data, profile: { ...data.profile, home } };
 }
 
-/**
- * Puts a country on one of your lists, or takes it off both. It's only ever on one: once
- * you've been somewhere, it's no longer a wish.
- */
-export function setCountry(data: TripData, code: string, list: CountryList | null): TripData {
-  const others = data.countries.filter((country) => country.code !== code);
-  return { ...data, countries: list ? [...others, { code, list }] : others };
+const isOn = (country: Country, code: string, list: CountryList) =>
+  country.code === code && country.list === list;
+
+/** Puts a country on one of your lists. It can be on both: you've been, and you'd go back. */
+export function addCountry(data: TripData, code: string, list: CountryList): TripData {
+  if (data.countries.some((country) => isOn(country, code, list))) return data;
+  return { ...data, countries: [...data.countries, { code, list, lastVisit: null }] };
+}
+
+/** Takes a country off one of your lists. The other one stays as it is. */
+export function removeCountry(data: TripData, code: string, list: CountryList): TripData {
+  return { ...data, countries: data.countries.filter((country) => !isOn(country, code, list)) };
+}
+
+/** Says when you were last in a country: a month, only a year, or null to leave it open. */
+export function setLastVisit(data: TripData, code: string, lastVisit: string | null): TripData {
+  const countries = data.countries.map((country) =>
+    isOn(country, code, 'visited') ? { ...country, lastVisit } : country,
+  );
+  return { ...data, countries };
 }
 
 /** Distances are always worked out in kilometres, and only turned into miles to show them. */

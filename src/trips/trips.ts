@@ -63,14 +63,20 @@ export function mergeTrips(data: TripData, backup: TripData): TripData {
   };
 }
 
-/** Every country on either side. If only one of them says you've been there, you have. */
+/**
+ * Every country on either side. If only one of them says you've been there, you have. A wish
+ * in the backup only counts for a country you haven't listed, because you may have been since.
+ */
 function mergeCountries(mine: Country[], backup: Country[]): Country[] {
-  const been = new Set(
-    [...mine, ...backup].filter(({ list }) => list === 'visited').map(({ code }) => code),
-  );
-  return [...mine, ...backup.filter(({ code }) => !mine.some((other) => other.code === code))].map(
-    ({ code, list }) => ({ code, list: been.has(code) ? 'visited' : list }),
-  );
+  const same = (one: Country) => (other: Country) =>
+    other.code === one.code && (other.list === one.list || one.list === 'wishlist');
+  return [
+    ...mine.map((country) => {
+      const saved = country.list === 'visited' && backup.find(same(country));
+      return saved ? { ...country, lastVisit: country.lastVisit ?? saved.lastVisit } : country;
+    }),
+    ...backup.filter((country) => !mine.some(same(country))),
+  ];
 }
 
 /** Places on days the trip no longer has, in the order they were planned. */

@@ -5,10 +5,10 @@ import type { CountryList } from '@/trips';
 import { faceViewer, wrapAround } from './sphere';
 import type { GlobeView, Vector } from './sphere';
 
-/** A country on one of your lists, and how much of it is coloured in, from 0 to 1. */
-export type ChosenCountry = Border & { list: CountryList; part: number };
+/** A country, and how much of each list's look it has: 0 is not on that list, 1 is all of it. */
+export type ChosenCountry = Border & Record<CountryList, number>;
 
-/** What `findChosen` says about a pixel. One on the line between two countries has both. */
+/** What `findChosen` says about a pixel. It can be any of these together. */
 export const VISITED = 1;
 export const WISHLIST = 2;
 export const LINE = 4;
@@ -26,6 +26,12 @@ function pointsOf(shape: number[]): Vector[] {
   wrapped.set(shape, points);
   return points;
 }
+
+const isPartly = (part: number) => part > 0 && part < 1;
+
+/** Red is where you've been, green is where you'd like to go, and yellow is both. */
+const inkFor = (isVisited: boolean, isWished: boolean) =>
+  isVisited ? (isWished ? '#ff0' : '#f00') : '#0f0';
 
 /** The part of a country we can see, or null when it's round the back. */
 function outline(shapes: number[][], view: GlobeView, middle: number, radius: number) {
@@ -48,8 +54,8 @@ function outline(shapes: number[][], view: GlobeView, middle: number, radius: nu
 }
 
 /**
- * Fills in your countries on a hidden canvas, then answers which list a pixel is on: red is
- * where you've been, green is where you'd like to go, and blue is the line around each.
+ * Fills in your countries on a hidden canvas, then answers which lists a pixel is on. The line
+ * around each country is blue.
  */
 export function findChosen(
   mask: CanvasRenderingContext2D,
@@ -58,45 +64,49 @@ export function findChosen(
   countries: ChosenCountry[],
 ): (x: number, y: number) => number {
   const size = mask.canvas.width;
-  const seen = countries.flatMap((country) => {
-    const path = outline(country.shapes, view, size / 2, radius);
-    return path ? [{ path, ...country }] : [];
+  const seen = countries.flatMap(({ shapes, visited, wishlist }) => {
+    const path = visited || wishlist ? outline(shapes, view, size / 2, radius) : null;
+    return path ? [{ path, visited, wishlist }] : [];
   });
 
-  /** Paints on an empty canvas. The answer tells whether a pixel has most of one colour. */
+  /** Paints on an empty canvas. The answer says which colours a pixel has most of. */
   const read = (paint: () => void) => {
     mask.clearRect(0, 0, size, size);
     paint();
     const { data } = mask.getImageData(0, 0, size, size);
-    return (color: 0 | 1 | 2, x: number, y: number) => {
+    return (x: number, y: number) => {
       const at = (y * size + x) * 4;
-      return data[at + color] * data[at + 3] > HALF;
+      const has = (color: 0 | 1 | 2) => data[at + color] * data[at + 3] > HALF;
+      return (has(0) ? VISITED : 0) + (has(1) ? WISHLIST : 0) + (has(2) ? LINE : 0);
     };
   };
 
   mask.globalCompositeOperation = 'lighter';
   mask.strokeStyle = '#00f';
   mask.lineWidth = 0.9;
-  const has = read(() => {
-    for (const { path, list } of seen) {
-      mask.fillStyle = list === 'visited' ? '#f00' : '#0f0';
+  const allOf = read(() => {
+    for (const { path, visited, wishlist } of seen) {
+      mask.fillStyle = inkFor(visited > 0, wishlist > 0);
       mask.fill(path, 'evenodd');
       mask.stroke(path);
     }
   });
-  // A country you've just added fills in pixel by pixel. They all started together.
-  const added = seen.filter(({ part }) => part < 1);
-  const isAdded =
+  // What you've just added fills in pixel by pixel. All of it started together.
+  const added = seen.filter(({ visited, wishlist }) => isPartly(visited) || isPartly(wishlist));
+  const part = added.flatMap(({ visited, wishlist }) => [visited, wishlist]).find(isPartly) ?? 1;
+  const newOf =
     added.length > 0 &&
     read(() => {
-      mask.fillStyle = '#f00';
-      for (const { path } of added) mask.fill(path, 'evenodd');
+      for (const { path, visited, wishlist } of added) {
+        mask.fillStyle = inkFor(isPartly(visited), isPartly(wishlist));
+        mask.fill(path, 'evenodd');
+      }
     });
   mask.globalCompositeOperation = 'source-over';
 
   return (x, y) => {
-    const list = has(0, x, y) ? VISITED : has(1, x, y) ? WISHLIST : 0;
-    if (!list || (isAdded && isAdded(0, x, y) && ditherAt(x, y) >= added[0].part)) return 0;
-    return has(2, x, y) ? list + LINE : list;
+    const all = allOf(x, y);
+    const chosen = newOf && all && ditherAt(x, y) >= part ? all & ~newOf(x, y) : all;
+    return chosen & (VISITED | WISHLIST) ? chosen : 0;
   };
 }

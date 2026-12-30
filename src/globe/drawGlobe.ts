@@ -111,10 +111,10 @@ export function drawGlobe(
   const isLand = findLand(mask, view, middle, radius);
   const chosenAt = countries.length > 0 ? findChosen(mask, view, radius, countries) : null;
   paintBall(canvas, isLand, chosenAt, radius, colors);
-  for (const { at, shapes, list, part } of countries) {
+  for (const { at, shapes, visited, wishlist } of countries) {
     const spot = faceViewer(toVector(...at), view);
-    if (shapes.length === 0 && spot[2] > EDGE && part > 0.5) {
-      markSmall(canvas, place(spot), list === 'visited', colors);
+    if (shapes.length === 0 && spot[2] > EDGE && Math.max(visited, wishlist) > 0.5) {
+      markSmall(canvas, place(spot), visited > 0.5, wishlist > 0.5, colors);
     }
   }
 
@@ -177,16 +177,21 @@ function markSmall(
   canvas: CanvasRenderingContext2D,
   spot: Dot,
   isVisited: boolean,
+  isWished: boolean,
   { globe }: Colors,
 ) {
   const [x, y] = spot.map(Math.floor);
   canvas.fillStyle = isVisited ? globe.visitedEdge : globe.wishlist;
   canvas.fillRect(x - 1, y - 1, 3, 3);
-  canvas.fillStyle = isVisited ? globe.visited[0] : globe.land[0];
-  canvas.fillRect(x, y, 1, 1);
-  if (!isVisited) return;
-  canvas.fillRect(x - 1, y, 3, 1);
-  canvas.fillRect(x, y - 1, 1, 3);
+  if (isVisited) {
+    canvas.fillStyle = globe.visited[0];
+    canvas.fillRect(x - 1, y, 3, 1);
+    canvas.fillRect(x, y - 1, 1, 3);
+  }
+  if (isWished) {
+    canvas.fillStyle = isVisited ? globe.goBack : globe.land[0];
+    canvas.fillRect(x, y, 1, 1);
+  }
 }
 
 type Test = (x: number, y: number) => boolean;
@@ -288,9 +293,13 @@ function paintBall(
   const [sea, land] = [globe.sea.map(toPixel), globe.land.map(toPixel)];
   const [foam, cliff, rim] = [globe.foam, globe.cliff, globe.rim].map(toPixel);
   const visited = globe.visited.map(toPixel);
-  const [edge, line, dots] = [globe.visitedEdge, globe.visitedLine, globe.wishlist].map(toPixel);
+  const { visitedEdge, visitedLine, goBack, wishlist } = globe;
+  const [edge, line, back, dots] = [visitedEdge, visitedLine, goBack, wishlist].map(toPixel);
 
-  /** Land you've been to is green with a line around it. Where you'd like to go has dots and dashes. */
+  /**
+   * Land you've been to is green with a line around it. Where you'd like to go has dots and
+   * dashes. Where you'd go back to is green with dots.
+   */
   const colorOfLand = (x: number, y: number, shade: number) => {
     const isCliff = !isLand(x, y + 1);
     const chosen = chosenAt?.(x, y);
@@ -300,9 +309,12 @@ function paintBall(
     if (isCliff) return list === VISITED ? edge : (x + y) % 2 === 0 ? dots : cliff;
     const isEdge = NEIGHBOURS.some(([dx, dy]) => !(chosenAt(x + dx, y + dy) & list));
     const isLine = isEdge || (chosen & LINE) > 0;
-    if (list === VISITED) return isEdge ? edge : isLine ? line : visited[shade];
-    const isDot = isLine ? (x + y) % 2 === 0 : x % 3 === 0 && (y + (x % 2)) % 3 === 0;
-    return isDot ? dots : land[shade];
+    const isDot = x % 3 === 0 && (y + (x % 2)) % 3 === 0;
+    if (list === VISITED) {
+      if (isLine) return isEdge ? edge : line;
+      return isDot && chosen & WISHLIST ? back : visited[shade];
+    }
+    return (isLine ? (x + y) % 2 === 0 : isDot) ? dots : land[shade];
   };
 
   for (let y = 0; y < size; y++) {

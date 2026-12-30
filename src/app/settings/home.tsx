@@ -16,7 +16,7 @@ import { usePlaceSearch } from '@/search';
 import type { FoundPlace } from '@/search';
 import { changeTrips, useTrips } from '@/storage';
 import { spacing, text, useColors } from '@/theme';
-import { setCountry, setHome } from '@/trips';
+import { addCountry, setHome } from '@/trips';
 
 /** Where you live. The globe rests there when you're not on a trip. */
 export default function HomeCityScreen() {
@@ -40,7 +40,7 @@ export default function HomeCityScreen() {
     void changeTrips(
       (data) => {
         const moved = setHome(data, { name, latitude, longitude });
-        return country && isNew ? setCountry(moved, country.code, 'visited') : moved;
+        return country && isNew ? addCountry(moved, country.code, 'visited') : moved;
       },
       country && isNew
         ? `Home is ${name}, and ${country.name} is on your globe`

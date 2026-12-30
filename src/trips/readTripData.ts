@@ -1,4 +1,4 @@
-import { isDate } from './dates';
+import { isDate, isMonth } from './dates';
 import { tidy } from './trips';
 import { FORMAT_VERSION } from './types';
 import type { Country, Home, Profile, Stop, Trip, TripData, TripDay } from './types';
@@ -50,8 +50,8 @@ export function readTripData(text: string): TripData {
   }
   const noted = new Set(days.map(({ tripId, day }) => `${day} ${tripId}`));
   check(noted.size === days.length, 'A day has two notes.');
-  const codes = new Set(countries.map(({ code }) => code));
-  check(codes.size === countries.length, 'A country is on your lists twice.');
+  const listed = new Set(countries.map(({ code, list }) => `${list} ${code}`));
+  check(listed.size === countries.length, 'A country is on the same list twice.');
   return tidy({ version: FORMAT_VERSION, profile, countries, trips, stops, days });
 }
 
@@ -82,10 +82,14 @@ function readHome(raw: unknown): Home {
 }
 
 function readCountry(raw: unknown): Country {
-  const { code, list: on } = fields(raw, 'A country');
+  const { code, list: on, lastVisit = null } = fields(raw, 'A country');
   check(typeof code === 'string' && /^[A-Z]{2}$/.test(code), 'A country needs a two-letter code.');
   check(on === 'visited' || on === 'wishlist', `“${code}” isn’t on a list we know.`);
-  return { code, list: on };
+  check(
+    lastVisit === null || (on === 'visited' && isMonth(lastVisit)),
+    `“${code}” needs a year for its last visit, or a year and a month.`,
+  );
+  return { code, list: on, lastVisit };
 }
 
 function readTrip(raw: unknown): Trip {
