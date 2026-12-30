@@ -6,8 +6,9 @@ import { hasLocation } from '@/trips';
 import type { Stop } from '@/trips';
 
 import { ActionSheet } from './ActionSheet';
+import { DayFacts } from './DayFacts';
 import { dayInAddress, dayName } from './dayNames';
-import type { Day } from './dayNames';
+import type { Day, Facts } from './dayNames';
 import { DragHandle, useRoom } from './DragList';
 import { DayIcon, TrashIcon } from './icons';
 import { ListCard } from './ListCard';
@@ -18,7 +19,7 @@ import { SwipeRow } from './SwipeRow';
 type Props = {
   day: Day;
   /** The date and the trail length. */
-  facts: string;
+  facts: Facts;
   /** What the day is about, in someone's own words. Empty if they wrote nothing. */
   note: string;
   /** Asked to change the note. Leave this out where it's only for reading. */
@@ -73,7 +74,7 @@ export function DaySection({
     <ListCard
       title={dayName(day)}
       beside={(note || onNote) && <Note day={dayName(day)} note={note} onPress={onNote} />}
-      note={facts}
+      note={<DayFacts facts={facts} />}
       data={{ day: dayInAddress(day) }}
       onListStart={onListStart}
     >

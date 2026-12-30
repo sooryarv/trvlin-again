@@ -1,0 +1,75 @@
+/* Only VoiceOver gets this line. Everyone else sees the one with the wheels. */
+.facts-to-read {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.rolling {
+  /* From one digit on the strip to the next. */
+  --step: 1.2em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+
+/* A whole number of points keeps every digit on the same line as the words. */
+@supports (width: round(1px, 1px)) {
+  .rolling {
+    --step: round(1.2em, 1px);
+  }
+}
+
+/* As wide as a bold digit, so nothing beside it moves when the number turns bold. */
+.wheel {
+  position: relative;
+  display: inline-block;
+  width: 1ch;
+  font-weight: 600;
+  line-height: var(--step);
+  clip-path: inset(0);
+}
+
+.wheel.is-spare {
+  width: 0;
+}
+
+/* Nobody sees this digit. It keeps the wheel on the line with the words around it. */
+.wheel::after {
+  content: '0';
+  visibility: hidden;
+}
+
+.wheel::before {
+  content: '0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1ch;
+  font-weight: 400;
+  text-align: center;
+  white-space: pre;
+  transform: translateY(calc(var(--digit) * -1 * var(--step)));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rolling.is-changing {
+    color: var(--red);
+    font-weight: 600;
+  }
+
+  .is-changing .wheel::before {
+    font-weight: 600;
+  }
+
+  .wheel {
+    transition: width 0.25s;
+  }
+
+  .wheel::before {
+    transition: transform var(--roll) cubic-bezier(0.3, 0.1, 0.2, 1);
+  }
+}

@@ -41,10 +41,16 @@ export function dayLabel(trip: Trip, day: Day): string {
   return date ? `${dayName(day)} · ${weekday(date)}` : dayName(day);
 }
 
-/** What to know about a day: "Wed 12 May · 3.6 km in a straight line". */
-export function dayFacts(trip: Trip, day: Day, stops: Stop[]): string {
-  if (day === null) return 'Not on a day yet';
-  const date = weekday(dateOfDay(trip, day)!);
+/** What to know about a day. `km` is how long its trail is, or null if it hasn't got one. */
+export type Facts = { when: string; km: string | null };
+
+export function dayFacts(trip: Trip, day: Day, stops: Stop[]): Facts {
+  if (day === null) return { when: 'Not on a day yet', km: null };
   const km = trailKm(stops).toFixed(1);
-  return km === '0.0' ? date : `${date} · ${km} km in a straight line`;
+  return { when: weekday(dateOfDay(trip, day)!), km: km === '0.0' ? null : km };
+}
+
+/** The same in words: "Wed 12 May · 3.6 km in a straight line". */
+export function factsText({ when, km }: Facts): string {
+  return km === null ? when : `${when} · ${km} km in a straight line`;
 }
