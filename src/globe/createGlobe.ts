@@ -1,11 +1,13 @@
+import type { Borders } from '@/countries';
 import { PIXEL } from '@/theme';
 import type { Colors } from '@/theme';
+import type { Country } from '@/trips';
 
 import { drawGlobe, MARGIN } from './drawGlobe';
 import type { PlacedPin } from './drawGlobe';
 import { turnBetween } from './sphere';
 import type { GlobeView } from './sphere';
-import type { GlobePin } from './types';
+import type { GlobePin, RestOn } from './types';
 
 type Options = {
   colors: Colors;
@@ -18,9 +20,14 @@ type Options = {
 /** The pin to name, and the others, so the name can keep off them. */
 export type Label = PlacedPin & { others: PlacedPin[] };
 
+/** What's on the globe, and what it comes to rest on. */
+type Shown = { pins: GlobePin[]; countries: Country[]; restOn: RestOn | null };
+
 /** What `Globe.web.tsx` can ask the globe to do. */
 export type GlobeHandle = {
-  show: (pins: GlobePin[], restOn: string | null) => void;
+  show: (next: Shown) => void;
+  /** Countries get their colours once their borders are here. */
+  setBorders: (borders: Borders) => void;
   setColors: (colors: Colors) => void;
   remove: () => void;
 };
@@ -34,10 +41,24 @@ const REACH = 26;
 const ON_PIN = 12;
 /** How long the ring takes to spread from a pin that turned into an X, in milliseconds. */
 const RING = 700;
-/** How long it takes to turn when it takes over from another globe. */
-const TAKE_OVER = 900;
+/** How long it takes to turn when something changed, or when it takes over from another globe. */
+const TURN = 900;
+/** New countries fill in, and a new house drops, once the globe has almost come round to them. */
+const FILL = { after: 350, takes: 800 };
+const DROP = { after: 450, takes: 650, from: 46 };
 /** A finger that moves less than this is a tap. */
 const TAP_SLOP = 6;
+
+type Spot = { latitude: number; longitude: number };
+
+const isHome = ({ group }: GlobePin) => group === 'home';
+
+/** How high the house is on its way down. It falls faster and faster, and bounces once. */
+function liftAt(part: number): number {
+  const fall = Math.min(1, part / 0.7);
+  const bounce = Math.max(0, (part - 0.7) / 0.3);
+  return (1 - fall ** 2) * DROP.from + Math.sin(bounce * Math.PI) * 4;
+}
 
 /** It only spins the first time the app opens, so it's never in the way after that. */
 let hasSpun = false;
@@ -46,17 +67,21 @@ let hasSpun = false;
 export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeHandle {
   const brush = canvas.getContext('2d');
   const mask = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-  if (!brush || !mask) return { show: () => {}, setColors: () => {}, remove: () => {} };
+  if (!brush || !mask) {
+    return { show: () => {}, setBorders: () => {}, setColors: () => {}, remove: () => {} };
+  }
 
   const frameAround = canvas.parentElement ?? canvas;
   const prefersStill = matchMedia('(prefers-reduced-motion: reduce)');
   let { colors } = options;
   let view = options.from ?? START;
-  let pins: GlobePin[] = [];
+  let { pins, countries, restOn }: Shown = { pins: [], countries: [], restOn: null };
+  let borders: Borders | null = null;
   let placed: PlacedPin[] = [];
   let chosenId: string | null = null;
   let shown = '';
-  let ringing: { id: string; since: number } | null = null;
+  /** What has just changed: a pin that became an X, the house, or countries you added. */
+  let news: { since: number; endedId?: string; hasMoved: boolean; added: string[] } | null = null;
   let frame = 0;
 
   function draw() {
@@ -68,9 +93,22 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
       canvas.style.width = canvas.style.height = `${size * PIXEL}px`;
       mask!.canvas.width = mask!.canvas.height = size;
     }
-    const part = ringing ? (performance.now() - ringing.since) / RING : 1;
-    const ring = ringing && part < 1 ? { id: ringing.id, part } : null;
-    placed = drawGlobe(brush!, mask!, { view, pins, chosenId, ring, colors });
+    const elapsed = news ? performance.now() - news.since : Infinity;
+    const partOf = ({ after = 0, takes }: { after?: number; takes: number }) =>
+      Math.max(0, Math.min(1, (elapsed - after) / takes));
+    const part = partOf({ takes: RING });
+    placed = drawGlobe(brush!, mask!, {
+      view,
+      pins,
+      countries: countries.flatMap(({ code, list }) => {
+        const border = borders?.[code];
+        return border ? { ...border, list, part: news?.added.includes(code) ? partOf(FILL) : 1 } : [];
+      }),
+      chosenId,
+      homeLift: news?.hasMoved ? liftAt(partOf(DROP)) : 0,
+      ring: news?.endedId && part < 1 ? { id: news.endedId, part } : null,
+      colors,
+    });
     // The name waits until the globe is still.
     const chosen = placed.find(({ pin }) => pin.id === chosenId);
     const others = placed.filter((other) => other !== chosen);
@@ -98,7 +136,7 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
   }
 
   /** Turns to a pin. `extra` adds whole turns on the way. */
-  function turnTo({ latitude, longitude }: GlobePin, duration: number, extra = 0) {
+  function turnTo({ latitude, longitude }: Spot, duration: number, extra = 0) {
     // Leaning only part of the way keeps the globe looking upright.
     turn({ longitude, tilt: Math.max(-28, Math.min(32, latitude * 0.6)) }, duration, extra);
   }
@@ -119,8 +157,25 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
     animate((elapsed) => {
       const part = Math.min(1, elapsed / duration);
       view = at(1 - (1 - part) ** 3);
-      return part < 1;
+      return part < 1 || isBusy();
     });
+  }
+
+  /** Whether a country is still filling in or the house is still falling. */
+  function isBusy() {
+    if (!news) return false;
+    const elapsed = performance.now() - news.since;
+    return (
+      (news.hasMoved && elapsed < DROP.after + DROP.takes) ||
+      (news.added.length > 0 && elapsed < FILL.after + FILL.takes)
+    );
+  }
+
+  /** Where to come to rest. A country isn't anywhere until its borders are here. */
+  function findRest(): Spot | null {
+    if (!restOn || 'latitude' in restOn) return restOn;
+    const at = borders?.[restOn.country]?.at;
+    return at ? { latitude: at[0], longitude: at[1] } : null;
   }
 
   /** Keeps turning after a flick, a little slower each frame. */
@@ -164,6 +219,9 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
     (event) => {
       if (finger) return;
       stop();
+      // Nothing is left hanging halfway.
+      news = null;
+      draw();
       canvas.setPointerCapture(event.pointerId);
       const { pointerId: id, clientX: x, clientY: y, timeStamp: time } = event;
       finger = { id, x, y, time, speed: 0, moved: 0 };
@@ -230,25 +288,50 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
   resizing.observe(frameAround);
 
   return {
-    show(nextPins, restOn) {
-      const next = JSON.stringify([nextPins, restOn]);
-      if (next === shown) return;
+    show(next) {
+      const text = JSON.stringify(next);
+      if (text === shown) return;
       const hasJustOpened = shown === '';
-      shown = next;
-      const ended = nextPins.find(
-        ({ id, group }) =>
-          group === 'past' && pins.some((pin) => pin.id === id && pin.group !== 'past'),
-      );
-      ringing = ended && !prefersStill.matches ? { id: ended.id, since: performance.now() } : null;
-      pins = nextPins;
+      shown = text;
+      const before = { pins, countries };
+      ({ pins, countries, restOn } = next);
       if (!pins.some(({ id }) => id === chosenId)) chosenId = null;
-      const rest = pins.find(({ id }) => id === restOn);
+
+      news = null;
+      // The globe only moves to show what's new, so there has to be something from before.
+      if (!hasJustOpened && !prefersStill.matches) {
+        const [old, home] = [before.pins, pins].map((all) => all.find(isHome));
+        news = {
+          since: performance.now(),
+          endedId: pins.find(
+            ({ id, group }) =>
+              group === 'past' && before.pins.some((pin) => pin.id === id && pin.group !== 'past'),
+          )?.id,
+          hasMoved:
+            home !== undefined &&
+            (old?.latitude !== home.latitude || old.longitude !== home.longitude),
+          added: countries
+            .filter(({ code, list }) => !before.countries.some((c) => c.code === code && c.list === list))
+            .map(({ code }) => code),
+        };
+      }
       const goesOn = hasJustOpened && options.from !== null;
-      if (!rest) return goesOn ? turn(START, TAKE_OVER) : draw();
-      if (goesOn) turnTo(rest, TAKE_OVER);
+      const rest = findRest();
+      if (!rest) return goesOn ? turn(START, TURN) : draw();
+      if (goesOn) turnTo(rest, TURN);
       else if (!hasSpun) turnTo(rest, 4200, 360);
-      else turnTo(rest, hasJustOpened ? 0 : 900);
+      else turnTo(rest, hasJustOpened ? 0 : TURN);
       hasSpun = true;
+    },
+    setBorders(next) {
+      if (next === borders) return;
+      const isLost = restOn !== null && !findRest();
+      borders = next;
+      const rest = findRest();
+      if (!isLost || !rest) return draw();
+      // The first country you tick waits for its borders, and fills in once they're here.
+      if (news) news.since = performance.now();
+      turnTo(rest, news ? TURN : 0);
     },
     setColors(next) {
       if (next === colors) return;

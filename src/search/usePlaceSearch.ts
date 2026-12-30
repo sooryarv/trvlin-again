@@ -10,8 +10,8 @@ export type PlaceSearch =
   | { status: 'failed'; words: string; problem: Problem; code?: number }
   | { status: 'done'; words: string; places: FoundPlace[] };
 
-/** One search at a time. A new one, or leaving, drops the one before it. */
-export function usePlaceSearch() {
+/** One search at a time. A new one, or leaving, drops the one before it. It can stick to cities. */
+export function usePlaceSearch(only?: 'cities') {
   const [search, setSearch] = useState<PlaceSearch>({ status: 'off' });
   const running = useRef<AbortController>(undefined);
   useEffect(() => () => running.current?.abort(), []);
@@ -23,7 +23,7 @@ export function usePlaceSearch() {
     setSearch({ status: 'searching', words });
     let result: PlaceSearch;
     try {
-      result = { status: 'done', words, places: await findPlaces(words, mine.signal) };
+      result = { status: 'done', words, places: await findPlaces(words, mine.signal, only) };
     } catch (error) {
       const { problem, code } =
         error instanceof SearchError ? error : new SearchError('unreadable');

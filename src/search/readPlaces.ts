@@ -9,17 +9,32 @@ const isFields = (value: unknown): value is Fields => typeof value === 'object' 
  * taken on trust: a result without a name or a real location is left out, and an
  * answer that isn't a list of results is an error.
  */
-export function readPlaces(answer: unknown): FoundPlace[] {
+export function readPlaces(answer: unknown, only?: 'cities'): FoundPlace[] {
   if (!isFields(answer) || !Array.isArray(answer.features)) {
     throw new Error('Nominatim sent something that isn’t a list of places');
   }
-  const places = answer.features.map(readPlace).filter((place) => place !== null);
+  const features = only ? withoutParts(answer.features) : answer.features;
+  const places = features.map(readPlace).filter((place) => place !== null);
   // The same place can be in the map more than once, for example as a point and as a building.
   return places.filter(
     ({ id, name, detail }, index) =>
       index ===
       places.findIndex((other) => other.id === id || (other.name === name && other.detail === detail)),
   );
+}
+
+/** Paris comes back as a city, a suburb and a district. Next to the city, the other two say nothing new. */
+function withoutParts(features: unknown[]): unknown[] {
+  const isPart = (feature: unknown) =>
+    isFields(feature) &&
+    isFields(feature.properties) &&
+    ['suburb', 'borough', 'city_district'].includes(String(feature.properties.addresstype));
+  const placeOf = (feature: unknown) => {
+    const place = readPlace(feature);
+    return place && `${place.name}, ${place.countryCode}`;
+  };
+  const cities = new Set(features.filter((feature) => !isPart(feature)).map(placeOf));
+  return features.filter((feature) => !isPart(feature) || !cities.has(placeOf(feature)));
 }
 
 function readPlace(feature: unknown): FoundPlace | null {
@@ -51,6 +66,7 @@ function readPlace(feature: unknown): FoundPlace | null {
     id: `${text('osm_type') ?? ''}${String(properties.osm_id ?? `${latitude},${longitude}`)}`,
     name,
     detail: join([kindOf(text), join([...new Set(where)], ', ')], ' · '),
+    countryCode: text('country_code', address)?.toUpperCase() ?? null,
     latitude,
     longitude,
   };

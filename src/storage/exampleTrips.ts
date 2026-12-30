@@ -44,9 +44,10 @@ export function withExample(saved: Store) {
     hasOwnTrips: () => saved.getState().data.trips.length > 0,
     async openExample(trips: TripData) {
       const next = createTripStore(memory());
-      // Filled first, so the app never sees it empty. What's about you stays the same.
-      const { profile } = saved.getState().data;
-      await next.change(() => ({ ...trips, profile }));
+      // Filled first, so the app never sees it empty. It shows distances the way you chose. Your
+      // home and countries stay out of it, because these are somebody else's trips.
+      const { distances } = saved.getState().data.profile;
+      await next.change(() => ({ ...trips, profile: { ...trips.profile, distances } }));
       next.subscribe(tell);
       example = next;
       tell();

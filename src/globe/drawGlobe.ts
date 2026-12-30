@@ -2,6 +2,8 @@ import { ditherAt, PIXEL } from '@/theme';
 import type { Colors } from '@/theme';
 import type { TripGroup } from '@/trips';
 
+import { findChosen, LINE, VISITED, WISHLIST } from './findChosen';
+import type { ChosenCountry } from './findChosen';
 import coastlines from './land.json';
 import { faceViewer, isInside, toVector, wrapAround } from './sphere';
 import type { GlobeView } from './sphere';
@@ -24,8 +26,20 @@ const sprite = (rows: string[]): Dot[] =>
     ),
   );
 
-/** The same shapes as `GroupMark`: a target, a dot, a dashed ring and an X. */
-const PINS: Record<TripGroup, Dot[]> = {
+/** A house, and the same shapes as `GroupMark`: a target, a dot, a dashed ring and an X. */
+const PINS: Record<TripGroup | 'home', Dot[]> = {
+  home: sprite([
+    '.....#.....',
+    '....###....',
+    '...#####...',
+    '..#######..',
+    '.#########.',
+    '###########',
+    '..#######..',
+    '..###.###..',
+    '..###.###..',
+    '..###.###..',
+  ]),
   now: sprite([
     '..#####..',
     '.##...##.',
@@ -58,14 +72,17 @@ const SPACE = { gap: 12, reach: 14 };
 const NEIGHBOURS: Dot[] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 /** The order pins are drawn in, so the current trip ends up on top. */
-const LAYERS: TripGroup[] = ['past', 'possible', 'upcoming', 'now'];
+const LAYERS: GlobePin['group'][] = ['home', 'past', 'possible', 'upcoming', 'now'];
 
 const COASTS = coastlines.map((coast) => ({ coast, points: wrapAround(coast) }));
 
 export type Scene = {
   view: GlobeView;
   pins: GlobePin[];
+  countries: ChosenCountry[];
   chosenId: string | null;
+  /** How high above its place the house still is, in big pixels. */
+  homeLift: number;
   /** A ring that spreads from a pin that just turned into an X. `part` goes from 0 to 1. */
   ring: { id: string; part: number } | null;
   colors: Colors;
@@ -81,7 +98,7 @@ export type PlacedPin = { pin: GlobePin; x: number; y: number };
 export function drawGlobe(
   canvas: CanvasRenderingContext2D,
   mask: CanvasRenderingContext2D,
-  { view, pins, chosenId, ring, colors }: Scene,
+  { view, pins, countries, chosenId, homeLift, ring, colors }: Scene,
 ): PlacedPin[] {
   const size = canvas.canvas.width;
   const middle = size / 2;
@@ -92,7 +109,14 @@ export function drawGlobe(
   ];
 
   const isLand = findLand(mask, view, middle, radius);
-  paintBall(canvas, isLand, radius, colors);
+  const chosenAt = countries.length > 0 ? findChosen(mask, view, radius, countries) : null;
+  paintBall(canvas, isLand, chosenAt, radius, colors);
+  for (const { at, shapes, list, part } of countries) {
+    const spot = faceViewer(toVector(...at), view);
+    if (shapes.length === 0 && spot[2] > EDGE && part > 0.5) {
+      markSmall(canvas, place(spot), list === 'visited', colors);
+    }
+  }
 
   const near = pins
     .map((pin) => ({ pin, spot: faceViewer(toVector(pin.latitude, pin.longitude), view) }))
@@ -123,10 +147,11 @@ export function drawGlobe(
   }
 
   const ringed = placed.find(({ pin }) => pin.id === ring?.id);
-  if (ring && ringed) paintRing(canvas, ringed.spot, ring.part, colors.groups[ringed.pin.group]);
+  if (ring && ringed) paintRing(canvas, ringed.spot, ring.part, inkOf(ringed.pin, colors));
 
   for (const { pin, spot } of placed) {
-    const [x, y] = [Math.floor(spot.x), Math.floor(spot.y)];
+    const lift = pin.group === 'home' ? homeLift : 0;
+    const [x, y] = [Math.floor(spot.x), Math.floor(spot.y - lift)];
     const stamp = (dots: Dot[], color: string) => {
       canvas.fillStyle = color;
       for (const [dx, dy] of dots) canvas.fillRect(x + dx, y + dy, 1, 1);
@@ -139,9 +164,29 @@ export function drawGlobe(
     // The chosen pin gets a second, darker outline.
     if (pin.id === chosenId) stamp(grow(edge), colors.text);
     stamp(edge, colors.card);
-    stamp(shape, colors.groups[pin.group]);
+    stamp(shape, inkOf(pin, colors));
   }
   return placed.map(({ pin, spot }) => ({ pin, x: spot.x * PIXEL, y: spot.y * PIXEL }));
+}
+
+const inkOf = ({ group }: GlobePin, colors: Colors) =>
+  group === 'home' ? colors.text : colors.groups[group];
+
+/** A small mark for a country that has no shape at this size. */
+function markSmall(
+  canvas: CanvasRenderingContext2D,
+  spot: Dot,
+  isVisited: boolean,
+  { globe }: Colors,
+) {
+  const [x, y] = spot.map(Math.floor);
+  canvas.fillStyle = isVisited ? globe.visitedEdge : globe.wishlist;
+  canvas.fillRect(x - 1, y - 1, 3, 3);
+  canvas.fillStyle = isVisited ? globe.visited[0] : globe.land[0];
+  canvas.fillRect(x, y, 1, 1);
+  if (!isVisited) return;
+  canvas.fillRect(x - 1, y, 3, 1);
+  canvas.fillRect(x, y - 1, 1, 3);
 }
 
 type Test = (x: number, y: number) => boolean;
@@ -232,6 +277,7 @@ function toPixel(hex: string): number {
 function paintBall(
   canvas: CanvasRenderingContext2D,
   isLand: Test,
+  chosenAt: ((x: number, y: number) => number) | null,
   radius: number,
   { globe }: Colors,
 ) {
@@ -241,6 +287,23 @@ function paintBall(
   const pixels = new Uint32Array(picture.data.buffer);
   const [sea, land] = [globe.sea.map(toPixel), globe.land.map(toPixel)];
   const [foam, cliff, rim] = [globe.foam, globe.cliff, globe.rim].map(toPixel);
+  const visited = globe.visited.map(toPixel);
+  const [edge, line, dots] = [globe.visitedEdge, globe.visitedLine, globe.wishlist].map(toPixel);
+
+  /** Land you've been to is green with a line around it. Where you'd like to go has dots and dashes. */
+  const colorOfLand = (x: number, y: number, shade: number) => {
+    const isCliff = !isLand(x, y + 1);
+    const chosen = chosenAt?.(x, y);
+    if (!chosenAt || !chosen) return isCliff ? cliff : land[shade];
+    const list = chosen & VISITED || WISHLIST;
+    // The cliff counts too. Of a country like Cuba, it's all the globe has room for.
+    if (isCliff) return list === VISITED ? edge : (x + y) % 2 === 0 ? dots : cliff;
+    const isEdge = NEIGHBOURS.some(([dx, dy]) => !(chosenAt(x + dx, y + dy) & list));
+    const isLine = isEdge || (chosen & LINE) > 0;
+    if (list === VISITED) return isEdge ? edge : isLine ? line : visited[shade];
+    const isDot = isLine ? (x + y) % 2 === 0 : x % 3 === 0 && (y + (x % 2)) % 3 === 0;
+    return isDot ? dots : land[shade];
+  };
 
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
@@ -248,7 +311,7 @@ function paintBall(
       if (shade === OUTSIDE) continue;
       let color = sea[shade];
       if (shade === RIM) color = rim;
-      else if (isLand(x, y)) color = isLand(x, y + 1) ? land[shade] : cliff;
+      else if (isLand(x, y)) color = colorOfLand(x, y, shade);
       else if (isLand(x - 1, y) || isLand(x + 1, y) || isLand(x, y - 1) || isLand(x, y + 1)) {
         color = foam;
       }

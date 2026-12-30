@@ -1,7 +1,7 @@
 import { isDate } from './dates';
 import { tidy } from './trips';
-import { FORMAT_VERSION, NO_PROFILE } from './types';
-import type { Profile, Stop, Trip, TripData, TripDay } from './types';
+import { FORMAT_VERSION } from './types';
+import type { Country, Home, Profile, Stop, Trip, TripData, TripDay } from './types';
 
 /** Why some saved data can't be opened. `isNewer` means the app is out of date. */
 export class TripDataError extends Error {
@@ -36,9 +36,10 @@ export function readTripData(text: string): TripData {
 
   const trips = list(file.trips, 'trips').map(readTrip);
   const stops = list(file.stops, 'stops').map(readStop);
-  // Each version added one thing, so an older file starts without it.
   const days = version < 2 ? [] : list(file.days, 'days').map(readDay);
-  const profile = version < 3 ? NO_PROFILE : readProfile(file.profile);
+  // You don't have to say anything about yourself, so what's missing here is just empty.
+  const profile = readProfile(file.profile ?? {});
+  const countries = list(file.countries ?? [], 'countries').map(readCountry);
   const tripIds = unique(trips, 'trips');
   unique(stops, 'stops');
   for (const stop of stops) {
@@ -49,7 +50,9 @@ export function readTripData(text: string): TripData {
   }
   const noted = new Set(days.map(({ tripId, day }) => `${day} ${tripId}`));
   check(noted.size === days.length, 'A day has two notes.');
-  return tidy({ version: FORMAT_VERSION, profile, trips, stops, days });
+  const codes = new Set(countries.map(({ code }) => code));
+  check(codes.size === countries.length, 'A country is on your lists twice.');
+  return tidy({ version: FORMAT_VERSION, profile, countries, trips, stops, days });
 }
 
 /** Turns trips into text. It throws if that text couldn't be opened again. */
@@ -60,12 +63,29 @@ export function writeTripData(data: TripData): string {
 }
 
 function readProfile(raw: unknown): Profile {
-  const { distances } = fields(raw, 'The profile');
+  const { distances = null, home = null } = fields(raw, 'The profile');
   check(
     distances === null || distances === 'km' || distances === 'miles',
     'Distances have to be in “km” or “miles”, or empty.',
   );
-  return { distances };
+  return { distances, home: home === null ? null : readHome(home) };
+}
+
+function readHome(raw: unknown): Home {
+  const { name, latitude, longitude } = fields(raw, 'Your home');
+  check(isText(name), 'Your home has no name.');
+  check(
+    isWithin(latitude, 90) && isWithin(longitude, 180),
+    `Your home, “${name}”, needs a real latitude and longitude.`,
+  );
+  return { name, latitude, longitude };
+}
+
+function readCountry(raw: unknown): Country {
+  const { code, list: on } = fields(raw, 'A country');
+  check(typeof code === 'string' && /^[A-Z]{2}$/.test(code), 'A country needs a two-letter code.');
+  check(on === 'visited' || on === 'wishlist', `“${code}” isn’t on a list we know.`);
+  return { code, list: on };
 }
 
 function readTrip(raw: unknown): Trip {

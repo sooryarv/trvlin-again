@@ -31,6 +31,17 @@ test('Nominatim gets the words, safely packed into the address, and which site i
   expect(options).toEqual({ signal: expect.anything(), referrerPolicy: 'origin' });
 });
 
+test('a search for a city says so, and isn’t mixed up with one for any place', async () => {
+  const cities = findPlaces('porto', signal(), 'cities');
+  await jest.runAllTimersAsync();
+  await cities;
+  await search('porto');
+  const asked = nominatim.mock.calls.map(([address]) => address);
+  expect(asked).toHaveLength(2);
+  expect(asked[0]).toContain('?q=porto&featureType=city&');
+  expect(asked[1]).not.toContain('featureType');
+});
+
 test('asking the same thing twice only bothers the server once', async () => {
   await search('tile museum');
   await search('tile museum');

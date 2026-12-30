@@ -9,6 +9,8 @@ import { MIN_TOUCH, spacing, text, textSize, useColors } from '@/theme';
 import { firstPinned } from '@/trips';
 import type { groupTrips, TripData, TripGroup } from '@/trips';
 
+import { CountryKey } from './CountryKey';
+import { globeWords } from './countryWords';
 import { GROUP_NAMES, GroupMark } from './GroupMark';
 import type { TripSection } from './tripSections';
 
@@ -24,13 +26,15 @@ type Props = {
   ref?: Ref<ComponentRef<typeof View>>;
 };
 
-/** Every trip on a globe, and a key that jumps to each group. */
+/** Your trips, home and countries on a globe, and a key that jumps to each group of trips. */
 export function TripGlobe({ data, groups, onJump, ended, goesOn, ref }: Props) {
   const router = useRouter();
   const colors = useColors();
 
+  const { countries } = data;
+  const { home } = data.profile;
   const endedId = ended?.trips[0].id;
-  const pins = groups.flatMap(({ group, trips }) =>
+  const trips = groups.flatMap(({ group, trips }) =>
     trips.flatMap(({ id, name }): GlobePin[] => {
       const place = firstPinned(data, id);
       if (!place) return [];
@@ -39,9 +43,14 @@ export function TripGlobe({ data, groups, onJump, ended, goesOn, ref }: Props) {
       return [{ id, name, group: mark, latitude, longitude }];
     }),
   );
-  // The groups are in order, so the first pin is the current or next trip.
-  const endedPin = groups[0]?.group !== 'now' && pins.find(({ id }) => id === endedId);
-  const restOn = endedPin || pins[0];
+  const pins: GlobePin[] = home
+    ? [...trips, { ...home, id: 'home', name: `Home, ${home.name}`, group: 'home' }]
+    : trips;
+  // It rests on the trip you're on, then one that just ended, then home. Without a home it's
+  // the next trip, which is the first pin because the groups are in order.
+  const current = trips.find(({ group }) => group === 'now');
+  const endedPin = groups[0]?.group !== 'now' && trips.find(({ id }) => id === endedId);
+  const restOn = current || endedPin || home || trips[0] || null;
 
   // In pairs, so large text makes two even rows and never three and a leftover.
   const pairs = [groups.slice(0, 2), groups.slice(2)].filter((pair) => pair.length > 0);
@@ -53,12 +62,17 @@ export function TripGlobe({ data, groups, onJump, ended, goesOn, ref }: Props) {
           <Compass />
           <Globe
             pins={pins}
-            restOn={restOn?.id ?? null}
+            countries={countries}
+            restOn={restOn}
             goesOn={goesOn}
-            onOpen={(id) => router.push(`/trip/${id}`)}
+            label={globeWords({ trips: trips.length, home, countries })}
+            onOpen={(id) =>
+              router.push(id === 'home' ? '/settings/home?from=trips' : `/trip/${id}`)
+            }
           />
         </View>
       </View>
+      <CountryKey countries={countries} />
       {groups.length > 0 && (
         <View style={styles.key}>
           {pairs.map((pair) => (

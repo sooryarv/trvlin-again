@@ -11,6 +11,12 @@ export type GlobeColors = {
   cliff: string;
   /** The outline of the globe itself. */
   rim: string;
+  /** Countries you've been to, the line around them, and the one between two of them. */
+  visited: Tones;
+  visitedEdge: string;
+  visitedLine: string;
+  /** The dots and dashes on a country you'd like to see. */
+  wishlist: string;
 };
 
 export const lightGlobeColors: GlobeColors = {
@@ -19,6 +25,10 @@ export const lightGlobeColors: GlobeColors = {
   foam: '#CDE6D2',
   cliff: '#7A5A3C',
   rim: '#4B3626',
+  visited: ['#A9BD6B', '#93AB58', '#7D9648'],
+  visitedEdge: '#667F38',
+  visitedLine: '#839C4C',
+  wishlist: '#6B8638',
 };
 
 export const darkGlobeColors: GlobeColors = {
@@ -27,4 +37,8 @@ export const darkGlobeColors: GlobeColors = {
   foam: '#3E7C80',
   cliff: '#2A1D13',
   rim: '#E3CFA6',
+  visited: ['#7F9850', '#64803F', '#4B642F'],
+  visitedEdge: '#A5BF72',
+  visitedLine: '#93AD63',
+  wishlist: '#9DB968',
 };

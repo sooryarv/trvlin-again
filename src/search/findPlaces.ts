@@ -16,8 +16,15 @@ const answers = new Map<string, FoundPlace[]>();
  * asking, never anything about the trip. Fails with a SearchError that says what
  * went wrong. The rules: https://operations.osmfoundation.org/policies/nominatim/
  */
-export async function findPlaces(words: string, signal: AbortSignal): Promise<FoundPlace[]> {
-  const known = answers.get(words);
+export async function findPlaces(
+  words: string,
+  signal: AbortSignal,
+  only?: 'cities',
+): Promise<FoundPlace[]> {
+  // Nominatim counts towns and villages as cities too. It never answers this with an address.
+  const kind = only ? '&featureType=city' : '';
+  const question = `q=${encodeURIComponent(words)}${kind}&format=geojson&addressdetails=1&limit=12&accept-language=en`;
+  const known = answers.get(question);
   if (known) return known;
 
   // Never below zero: browsers can turn a big negative wait into days.
@@ -37,7 +44,6 @@ export async function findPlaces(words: string, signal: AbortSignal): Promise<Fo
     stop();
   }, PATIENCE);
   try {
-    const question = `q=${encodeURIComponent(words)}&format=geojson&addressdetails=1&limit=12&accept-language=en`;
     const response = await fetch(`https://nominatim.openstreetmap.org/search?${question}`, {
       signal: request.signal,
       // The rules want to know which site is asking. Browsers say so by default; this makes sure.
@@ -45,8 +51,8 @@ export async function findPlaces(words: string, signal: AbortSignal): Promise<Fo
     });
     if (!response.ok) throw new SearchError('refused', response.status);
     problem = 'unreadable';
-    const places = readPlaces(await response.json());
-    answers.set(words, places);
+    const places = readPlaces(await response.json(), only);
+    answers.set(question, places);
     return places;
   } catch (error) {
     throw error instanceof SearchError ? error : new SearchError(problem);

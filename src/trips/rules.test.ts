@@ -1,7 +1,7 @@
 import { addStop, findStop, firstPinned, moveStop, pinStop, removeStop, renameStop, stopsOn } from './stops';
 import { dayNote, setDayNote } from './days';
 import { addTrip, deleteTrip, editTrip, mergeTrips } from './trips';
-import { setDistances } from './profile';
+import { setCountry, setDistances, setHome } from './profile';
 import { readTripData, writeTripData } from './readTripData';
 import { NO_TRIPS } from './types';
 import type { TripData } from './types';
@@ -169,6 +169,25 @@ test('a backup fills in kilometres or miles, but never changes what you chose', 
   expect(miles.trips).toEqual(sample().trips);
 });
 
+test('a backup fills in your home, but never moves you', () => {
+  const at = (name: string) => setHome(sample(), { name, latitude: 1, longitude: 2 });
+  const after = (data: TripData, backup: TripData) => mergeTrips(data, backup).profile.home?.name;
+  expect(after(sample(), at('Oslo'))).toBe('Oslo');
+  expect(after(at('Porto'), at('Oslo'))).toBe('Porto');
+  expect(after(at('Porto'), sample())).toBe('Porto');
+});
+
+test('a backup adds its countries, and having been somewhere beats wanting to go', () => {
+  const lists = (visited: string, wishlist: string) => {
+    const all = visited.split(' ').reduce((data, code) => setCountry(data, code, 'visited'), sample());
+    return wishlist.split(' ').reduce((data, code) => setCountry(data, code, 'wishlist'), all);
+  };
+  const { countries } = mergeTrips(lists('CA PT', 'JP NO'), lists('JP IT', 'PT PE'));
+  const on = (which: string) => countries.filter(({ list }) => list === which).map(({ code }) => code);
+  expect(on('visited')).toEqual(['CA', 'PT', 'JP', 'IT']);
+  expect(on('wishlist')).toEqual(['NO', 'PE']);
+});
+
 test('a place that has moved to another trip’s ID is refused, not doubled', () => {
   const [first, ...rest] = sample().stops;
   const clash = { ...sample(), trips: [{ ...sample().trips[0], id: 'other' }], stops: [{ ...first, tripId: 'other' }] };
@@ -184,6 +203,7 @@ test('no rule changes the data it was given, so undo can go back to it', () => {
   removeStop(data, 'castle');
   editTrip(data, 'lisbon', { startDate: null, endDate: null }, ON);
   deleteTrip(data, 'lisbon');
+  setCountry(data, 'PT', 'visited');
   expect(JSON.stringify(data)).toBe(before);
 });
 

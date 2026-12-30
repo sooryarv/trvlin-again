@@ -1,7 +1,7 @@
 import { dayCount, groupOf } from './dates';
 import type { Dates } from './dates';
 import { inOrder, stopsOn } from './stops';
-import type { DateText, Stop, Trip, TripData } from './types';
+import type { Country, DateText, Stop, Trip, TripData } from './types';
 
 export type NewTrip = Pick<Trip, 'id' | 'name' | 'startDate' | 'endDate'>;
 
@@ -43,13 +43,17 @@ export function deleteTrip(data: TripData, tripId: string): TripData {
 /**
  * Adds trips from a backup. A trip that's already here goes back to how it is in
  * the backup, and trips that aren't in the backup stay as they are. What you've chosen in
- * Settings wins, and the backup only fills in what you haven't.
+ * Settings wins, and the backup only fills in what you haven't. Your countries come together.
  */
 export function mergeTrips(data: TripData, backup: TripData): TripData {
   const ids = new Set(backup.trips.map(({ id }) => id));
   return {
     ...data,
-    profile: { distances: data.profile.distances ?? backup.profile.distances },
+    profile: {
+      distances: data.profile.distances ?? backup.profile.distances,
+      home: data.profile.home ?? backup.profile.home,
+    },
+    countries: mergeCountries(data.countries, backup.countries),
     trips: [
       ...data.trips.map((trip) => backup.trips.find(({ id }) => id === trip.id) ?? trip),
       ...backup.trips.filter(({ id }) => !data.trips.some((trip) => trip.id === id)),
@@ -57,6 +61,16 @@ export function mergeTrips(data: TripData, backup: TripData): TripData {
     stops: [...data.stops.filter(({ tripId }) => !ids.has(tripId)), ...backup.stops],
     days: [...data.days.filter(({ tripId }) => !ids.has(tripId)), ...backup.days],
   };
+}
+
+/** Every country on either side. If only one of them says you've been there, you have. */
+function mergeCountries(mine: Country[], backup: Country[]): Country[] {
+  const been = new Set(
+    [...mine, ...backup].filter(({ list }) => list === 'visited').map(({ code }) => code),
+  );
+  return [...mine, ...backup.filter(({ code }) => !mine.some((other) => other.code === code))].map(
+    ({ code, list }) => ({ code, list: been.has(code) ? 'visited' : list }),
+  );
 }
 
 /** Places on days the trip no longer has, in the order they were planned. */

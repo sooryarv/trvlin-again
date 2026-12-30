@@ -1,4 +1,4 @@
-import { addTrip, deleteTrip, NO_TRIPS, setDistances } from '@/trips';
+import { addTrip, deleteTrip, NO_TRIPS, setCountry, setDistances, setHome } from '@/trips';
 import type { TripData } from '@/trips';
 
 import { withExample } from './exampleTrips';
@@ -57,9 +57,14 @@ test('the example is ready the moment the app sees it', async () => {
   expect(seen).toEqual(['ready Lisbon']);
 });
 
-test('the example shows distances the way you chose', async () => {
+test('the example shows distances the way you chose, and not where you live or have been', async () => {
   const { store } = await open();
   await store.change((data) => setDistances(data, 'miles'));
+  await store.change((data) => setHome(data, { name: 'Porto', latitude: 41.1, longitude: -8.6 }));
+  await store.change((data) => setCountry(data, 'PT', 'visited'));
   await store.openExample(add('Lisbon')(NO_TRIPS));
-  expect(store.getState().data.profile.distances).toBe('miles');
+  const { profile, countries } = store.getState().data;
+  expect([profile, countries]).toEqual([{ distances: 'miles', home: null }, []]);
+  store.closeExample();
+  expect(store.getState().data.profile.home?.name).toBe('Porto');
 });

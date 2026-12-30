@@ -17,6 +17,8 @@ export type FoundPlace = {
   name: string;
   /** What it is and where, to tell places with the same name apart: "Museum · Lisbon, Portugal". */
   detail: string;
+  /** Two capital letters, like "PT". */
+  countryCode: string | null;
   latitude: number;
   longitude: number;
 };

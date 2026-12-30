@@ -180,9 +180,20 @@ account. Each task comes onto this list when we start on it.
       *Check: deleting leads to the front page, and Undo brings every trip back.*
 - [x] Kilometres or miles, in Settings. Until you choose, it goes by the phone's region.
       *Check: every day of a trip changes, and the choice is still there after closing Safari.*
+- [x] Home base, in Settings: search for your city, and a house marks it on the globe. When
+      you're not on a trip, the globe rests there. Choosing it ticks the country it's in too.
+      It only finds cities, towns and villages, so nobody saves an address by accident.
+      *Check: the house drops where you live, and one Undo takes back all of it.*
+- [x] The countries you've been to and the ones you'd like to see, in Settings: by continent,
+      with a field that finds one as you type. The globe turns to a country you tick and
+      colours it in: green with a line around it if you've been, dotted if you'd like to go.
+      A line under the globe on the trip list says how many, and leads to the lists.
+      *Check: small countries like Malta show up too, and the globe still spins smoothly.*
 
 ## The data, in one picture
-    Profile  kilometres or miles (empty = go by the phone)
+    Profile  kilometres or miles (empty = go by the phone),
+             home: a city's name, latitude, longitude (all empty = not set)
+    Country  two-letter code, been there or on the wishlist
     Trip     id, name, start date, end date (both empty = Possible),
              whether its ticket moment has played
     Stop     id, trip id, name, latitude, longitude (both empty = name only),
@@ -190,7 +201,7 @@ account. Each task comes onto this list when we start on it.
     Day      trip id, day number, note (only days that have one)
 
 - Stops store "day 2", not "13 May". Moving the whole trip by a week keeps the plan.
-- Trips, stops and days are plain lists with IDs, the same shape as database tables. The
+- Trips, stops, days and countries are plain lists, the same shape as database tables. The
   profile would be a table with one row per person.
 - Now, Upcoming, Possible and Past are worked out from the dates, never saved, so
   they can't go out of date.
@@ -254,6 +265,12 @@ account. Each task comes onto this list when we start on it.
 | Kilometres or miles is saved in the trip file, beside the trips | Saving, Undo and backups already look after that file, so nothing new has to | The format gets a new version, and an app from before it can't open the file |
 | Distances are worked out in kilometres, and only turned into miles to show them | One number to test, and changing your mind changes no trip | A little rounding, in the last digit |
 | "Delete everything" has Undo instead of a question | It works like deleting one trip, and nobody has to stop at a warning | Undo is there until your next tap. After that, only a backup brings trips back |
+| Home is a city, never an address | It's enough for a house on a globe, and the file never holds where you live | If your village isn't on the map, you pick the nearest town |
+| Between trips, the globe rests on home instead of on the next trip | It shows where you are: on a trip, or at home | The next trip can be round the back. It's still in the list and one flick away |
+| A country is on one list at a time | Two answers can't disagree, and once you've been somewhere it's no longer a wish | You can't say that you'd like to go back |
+| Disputed borders the way the UN draws them | One rule from outside, instead of us deciding each case. The list is the UN's members and observers, plus Kosovo and Taiwan | Not everyone will agree with every line. Greenland counts as Denmark, and Hong Kong as China |
+| The shapes of countries load once you have a country on a list | 24 KB that a new visitor never waits for | The colours come a moment after the globe |
+| Countries too small for our pixels get a mark | About sixty of them would show as three dots or none, and that's no fun if you've been there | The mark is bigger than the country, and it has no shape |
 | Example trips live in memory only | You can try everything, and none of it can end up between your own trips or in a backup | Reloading the page forgets what you changed in the example |
 
 The dashed trail is a straight line between stops, not walking directions.

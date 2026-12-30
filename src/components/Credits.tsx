@@ -23,7 +23,7 @@ export function Credits() {
       />
       <CardRow
         label="Natural Earth"
-        detail="Coastlines on the globe"
+        detail="Coastlines and borders on the globe"
         href="https://www.naturalearthdata.com"
       />
     </ListCard>
