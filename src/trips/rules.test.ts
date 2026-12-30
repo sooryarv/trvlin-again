@@ -1,6 +1,7 @@
 import { addStop, findStop, firstPinned, moveStop, pinStop, removeStop, renameStop, stopsOn } from './stops';
 import { dayNote, setDayNote } from './days';
 import { addTrip, deleteTrip, editTrip, mergeTrips } from './trips';
+import { setDistances } from './profile';
 import { readTripData, writeTripData } from './readTripData';
 import { NO_TRIPS } from './types';
 import type { TripData } from './types';
@@ -157,6 +158,15 @@ test('a backup brings back its trips and leaves newer ones alone', () => {
   expect(merged.trips.map(({ name }) => name)).toEqual(['Lisbon', 'Rome', 'Kyoto']);
   expect(plan(merged)).toEqual(plan(backup));
   expect(plan(merged, 'kyoto')).toEqual(plan(backup, 'kyoto'));
+});
+
+test('a backup fills in kilometres or miles, but never changes what you chose', () => {
+  const [km, miles] = [setDistances(sample(), 'km'), setDistances(sample(), 'miles')];
+  const after = (data: TripData, backup: TripData) => mergeTrips(data, backup).profile.distances;
+  expect(after(sample(), miles)).toBe('miles');
+  expect(after(km, miles)).toBe('km');
+  expect(after(km, sample())).toBe('km');
+  expect(miles.trips).toEqual(sample().trips);
 });
 
 test('a place that has moved to another trip’s ID is refused, not doubled', () => {

@@ -43,8 +43,8 @@ export function Backup({ today }: { today: DateText }) {
   return (
     <ListCard title="What’s saved">
       <Text style={[text.body, styles.words, { color: colors.text }]}>
-        Your trips are saved in this browser only, and it may clear them if you don’t come back for
-        a while. A backup keeps them safe, or moves them to another device.
+        Your trips and settings are saved in this browser only, and it may clear them if you don’t
+        come back for a while. A backup keeps them safe, or moves them to another device.
       </Text>
       {data.trips.length > 0 && (
         <CardRow label="Save a backup" onPress={() => void saveBackup(data, today)} />

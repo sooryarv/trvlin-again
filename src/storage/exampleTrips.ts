@@ -44,8 +44,9 @@ export function withExample(saved: Store) {
     hasOwnTrips: () => saved.getState().data.trips.length > 0,
     async openExample(trips: TripData) {
       const next = createTripStore(memory());
-      // Filled first, so the app never sees it empty.
-      await next.change(() => trips);
+      // Filled first, so the app never sees it empty. What's about you stays the same.
+      const { profile } = saved.getState().data;
+      await next.change(() => ({ ...trips, profile }));
       next.subscribe(tell);
       example = next;
       tell();

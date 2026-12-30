@@ -1,5 +1,8 @@
 {
-  "version": 2,
+  "version": 3,
+  "profile": {
+    "distances": "km"
+  },
   "trips": [
     {
       "id": "5b0a6c1e-6f0e-4c39-9a55-0f2f7c7f6a01",

@@ -1,7 +1,7 @@
 import { isDate } from './dates';
 import { tidy } from './trips';
-import { FORMAT_VERSION } from './types';
-import type { Stop, Trip, TripData, TripDay } from './types';
+import { FORMAT_VERSION, NO_PROFILE } from './types';
+import type { Profile, Stop, Trip, TripData, TripDay } from './types';
 
 /** Why some saved data can't be opened. `isNewer` means the app is out of date. */
 export class TripDataError extends Error {
@@ -27,18 +27,18 @@ export function readTripData(text: string): TripData {
   }
 
   const file = fields(raw, 'The file');
-  if (typeof file.version !== 'number') throw new TripDataError('This is not a trip file.');
-  if (file.version > FORMAT_VERSION) {
+  const { version } = file;
+  if (typeof version !== 'number') throw new TripDataError('This is not a trip file.');
+  if (version > FORMAT_VERSION) {
     throw new TripDataError('These trips were saved by a newer version of the app.', true);
   }
-  if (file.version !== 1 && file.version !== FORMAT_VERSION) {
-    throw new TripDataError('Unknown trip format version.');
-  }
+  if (!isCount(version, 1)) throw new TripDataError('Unknown trip format version.');
 
   const trips = list(file.trips, 'trips').map(readTrip);
   const stops = list(file.stops, 'stops').map(readStop);
-  // Version 1 is the same, without notes for days.
-  const days = file.version === 1 ? [] : list(file.days, 'days').map(readDay);
+  // Each version added one thing, so an older file starts without it.
+  const days = version < 2 ? [] : list(file.days, 'days').map(readDay);
+  const profile = version < 3 ? NO_PROFILE : readProfile(file.profile);
   const tripIds = unique(trips, 'trips');
   unique(stops, 'stops');
   for (const stop of stops) {
@@ -49,7 +49,7 @@ export function readTripData(text: string): TripData {
   }
   const noted = new Set(days.map(({ tripId, day }) => `${day} ${tripId}`));
   check(noted.size === days.length, 'A day has two notes.');
-  return tidy({ version: FORMAT_VERSION, trips, stops, days });
+  return tidy({ version: FORMAT_VERSION, profile, trips, stops, days });
 }
 
 /** Turns trips into text. It throws if that text couldn't be opened again. */
@@ -57,6 +57,15 @@ export function writeTripData(data: TripData): string {
   const text = JSON.stringify(data);
   readTripData(text);
   return text;
+}
+
+function readProfile(raw: unknown): Profile {
+  const { distances } = fields(raw, 'The profile');
+  check(
+    distances === null || distances === 'km' || distances === 'miles',
+    'Distances have to be in “km” or “miles”, or empty.',
+  );
+  return { distances };
 }
 
 function readTrip(raw: unknown): Trip {

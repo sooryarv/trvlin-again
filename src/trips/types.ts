@@ -32,14 +32,32 @@ export type TripDay = {
   note: string;
 };
 
+/** What distances are shown in. */
+export type Distances = 'km' | 'miles';
+
+/** What's about you, and not about one of your trips. */
+export type Profile = {
+  /** Empty until you choose, so it can go by your phone's region. */
+  distances: Distances | null;
+};
+
 /** Everything we save. `docs/trip-format.md` describes it for other programs. */
 export type TripData = {
   version: typeof FORMAT_VERSION;
+  profile: Profile;
   trips: Trip[];
   stops: Stop[];
   days: TripDay[];
 };
 
-export const FORMAT_VERSION = 2;
+export const FORMAT_VERSION = 3;
 
-export const NO_TRIPS: TripData = { version: FORMAT_VERSION, trips: [], stops: [], days: [] };
+export const NO_PROFILE: Profile = { distances: null };
+
+export const NO_TRIPS: TripData = {
+  version: FORMAT_VERSION,
+  profile: NO_PROFILE,
+  trips: [],
+  stops: [],
+  days: [],
+};

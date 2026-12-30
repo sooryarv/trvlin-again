@@ -8,6 +8,7 @@ import { dayNote, stopsOn } from '@/trips';
 import type { Stop, Trip, TripData } from '@/trips';
 
 import { dayFacts, dayName, daysOf } from './dayNames';
+import { useDistances } from './distances';
 import type { Day } from './dayNames';
 import { DaySection } from './DaySection';
 import { DayTabs } from './DayTabs';
@@ -60,6 +61,7 @@ export function PlanSheet({
 }: Props) {
   const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
+  const distances = useDistances();
   const [size, setSize] = useState(lastSize);
   const [swipedId, setSwipedId] = useState<string | null>(null);
   const days = daysOf(trip);
@@ -204,7 +206,7 @@ export function PlanSheet({
             >
               <DaySection
                 day={other}
-                facts={dayFacts(trip, other, stopsOn(data, trip.id, other))}
+                facts={dayFacts(trip, other, stopsOn(data, trip.id, other), distances)}
                 note={dayNote(data, trip.id, other)}
                 stops={stopsOn(data, trip.id, other)}
                 days={days}

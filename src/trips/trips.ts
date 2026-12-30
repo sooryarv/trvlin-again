@@ -42,12 +42,14 @@ export function deleteTrip(data: TripData, tripId: string): TripData {
 
 /**
  * Adds trips from a backup. A trip that's already here goes back to how it is in
- * the backup, and trips that aren't in the backup stay as they are.
+ * the backup, and trips that aren't in the backup stay as they are. What you've chosen in
+ * Settings wins, and the backup only fills in what you haven't.
  */
 export function mergeTrips(data: TripData, backup: TripData): TripData {
   const ids = new Set(backup.trips.map(({ id }) => id));
   return {
     ...data,
+    profile: { distances: data.profile.distances ?? backup.profile.distances },
     trips: [
       ...data.trips.map((trip) => backup.trips.find(({ id }) => id === trip.id) ?? trip),
       ...backup.trips.filter(({ id }) => !data.trips.some((trip) => trip.id === id)),

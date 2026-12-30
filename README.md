@@ -70,8 +70,8 @@ seeing the colours.
 
 ## The data
 
-Everything is one small file with a version number and three lists. Each list is already a
-database table.
+Everything is one small file with a version number, three lists and a short profile. Each list
+is already a database table, and the profile is a table with one row per person.
 
 ```mermaid
 erDiagram
@@ -93,6 +93,9 @@ erDiagram
         integer day "empty means Maybe"
         integer position
     }
+    PROFILE {
+        text distances "km or miles, empty for the phone's own"
+    }
     DAYS {
         text tripId FK
         integer day
@@ -102,7 +105,8 @@ erDiagram
 
 - **Days are numbers, not dates.** Move a trip by a week and one row changes, not every place.
 - **What can be worked out is never saved.** Now, Upcoming, Possible and Past come from the
-  dates, so they can't go out of date.
+  dates, so they can't go out of date. Distances are worked out in kilometres, and only turned
+  into miles to show them.
 - **IDs are made on the phone.** They work offline, and two phones never make the same one.
 - **Old files keep opening.** A new version of the format comes with the code that upgrades
   the one before it.
@@ -111,7 +115,8 @@ erDiagram
 
 The same format is used for saving and for backup files, and it has a page of its own, so any
 other program could read it. *The cost of saving on the phone:* trips stay on one device, and
-Safari may clear them if you don't come back for a while. That's what backups are for.
+Safari may clear them if you don't come back for a while. Settings says so, right above the
+backup buttons.
 
 ## How it's built
 
@@ -126,7 +131,7 @@ on Vercel. There's no server, no key and no paid service.
 - **The plan never waits for the map.** The map is about half of all the code, so it loads
   after your list is there.
 - **It opens without a connection.** The phone keeps a copy of the app, about 3 MB.
-- **Every change is checked.** Types, lint and more than 550 tests run on each pull request,
+- **Every change is checked.** Types, lint and more than 580 tests run on each pull request,
   as the website and as an iPhone app. Each one also gets its own preview to try on a phone.
 
 I decided what to build and how it should feel, and tested it on my iPhone. Claude Code
@@ -136,8 +141,9 @@ says what changed, why, and what we gave up.
 ## What's next
 
 A test with someone who has never seen the app: they plan two days somewhere, and nobody helps.
-Whatever makes them hesitate gets fixed first. What comes after that isn't public yet, but I'm
-happy to talk about it.
+Whatever makes them hesitate gets fixed first. Version 2 has begun with settings, and the
+[plan](PLAN.md#6-version-2-make-it-yours) shows how far it is. What comes after that isn't
+public yet, but I'm happy to talk about it.
 
 ## Run it yourself
 

@@ -1,12 +1,19 @@
-# Trip format, version 2
+# Trip format, version 3
 
 One shape for everything that reads or writes trips: the app, backup files and any
-other program. It's JSON with a version number and three lists. Each list has the
-shape of a database table.
+other program. It's JSON with a version number, a profile and three lists. Each list has
+the shape of a database table, and the profile that of a table with one row per person.
 
 See [`example.json`](../src/trips/example.json) for a small, complete file: a trip with
 dates, an idea without them, a place with a location, one that's only a name, and a
 day with a note.
+
+## Profile
+What's about you, and not about one of your trips.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `distances` | `km` or `miles`, or null | What distances are shown in. Null until you choose, and then the app goes by the phone's region |
 
 ## Trips
 | Field | Type | Meaning |
@@ -36,6 +43,10 @@ Only days with a note have a row, so a trip without notes has none.
 | `note` | text | What the day is about, like "Beach day". Never empty. The app stops at 30 characters, and longer notes from elsewhere still open |
 
 ## Rules
+- **Locations are the only thing distances come from.** They're worked out in kilometres and
+  turned into miles to show them. No distance is ever saved.
+- **A backup never changes what you chose.** Opening one only fills in what's still empty
+  in your profile.
 - **Days are numbers, not dates.** Moving a trip by a week doesn't touch its places.
 - **No place is lost.** If its day disappears, it goes to the end of Maybe.
 - **Notes stay with their day number.** If the trip gets shorter, the note is kept out of
@@ -51,6 +62,7 @@ Only days with a note have a row, so a trip without notes has none.
 ## Versions
 | Version | What changed | Opening an older file |
 |---|---|---|
+| 3 | The `profile` | Nothing is chosen yet. Nothing else changes |
 | 2 | The `days` list | It starts without notes. Nothing else changes |
 | 1 | The first one | |
 

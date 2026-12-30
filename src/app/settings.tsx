@@ -5,6 +5,7 @@ import { BackLink } from '@/components/BackLink';
 import { Backup } from '@/components/Backup';
 import { Button } from '@/components/Button';
 import { Credits } from '@/components/Credits';
+import { DistanceChoice } from '@/components/DistanceChoice';
 import { TrashIcon } from '@/components/icons';
 import { PageTitle } from '@/components/PageTitle';
 import { Screen } from '@/components/Screen';
@@ -13,7 +14,7 @@ import { changeTrips } from '@/storage';
 import { spacing, text, useColors } from '@/theme';
 import { NO_TRIPS } from '@/trips';
 
-/** What's saved and where, who the maps are from, and a way to delete it all. */
+/** Kilometres or miles, what's saved and where, who the maps are from, and a way to delete it all. */
 export default function SettingsScreen() {
   const router = useRouter();
   const colors = useColors();
@@ -29,6 +30,7 @@ export default function SettingsScreen() {
     <Screen hasTrail left={<BackLink to="/" label="Trips" />}>
       <PageTitle>Settings</PageTitle>
       <View style={styles.cards}>
+        <DistanceChoice />
         <Backup today={today} />
         <Credits />
       </View>

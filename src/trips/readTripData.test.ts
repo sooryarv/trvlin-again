@@ -2,7 +2,7 @@ import example from './example.json';
 import { newId } from './newId';
 import { readTripData, TripDataError, writeTripData } from './readTripData';
 import { stopsOn } from './stops';
-import { NO_TRIPS } from './types';
+import { NO_PROFILE, NO_TRIPS } from './types';
 
 /** The example from the docs with one thing changed. */
 function changed(change: (file: any) => void): string {
@@ -17,11 +17,15 @@ test('the example in the docs opens, and saving it changes nothing', () => {
   expect(JSON.parse(writeTripData(data))).toEqual(example);
 });
 
-test('trips saved before days had notes still open, with every trip and place as it was', () => {
-  const { trips, stops } = example;
-  const data = readTripData(JSON.stringify({ version: 1, trips, stops }));
-  expect(data).toEqual({ ...readTripData(JSON.stringify(example)), days: [] });
-  expect(JSON.parse(writeTripData(data)).version).toBe(2);
+test.each<[string, object]>([
+  ['days had notes', { version: 1, days: undefined }],
+  ['there were settings', { version: 2 }],
+])('trips saved before %s still open, with everything they had', (_, older) => {
+  const { days, ...file } = { ...example, profile: undefined, ...older };
+  const data = readTripData(JSON.stringify({ ...file, days }));
+  const now = readTripData(JSON.stringify(example));
+  expect(data).toEqual({ ...now, profile: NO_PROFILE, days: days ?? [] });
+  expect(JSON.parse(writeTripData(data)).version).toBe(3);
 });
 
 test('having no trips is fine', () => {
@@ -47,6 +51,8 @@ test.each<[string, (file: any) => void]>([
   ['a note for day 0', (file) => (file.days[0].day = 0)],
   ['a note for a missing trip', (file) => (file.days[0].tripId = 'gone')],
   ['two notes for one day', (file) => file.days.push(file.days[0])],
+  ['no profile', (file) => delete file.profile],
+  ['distances in something else', (file) => (file.profile.distances = 'steps')],
   ['a trip that is just text', (file) => (file.trips[0] = 'Lisbon')],
 ])('refuses %s', (_, change) => {
   expect(() => readTripData(changed(change))).toThrow(TripDataError);
@@ -64,8 +70,9 @@ test('says when the file is from a newer app, which is not the same as broken', 
       return (error as TripDataError).isNewer;
     }
   };
-  expect(isNewer(3)).toBe(true);
+  expect(isNewer(4)).toBe(true);
   expect(isNewer(0)).toBe(false);
+  expect(isNewer(1.5)).toBe(false);
 });
 
 test('a place on a day the trip does not have goes to Maybe, and gaps close', () => {

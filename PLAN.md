@@ -169,15 +169,29 @@ The plan is a list, and the map helps from the corner.
 **Version 1 is done when** someone new can plan a two-day trip on an iPhone
 without help, close Safari, and find it still there.
 
+## 6. Version 2: make it yours
+The app starts to know a little about you. It's all saved on the phone, so it still needs no
+account. Each task comes onto this list when we start on it.
+
+- [x] Settings, behind a cog wheel at the top left of the trip list: what's saved and where,
+      with the backup buttons that used to sit at the bottom of the list, who the maps and
+      the search are from, and "Delete everything" with Undo. No dark mode or text size
+      switch, because the phone already has those.
+      *Check: deleting leads to the front page, and Undo brings every trip back.*
+- [x] Kilometres or miles, in Settings. Until you choose, it goes by the phone's region.
+      *Check: every day of a trip changes, and the choice is still there after closing Safari.*
+
 ## The data, in one picture
-    Trip   id, name, start date, end date (both empty = Possible),
-           whether its ticket moment has played
-    Stop   id, trip id, name, latitude, longitude (both empty = name only),
-           day number (empty = Maybe), position in that day
-    Day    trip id, day number, note (only days that have one)
+    Profile  kilometres or miles (empty = go by the phone)
+    Trip     id, name, start date, end date (both empty = Possible),
+             whether its ticket moment has played
+    Stop     id, trip id, name, latitude, longitude (both empty = name only),
+             day number (empty = Maybe), position in that day
+    Day      trip id, day number, note (only days that have one)
 
 - Stops store "day 2", not "13 May". Moving the whole trip by a week keeps the plan.
-- Each of the three is a plain list with IDs, the same shape as a database table.
+- Trips, stops and days are plain lists with IDs, the same shape as database tables. The
+  profile would be a table with one row per person.
 - Now, Upcoming, Possible and Past are worked out from the dates, never saved, so
   they can't go out of date.
 - A trip without dates has no days yet, so all its places are in Maybe.
@@ -237,6 +251,9 @@ without help, close Safari, and find it still there.
 | A front page for newcomers only | It says what the app is, and nobody with trips has to tap past it | You don't see it on a phone that has trips, so it also gets its own link |
 | "Start a trip" asks for a name and nothing else | You're in your first trip after one word. Dates can come later | One tap more than going straight to the form, and dates wait until you edit the trip |
 | The globe closes in when you start a trip | Every movement leads somewhere: the globe fills the screen, and then shrinks into the compass on your list | Once the ticket is open, the headline stays away until you come back to the page |
+| Kilometres or miles is saved in the trip file, beside the trips | Saving, Undo and backups already look after that file, so nothing new has to | The format gets a new version, and an app from before it can't open the file |
+| Distances are worked out in kilometres, and only turned into miles to show them | One number to test, and changing your mind changes no trip | A little rounding, in the last digit |
+| "Delete everything" has Undo instead of a question | It works like deleting one trip, and nobody has to stop at a warning | Undo is there until your next tap. After that, only a backup brings trips back |
 | Example trips live in memory only | You can try everything, and none of it can end up between your own trips or in a backup | Reloading the page forgets what you changed in the example |
 
 The dashed trail is a straight line between stops, not walking directions.

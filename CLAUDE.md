@@ -50,6 +50,7 @@ A lint rule enforces this, so storage or maps can be swapped in one folder.
 - A trip's dates and a place's location can both be empty. Work out Now, Upcoming,
   Possible and Past from the dates; never save them.
 - Say "straight line" wherever we show a distance that isn't a real route.
+- Work distances out in kilometres. `useDistances` says whether to show them in miles.
 - Never silently delete a place. If its day disappears, move it to Maybe.
 - Search runs when the user submits, not on every keystroke, and at most once a
   second. Repeated searches use the answer we have, and requests say which site is

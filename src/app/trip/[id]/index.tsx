@@ -11,6 +11,7 @@ import { count, dateRange } from '@/components/dateRange';
 import { dayFacts, dayInAddress, dayName, dayOnMap, daysOf } from '@/components/dayNames';
 import type { Day } from '@/components/dayNames';
 import { DaySection } from '@/components/DaySection';
+import { useDistances } from '@/components/distances';
 import { DragList } from '@/components/DragList';
 import { useLastDayOnMap } from '@/components/lastDayOnMap';
 import { NoTrip } from '@/components/NoTrip';
@@ -50,6 +51,7 @@ export default function TripScreen() {
   const colors = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data } = useTrips();
+  const distances = useDistances();
   const spot = useScrollSpot();
   const { scroller, goToTop, goBack } = spot;
   const [chosen, setChosen] = useState<Stop | null>(null);
@@ -154,7 +156,7 @@ export default function TripScreen() {
             <View key={day} onLayout={(event) => reading.onDayLayout(day, event)}>
               <DaySection
                 day={day}
-                facts={dayFacts(trip, day, stopsOn(data, id, day))}
+                facts={dayFacts(trip, day, stopsOn(data, id, day), distances)}
                 note={dayNote(data, id, day)}
                 onNote={day === null ? undefined : () => setNoting(day)}
                 stops={stopsOn(data, id, day)}

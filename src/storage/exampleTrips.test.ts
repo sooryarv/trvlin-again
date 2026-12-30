@@ -1,4 +1,4 @@
-import { addTrip, deleteTrip, NO_TRIPS } from '@/trips';
+import { addTrip, deleteTrip, NO_TRIPS, setDistances } from '@/trips';
 import type { TripData } from '@/trips';
 
 import { withExample } from './exampleTrips';
@@ -55,4 +55,11 @@ test('the example is ready the moment the app sees it', async () => {
   store.subscribe(() => seen.push(`${store.getState().status} ${names(store.getState().data)}`));
   await store.openExample(add('Lisbon')(NO_TRIPS));
   expect(seen).toEqual(['ready Lisbon']);
+});
+
+test('the example shows distances the way you chose', async () => {
+  const { store } = await open();
+  await store.change((data) => setDistances(data, 'miles'));
+  await store.openExample(add('Lisbon')(NO_TRIPS));
+  expect(store.getState().data.profile.distances).toBe('miles');
 });
