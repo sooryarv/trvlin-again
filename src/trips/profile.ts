@@ -12,6 +12,11 @@ export function setHome(data: TripData, home: Home | null): TripData {
   return { ...data, profile: { ...data.profile, home } };
 }
 
+/** The two questions come after your first trip, and never again. */
+export function finishQuestions(data: TripData): TripData {
+  return { ...data, profile: { ...data.profile, questionsAsked: true } };
+}
+
 const isOn = (country: Country, code: string, list: CountryList) =>
   country.code === code && country.list === list;
 

@@ -17,6 +17,7 @@ export { hasLocation, straightLineKm, trailKm } from './distance';
 export { newId } from './newId';
 export {
   addCountry,
+  finishQuestions,
   inUnit,
   removeCountry,
   setDistances,

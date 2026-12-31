@@ -1,14 +1,15 @@
 import { Link, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import type { ComponentRef } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { count } from '@/components/dateRange';
 import { FrontPage } from '@/components/FrontPage';
 import { GroupMark } from '@/components/GroupMark';
 import { PageTitle } from '@/components/PageTitle';
-import { Screen } from '@/components/Screen';
+import { BAR_HEIGHT, Screen } from '@/components/Screen';
 import type { Scroller } from '@/components/Screen';
 import { SettingsButton } from '@/components/SettingsButton';
 import { TripGlobe } from '@/components/TripGlobe';
@@ -20,6 +21,8 @@ import { useReduceMotion } from '@/components/useReduceMotion';
 import { useSeen } from '@/components/useSeen';
 import { useTicketMoment } from '@/components/useTicketMoment';
 import { useToday } from '@/components/useToday';
+import { WelcomeQuestions } from '@/components/WelcomeQuestions';
+import type { RestOn } from '@/globe';
 import { useExample, useTrips } from '@/storage';
 import { spacing, text, useColors } from '@/theme';
 import { groupTrips } from '@/trips';
@@ -55,6 +58,9 @@ function TripList() {
   const newPass = useRef<ComponentRef<typeof View>>(null);
   const arrival = useArrival({ globe, pass: newPass });
   const [hasOpened, setHasOpened] = useState(false);
+  const [turnTo, setTurnTo] = useState<RestOn | null>(null);
+  const insets = useSafeAreaInsets();
+  const window = useWindowDimensions();
   const groups = groupTrips(data.trips, today);
   const ended = useTicketMoment(data.trips, today);
   const isWhole = ended?.stage === 'whole';
@@ -77,6 +83,21 @@ function TripList() {
     );
   }
 
+  /** Puts the globe in the middle of what a pane leaves of the screen. Without one, back up. */
+  function showGlobeAbove(covered: number) {
+    if (!page.current) return;
+    const room = window.height - insets.top - BAR_HEIGHT - covered;
+    globe.current?.measureLayout(page.current, (_x, y, _width, height) =>
+      scroller.current?.scrollTo({
+        y: covered ? Math.max(0, y + (height - room) / 2) : 0,
+        animated: !reduceMotion,
+      }),
+    );
+  }
+
+  // One thing at a time: the ticket lands first, and one that's being torn has the page to itself.
+  const isAsking = !isExample && !data.profile.questionsAsked && !arrival.isMoving && !ended;
+
   return (
     <Screen
       // The trail finds its way around things, so it waits until they're where they belong.
@@ -85,6 +106,7 @@ function TripList() {
       // A trip made in the example would be gone afterwards, and settings are about your own.
       left={!isExample && <SettingsButton />}
       right={!isExample && <Button label="New trip" bold onPress={() => router.push('/trip/new')} />}
+      over={isAsking && <WelcomeQuestions onTurn={setTurnTo} onCover={showGlobeAbove} />}
     >
       <View ref={page}>
         <PageTitle tab="Trvlin Again">Trips</PageTitle>
@@ -94,6 +116,7 @@ function TripList() {
           data={data}
           groups={groups}
           ended={back}
+          turnTo={turnTo}
           goesOn={arrival.isMoving}
           onJump={jumpTo}
         />

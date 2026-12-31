@@ -12,6 +12,12 @@ test('the heights stay in order on a phone on its side', () => {
   expect(half).toBeLessThanOrEqual(tall);
 });
 
+test('half can take another share, and more than that if it has a lot to show', () => {
+  expect(sheetHeights(664, 160, 96, 0.6).half).toBeCloseTo(398.4);
+  expect(sheetHeights(664, 160, 96, 0.6, 420).half).toBe(420);
+  expect(sheetHeights(664, 160, 96, 0.6, 900).half).toBe(568);
+});
+
 test('letting go slowly rests at the nearest height', () => {
   expect(restingSize(200, 0, phone)).toBe('small');
   expect(restingSize(300, 0, phone)).toBe('half');

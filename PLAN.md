@@ -198,10 +198,16 @@ account. Each task comes onto this list when we start on it.
       there: a month and a year, or only the year.
       A line under the globe on the trip list says how many, and leads to the lists.
       *Check: small countries like Malta show up too, and the globe still spins smoothly.*
+- [x] Two questions after your first trip: "Where's home?" and "Where have you been?". They
+      come up from the bottom once your ticket has landed, and the globe above them shows each
+      answer right away. Each has Skip, they come once, and Settings has the same two things.
+      Someone who already has trips isn't asked.
+      *Check: skip both, close Safari and open it again. They don't come back.*
 
 ## The data, in one picture
     Profile  kilometres or miles (empty = go by the phone),
-             home: a city's name, latitude, longitude (all empty = not set)
+             home: a city's name, latitude, longitude (all empty = not set),
+             whether the two welcome questions were asked
     Country  two-letter code, been there or on the wishlist (you'd go back = both),
              last visit: a year and a month, or only a year (can be empty)
     Trip     id, name, start date, end date (both empty = Possible),
@@ -275,6 +281,9 @@ account. Each task comes onto this list when we start on it.
 | The boxes only fold when you tap | On an iPhone, closing the calendar also leaves the box. Folding then would hide "Ends" before you got to it | They stay open until you tap Done or something else |
 | A small arrow beside the trip's name, for renaming and deleting | You rarely need them, so they don't take up a button. Apple's own apps put such a menu at the name too | Someone has to notice the arrow |
 | The globe closes in when you start a trip | Every movement leads somewhere: the globe fills the screen, and then shrinks into the compass on your list | Once the ticket is open, the headline stays away until you come back to the page |
+| The two questions come after the first trip, not before it | You've made something before we ask anything, and the globe is there to show the answers. Two is all we ask, because every question more is a reason to leave | Someone who skips them may never find out that the globe can fill in. The line about Settings is the only hint |
+| The questions are in a pane, not on pages of their own | The globe stays in view and turns to each answer, so the question explains itself. It's the pane from the map page | Less room for the list of countries, and very large text covers most of the globe |
+| Whether you were asked is saved with your trips | Undo, backups and "Delete everything" already look after that file. Until you finish, closing the app only means you're asked again | A new version of the format for one true or false |
 | Kilometres or miles is saved in the trip file, beside the trips | Saving, Undo and backups already look after that file, so nothing new has to | The format gets a new version, and an app from before it can't open the file |
 | Distances are worked out in kilometres, and only turned into miles to show them | One number to test, and changing your mind changes no trip | A little rounding, in the last digit |
 | "Delete everything" has Undo instead of a question | It works like deleting one trip, and nobody has to stop at a warning | Undo is there until your next tap. After that, only a backup brings trips back |

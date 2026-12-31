@@ -52,6 +52,7 @@ export function mergeTrips(data: TripData, backup: TripData): TripData {
     profile: {
       distances: data.profile.distances ?? backup.profile.distances,
       home: data.profile.home ?? backup.profile.home,
+      questionsAsked: data.profile.questionsAsked || backup.profile.questionsAsked,
     },
     countries: mergeCountries(data.countries, backup.countries),
     trips: [

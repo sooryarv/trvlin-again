@@ -1,22 +1,20 @@
-import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { BackLink } from '@/components/BackLink';
 import { Button } from '@/components/Button';
 import { globeWords } from '@/components/countryWords';
+import { countryOf, moveHome, useCitySearch } from '@/components/homeCity';
 import { ListCard } from '@/components/ListCard';
 import { PageTitle } from '@/components/PageTitle';
 import { Screen } from '@/components/Screen';
 import { SearchField } from '@/components/SearchField';
 import { SearchResults } from '@/components/SearchResults';
 import { useWayBack } from '@/components/useWayBack';
-import { COUNTRIES } from '@/countries';
 import { Globe } from '@/globe';
-import { usePlaceSearch } from '@/search';
 import type { FoundPlace } from '@/search';
 import { changeTrips, useTrips } from '@/storage';
 import { spacing, text, useColors } from '@/theme';
-import { addCountry, setHome } from '@/trips';
+import { setHome } from '@/trips';
 
 /** Where you live. The globe rests there when you're not on a trip. */
 export default function HomeCityScreen() {
@@ -24,27 +22,18 @@ export default function HomeCityScreen() {
   const colors = useColors();
   const { profile, countries } = useTrips().data;
   const { home } = profile;
-  const { search, start, stop } = usePlaceSearch('cities');
-  const [words, setWords] = useState('');
+  const { search, words, setWords, isOn, submit, cancel } = useCitySearch();
 
-  function submit(wanted: string) {
-    if (wanted.trim()) void start(wanted.trim());
-  }
-
-  function choose({ name, latitude, longitude, countryCode }: FoundPlace) {
-    setWords('');
-    stop();
-    // You've been to the country you live in. Undo takes back both.
-    const country = COUNTRIES.find(({ code }) => code === countryCode);
-    const isNew = !countries.some(({ code, list }) => code === countryCode && list === 'visited');
+  function choose(city: FoundPlace) {
+    cancel();
+    // Undo takes back both.
+    const country = countryOf(city);
+    const isNew = !countries.some(({ code, list }) => code === country?.code && list === 'visited');
     void changeTrips(
-      (data) => {
-        const moved = setHome(data, { name, latitude, longitude });
-        return country && isNew ? addCountry(moved, country.code, 'visited') : moved;
-      },
+      (data) => moveHome(data, city),
       country && isNew
-        ? `Home is ${name}, and ${country.name} is on your globe`
-        : `Home is ${name}`,
+        ? `Home is ${city.name}, and ${country.name} is on your globe`
+        : `Home is ${city.name}`,
     );
   }
 
@@ -59,20 +48,12 @@ export default function HomeCityScreen() {
           label={home ? 'Search for another city' : 'Search for your city'}
           value={words}
           onChange={setWords}
-          onSubmit={() => submit(words)}
+          onSubmit={() => submit()}
         />
-        {search.status !== 'off' && (
-          <Button
-            label="Cancel"
-            onPress={() => {
-              setWords('');
-              stop();
-            }}
-          />
-        )}
+        {isOn && <Button label="Cancel" onPress={cancel} />}
       </View>
 
-      {search.status !== 'off' && (
+      {isOn && (
         <SearchResults
           title="Where’s home?"
           verb="Choose"
@@ -83,7 +64,7 @@ export default function HomeCityScreen() {
         />
       )}
       {/* It stays, out of sight, so it can turn to the city you choose. */}
-      <View style={[styles.below, search.status !== 'off' && styles.hidden]}>
+      <View style={[styles.below, isOn && styles.hidden]}>
         {home && (
           <ListCard title={home.name}>
             <View style={styles.remove}>

@@ -39,6 +39,8 @@ export function readTripData(text: string): TripData {
   const days = version < 2 ? [] : list(file.days, 'days').map(readDay);
   // You don't have to say anything about yourself, so what's missing here is just empty.
   const profile = readProfile(file.profile ?? {});
+  // Someone who already had trips knows their way around, so there's nothing left to ask.
+  if (version < 4) profile.questionsAsked = trips.length > 0;
   const countries = list(file.countries ?? [], 'countries').map(readCountry);
   const tripIds = unique(trips, 'trips');
   unique(stops, 'stops');
@@ -63,12 +65,13 @@ export function writeTripData(data: TripData): string {
 }
 
 function readProfile(raw: unknown): Profile {
-  const { distances = null, home = null } = fields(raw, 'The profile');
+  const { distances = null, home = null, questionsAsked = false } = fields(raw, 'The profile');
   check(
     distances === null || distances === 'km' || distances === 'miles',
     'Distances have to be in “km” or “miles”, or empty.',
   );
-  return { distances, home: home === null ? null : readHome(home) };
+  check(typeof questionsAsked === 'boolean', 'questionsAsked has to be true or false.');
+  return { distances, home: home === null ? null : readHome(home), questionsAsked };
 }
 
 function readHome(raw: unknown): Home {
