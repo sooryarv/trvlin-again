@@ -1,16 +1,16 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import type { ComponentRef } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ActionSheet } from '@/components/ActionSheet';
 import type { Action } from '@/components/ActionSheet';
 import { BackLink } from '@/components/BackLink';
-import { Button } from '@/components/Button';
 import { CornerMap } from '@/components/CornerMap';
-import { count, dateRange } from '@/components/dateRange';
 import { dayFacts, dayInAddress, dayName, dayOnMap, daysOf } from '@/components/dayNames';
 import type { Day } from '@/components/dayNames';
 import { DaySection } from '@/components/DaySection';
+import { useDistances } from '@/components/distances';
 import { DragList } from '@/components/DragList';
 import { useLastDayOnMap } from '@/components/lastDayOnMap';
 import { NoTrip } from '@/components/NoTrip';
@@ -28,6 +28,7 @@ import { PlaceSearch } from '@/components/PlaceSearch';
 import type { NewPlace } from '@/components/PlaceSearch';
 import { Screen } from '@/components/Screen';
 import { TextBox } from '@/components/TextBox';
+import { TripDates } from '@/components/TripDates';
 import { useDayInView } from '@/components/useDayInView';
 import { useScrollSpot } from '@/components/useScrollSpot';
 import { changeTrips, useTrips } from '@/storage';
@@ -35,12 +36,14 @@ import { spacing, text, useColors } from '@/theme';
 import {
   addStop,
   DAY_NOTE_LENGTH,
-  dayCount,
   dayNote,
+  deleteTrip,
+  editTrip,
   findStop,
   hasLocation,
   newId,
   stopsOn,
+  today,
 } from '@/trips';
 import type { Stop } from '@/trips';
 
@@ -50,8 +53,11 @@ export default function TripScreen() {
   const colors = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data } = useTrips();
+  const distances = useDistances();
   const spot = useScrollSpot();
   const { scroller, goToTop, goBack } = spot;
+  const [isTripMenuOpen, setIsTripMenuOpen] = useState(false);
+  const [isRenamingTrip, setIsRenamingTrip] = useState(false);
   const [chosen, setChosen] = useState<Stop | null>(null);
   const [renaming, setRenaming] = useState<Stop | null>(null);
   const [noting, setNoting] = useState<number | null>(null);
@@ -61,7 +67,8 @@ export default function TripScreen() {
   const [newIds, setNewIds] = useState<string[]>([]);
   const trip = data.trips.find((other) => other.id === id);
   const days = trip ? daysOf(trip) : [null];
-  const reading = useDayInView(days, spacing.m);
+  const list = useRef<ComponentRef<typeof View>>(null);
+  const reading = useDayInView(days, list, spacing.m);
   const shownDay = dayOnMap(days, reading.day, (day) => stopsOn(data, id, day).some(hasLocation));
   useLastDayOnMap((day) => {
     if (day === shownDay || !days.includes(day)) return;
@@ -69,6 +76,15 @@ export default function TripScreen() {
     scroller.current?.scrollTo({ y, animated: false });
   });
   if (!trip) return <NoTrip />;
+
+  function rename(name: string) {
+    void changeTrips((latest) => editTrip(latest, id, { name }, today()), `Renamed to ${name}`);
+  }
+
+  function remove() {
+    void changeTrips((latest) => deleteTrip(latest, id), `${trip!.name} deleted`);
+    router.dismissTo('/');
+  }
 
   function add(place: NewPlace, day: Day, message?: string) {
     const { name, latitude, longitude } = place;
@@ -103,14 +119,16 @@ export default function TripScreen() {
         reading.onScroll(y, viewport);
       }}
       left={<BackLink to="/" label="Trips" />}
-      right={<Button label="Edit" onPress={() => router.push(`/trip/${id}/edit`)} />}
     >
-      <PageTitle>{trip.name}</PageTitle>
-      <Text style={[text.body, { color: colors.secondaryText }]}>
-        {trip.startDate && trip.endDate
-          ? `${dateRange(trip.startDate, trip.endDate)}, ${count(dayCount(trip), 'day')}`
-          : 'No dates yet'}
-      </Text>
+      <PageTitle
+        menu={{
+          accessibilityLabel: `${trip.name}, rename or delete`,
+          onOpen: () => setIsTripMenuOpen(true),
+        }}
+      >
+        {trip.name}
+      </PageTitle>
+      <TripDates trip={trip} />
 
       <PlaceSearch
         key={pinning?.id}
@@ -137,39 +155,40 @@ export default function TripScreen() {
             Where to first? Search for a place, or type a name below.
           </Text>
         )}
-        <DragList
-          onMove={(stop, day, position) => {
-            reading.setDay(day);
-            dropPlace(stop, day, position);
-          }}
-          onDragging={(isOn) => {
-            setIsDragging(isOn);
-            setSwipedId(null);
-          }}
-          covered={SEARCH_BAR}
-          onLayout={reading.onListLayout}
-          style={styles.days}
-        >
-          {days.map((day) => (
-            <View key={day} onLayout={(event) => reading.onDayLayout(day, event)}>
-              <DaySection
-                day={day}
-                facts={dayFacts(trip, day, stopsOn(data, id, day))}
-                note={dayNote(data, id, day)}
-                onNote={day === null ? undefined : () => setNoting(day)}
-                stops={stopsOn(data, id, day)}
-                days={days}
-                swipedId={swipedId}
-                onSwipe={setSwipedId}
-                onAdd={(name) => add({ name, latitude: null, longitude: null }, day)}
-                onChoose={(stop) => {
-                  setChosen(stop);
-                  reading.setDay(day);
-                }}
-              />
-            </View>
-          ))}
-        </DragList>
+        <View ref={list}>
+          <DragList
+            onMove={(stop, day, position) => {
+              reading.setDay(day);
+              dropPlace(stop, day, position);
+            }}
+            onDragging={(isOn) => {
+              setIsDragging(isOn);
+              setSwipedId(null);
+            }}
+            covered={SEARCH_BAR}
+            style={styles.days}
+          >
+            {days.map((day) => (
+              <View key={day} onLayout={(event) => reading.onDayLayout(day, event)}>
+                <DaySection
+                  day={day}
+                  facts={dayFacts(trip, day, stopsOn(data, id, day), distances)}
+                  note={dayNote(data, id, day)}
+                  onNote={day === null ? undefined : () => setNoting(day)}
+                  stops={stopsOn(data, id, day)}
+                  days={days}
+                  swipedId={swipedId}
+                  onSwipe={setSwipedId}
+                  onAdd={(name) => add({ name, latitude: null, longitude: null }, day)}
+                  onChoose={(stop) => {
+                    setChosen(stop);
+                    reading.setDay(day);
+                  }}
+                />
+              </View>
+            ))}
+          </DragList>
+        </View>
         {shownDay !== undefined && (
           <CornerMap
             day={shownDay}
@@ -181,6 +200,25 @@ export default function TripScreen() {
         )}
       </PlaceSearch>
 
+      {isTripMenuOpen && (
+        <ActionSheet
+          title={trip.name}
+          actions={[
+            { label: 'Rename', onPress: () => setIsRenamingTrip(true) },
+            { label: 'Delete trip', isDestructive: true, onPress: remove },
+          ]}
+          onClose={() => setIsTripMenuOpen(false)}
+        />
+      )}
+      {isRenamingTrip && (
+        <TextBox
+          title="Rename trip"
+          field="Name"
+          value={trip.name}
+          onSave={rename}
+          onClose={() => setIsRenamingTrip(false)}
+        />
+      )}
       {chosen && (
         <ActionSheet
           title={chosen.name}

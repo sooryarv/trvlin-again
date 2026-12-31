@@ -41,9 +41,12 @@ test('a day says its date, and how long its trail is once it has one', () => {
     position: 0,
   });
   const [tower, factory] = [stop('tower', 38.6916, -9.216), stop('factory', 38.7035, -9.1789)];
-  const say = (day: number | null, stops: Stop[]) => factsText(dayFacts(trip, day, stops));
+  const say = (day: number | null, stops: Stop[]) => factsText(dayFacts(trip, day, stops, 'km'));
 
   expect(say(1, [tower, factory])).toBe('Wed 12 May · 3.5 km in a straight line');
   expect(say(1, [tower])).toBe('Wed 12 May');
   expect(say(null, [tower, factory])).toBe('Not on a day yet');
+  expect(factsText(dayFacts(trip, 1, [tower, factory], 'miles'))).toBe(
+    'Wed 12 May · 2.2 miles in a straight line',
+  );
 });

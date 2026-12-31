@@ -4,7 +4,9 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { MIN_TOUCH, spacing, text, textSize, useColors } from '@/theme';
+import type { Dates } from '@/trips';
 
+import { DateBoxes } from './DateBoxes';
 import { focusStill } from './focusStill';
 import { Cross } from './GroupMark';
 import { Notches } from './Notches';
@@ -15,17 +17,18 @@ type ViewRef = ComponentRef<typeof View>;
 type Props = {
   isOpen: boolean;
   onOpen: () => void;
-  /** Called with a name that isn't empty. */
-  onStart: (name: string) => void;
+  /** Called with a name that isn't empty. The dates can be. */
+  onStart: (name: string, dates: Dates) => void;
   /** For the ticket's flight to the list. */
   ticket: RefObject<ViewRef | null>;
 };
 
-/** A button that opens into a blank ticket. Fill in a name and it's your first trip. */
+/** A button that opens into a blank ticket. One word is enough for a first trip. */
 export function StartTicket({ isOpen, onOpen, onStart, ticket }: Props) {
   const colors = useColors();
   const field = useRef<ComponentRef<typeof TextInput>>(null);
   const [name, setName] = useState('');
+  const [dates, setDates] = useState<Dates>({ startDate: null, endDate: null });
   const [isFocused, setIsFocused] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   // With large text the stub no longer fits beside the main part and drops below it.
@@ -48,7 +51,7 @@ export function StartTicket({ isOpen, onOpen, onStart, ticket }: Props) {
       unroll(onOpen, () => focusStill(field));
     } else if (name.trim()) {
       field.current?.blur();
-      onStart(name.trim());
+      onStart(name.trim(), dates);
     } else {
       setProblem('Give the trip a name.');
       focusStill(field);
@@ -104,6 +107,10 @@ export function StartTicket({ isOpen, onOpen, onStart, ticket }: Props) {
               { color: colors.text, borderColor: isFocused ? colors.accent : colors.line },
             ]}
           />
+          {/* Only once it's open, so nobody gets to them before they see them. */}
+          {isOpen && (
+            <DateBoxes dates={dates} onChange={setDates} onProblem={setProblem} isOnTicket />
+          )}
           <View aria-hidden style={styles.way}>
             <View style={[styles.dashes, { borderColor: colors.line }]} />
             <Cross size={12} color={colors.accent} />

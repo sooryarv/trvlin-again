@@ -101,6 +101,8 @@ const styles = StyleSheet.create({
     paddingTop: spacing.m,
     // In front of the search field too, which it can touch when a phone is on its side.
     zIndex: 3,
+    // The clear edge above the map lets touches through, to the place behind it.
+    pointerEvents: 'box-none',
   },
   hidden: { opacity: 0, pointerEvents: 'none' },
   card: {

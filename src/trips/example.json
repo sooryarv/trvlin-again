@@ -1,5 +1,15 @@
 {
-  "version": 2,
+  "version": 3,
+  "profile": {
+    "distances": "km",
+    "home": { "name": "Oslo", "latitude": 59.9133, "longitude": 10.739 }
+  },
+  "countries": [
+    { "code": "NO", "list": "visited", "lastVisit": null },
+    { "code": "JP", "list": "visited", "lastVisit": "2019-07" },
+    { "code": "JP", "list": "wishlist", "lastVisit": null },
+    { "code": "PT", "list": "wishlist", "lastVisit": null }
+  ],
   "trips": [
     {
       "id": "5b0a6c1e-6f0e-4c39-9a55-0f2f7c7f6a01",

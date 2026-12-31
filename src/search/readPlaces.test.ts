@@ -15,10 +15,13 @@ test('a place has a name, what and where it is, and its location the right way r
       id: 'way1',
       name: 'Belém Tower',
       detail: 'Attraction · Lisbon, Portugal',
+      countryCode: null,
       latitude: 38.6916,
       longitude: -9.2159,
     },
   ]);
+  const address = { ...lisbon.address, country_code: 'pt' };
+  expect(read(feature({ name: 'Belém Tower', address }))[0].countryCode).toBe('PT');
 });
 
 test('labels become words, and vague ones are left out', () => {
@@ -52,6 +55,20 @@ test('a city doesn’t repeat its own name, and an address uses its street', () 
   );
   const address = { road: 'Rua Augusta', house_number: '12', ...lisbon.address };
   expect(read(feature({ name: '', type: 'house', address }))[0].name).toBe('Rua Augusta 12');
+});
+
+test('looking for a city leaves out its parts, unless a part is all there is', () => {
+  const part = (id: number, name: string, addresstype: string, country_code: string) =>
+    feature({ osm_id: id, name, type: 'administrative', addresstype, address: { country_code } });
+  const paris = [
+    part(1, 'Paris', 'suburb', 'fr'),
+    part(2, 'Paris', 'city', 'fr'),
+    part(3, 'Paris', 'town', 'us'),
+    part(4, 'Paris', 'city_district', 'fr'),
+  ];
+  const ids = (...features: unknown[]) => readPlaces({ features }, 'cities').map(({ id }) => id);
+  expect(ids(...paris)).toEqual(['way2', 'way3']);
+  expect(ids(part(5, 'Brooklyn', 'suburb', 'us'))).toEqual(['way5']);
 });
 
 test('the same place twice is shown once', () => {

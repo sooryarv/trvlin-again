@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { canBackUp, changeTrips, chooseBackup, forgetUndo, saveBackup, useTrips } from '@/storage';
 import { spacing, text, useColors } from '@/theme';
 import { mergeTrips, TripDataError } from '@/trips';
 import type { DateText } from '@/trips';
 
-import { Button } from './Button';
+import { CardRow } from './CardRow';
 import { count } from './dateRange';
+import { ListCard } from './ListCard';
 
 /** Brings trips back from a backup file. `open` answers whether it did. */
 export function useOpenBackup() {
@@ -32,7 +33,7 @@ export function useOpenBackup() {
   return { problem, open };
 }
 
-/** Saves every trip to a file, or brings trips back from one. */
+/** Says what's saved and where, and moves it to a file and back. */
 export function Backup({ today }: { today: DateText }) {
   const colors = useColors();
   const { data } = useTrips();
@@ -40,31 +41,23 @@ export function Backup({ today }: { today: DateText }) {
   if (!canBackUp) return null;
 
   return (
-    <View style={[styles.section, { borderColor: colors.line }]}>
-      <Text style={[text.footnote, styles.words, { color: colors.secondaryText }]}>
-        Trips are saved in this browser only. A backup keeps them safe, or moves them to another
-        device.
+    <ListCard title="What’s saved">
+      <Text style={[text.body, styles.words, { color: colors.text }]}>
+        Your trips, home and countries are saved in this browser only, and it may clear them if you
+        don’t come back for a while. A backup holds all of it. Keep it somewhere safe, or use it to
+        move to another device.
       </Text>
-      <View style={styles.buttons}>
-        {data.trips.length > 0 && (
-          <Button label="Save a backup" onPress={() => void saveBackup(data, today)} />
-        )}
-        <Button label="Open a backup" onPress={() => void open()} />
-      </View>
-      <Text role="status" style={[text.body, styles.words, { color: colors.accent }]}>
+      {data.trips.length > 0 && (
+        <CardRow label="Save a backup" onPress={() => void saveBackup(data, today)} />
+      )}
+      <CardRow label="Open a backup" onPress={() => void open()} />
+      <Text role="status" style={[text.body, problem && styles.words, { color: colors.accent }]}>
         {problem}
       </Text>
-    </View>
+    </ListCard>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { marginTop: spacing.xl, paddingTop: spacing.m, borderTopWidth: 1 },
-  words: { textAlign: 'center' },
-  buttons: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    columnGap: spacing.l,
-  },
+  words: { paddingHorizontal: spacing.m, paddingVertical: 12 },
 });

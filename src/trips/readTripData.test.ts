@@ -17,11 +17,26 @@ test('the example in the docs opens, and saving it changes nothing', () => {
   expect(JSON.parse(writeTripData(data))).toEqual(example);
 });
 
-test('trips saved before days had notes still open, with every trip and place as it was', () => {
-  const { trips, stops } = example;
-  const data = readTripData(JSON.stringify({ version: 1, trips, stops }));
-  expect(data).toEqual({ ...readTripData(JSON.stringify(example)), days: [] });
-  expect(JSON.parse(writeTripData(data)).version).toBe(2);
+test.each<[string, object]>([
+  ['days had notes', { version: 1, days: undefined }],
+  ['there were settings', { version: 2 }],
+])('trips saved before %s still open, with everything they had', (_, older) => {
+  const { days, ...file } = { ...example, profile: undefined, countries: undefined, ...older };
+  const data = readTripData(JSON.stringify({ ...file, days }));
+  const now = readTripData(JSON.stringify(example));
+  expect(data).toEqual({ ...NO_TRIPS, trips: now.trips, stops: now.stops, days: days ?? [] });
+  expect(JSON.parse(writeTripData(data)).version).toBe(3);
+});
+
+test('what you haven’t said about yourself is empty, and no reason to refuse the file', () => {
+  const data = readTripData(
+    changed((file) => {
+      file.profile = { distances: 'miles' };
+      delete file.countries;
+    }),
+  );
+  expect(data.profile).toEqual({ distances: 'miles', home: null });
+  expect(data.countries).toEqual([]);
 });
 
 test('having no trips is fine', () => {
@@ -47,6 +62,14 @@ test.each<[string, (file: any) => void]>([
   ['a note for day 0', (file) => (file.days[0].day = 0)],
   ['a note for a missing trip', (file) => (file.days[0].tripId = 'gone')],
   ['two notes for one day', (file) => file.days.push(file.days[0])],
+  ['distances in something else', (file) => (file.profile.distances = 'steps')],
+  ['a home without a name', (file) => (file.profile.home.name = '')],
+  ['a home that is nowhere', (file) => (file.profile.home.latitude = null)],
+  ['a country by its name', (file) => (file.countries[0].code = 'Canada')],
+  ['a country on no list', (file) => delete file.countries[0].list],
+  ['a country twice on one list', (file) => file.countries.push(file.countries[0])],
+  ['a last visit that isn’t a month', (file) => (file.countries[0].lastVisit = 'July')],
+  ['a last visit to a wish', (file) => (file.countries.at(-1).lastVisit = '2019')],
   ['a trip that is just text', (file) => (file.trips[0] = 'Lisbon')],
 ])('refuses %s', (_, change) => {
   expect(() => readTripData(changed(change))).toThrow(TripDataError);
@@ -64,8 +87,9 @@ test('says when the file is from a newer app, which is not the same as broken', 
       return (error as TripDataError).isNewer;
     }
   };
-  expect(isNewer(3)).toBe(true);
+  expect(isNewer(4)).toBe(true);
   expect(isNewer(0)).toBe(false);
+  expect(isNewer(1.5)).toBe(false);
 });
 
 test('a place on a day the trip does not have goes to Maybe, and gaps close', () => {

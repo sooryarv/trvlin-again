@@ -30,6 +30,25 @@ export function DayIcon({ color }: Props) {
   );
 }
 
+/** A pencil, for something you can change right here. */
+export function PenIcon({ color }: Props) {
+  return (
+    <View style={[styles.icon, styles.pencil]}>
+      <View style={[styles.shaft, { borderColor: color }]} />
+      <View style={[styles.point, { borderTopColor: color }]} />
+    </View>
+  );
+}
+
+/** Points down, beside a name that opens a menu. */
+export function MenuIcon({ color }: Props) {
+  return (
+    <View style={styles.icon}>
+      <View style={[styles.arrow, { borderColor: color }]} />
+    </View>
+  );
+}
+
 /** Three lines, for something you can drag up and down. */
 export function HandleIcon({ color }: Props) {
   return (
@@ -48,6 +67,21 @@ export function OpenIcon({ color }: Props) {
       <View style={[styles.corner, styles.topCorner, { borderColor: color }]} />
       <View style={[styles.corner, styles.bottomCorner, { borderColor: color }]} />
       <View style={[styles.pull, { backgroundColor: color }]} />
+    </View>
+  );
+}
+
+/** A cog wheel: eight teeth around a ring, and a smaller ring inside. */
+export function GearIcon({ color }: Props) {
+  return (
+    <View style={styles.gear}>
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((turn) => (
+        <View key={turn} style={[styles.spoke, { transform: [{ rotate: `${turn}deg` }] }]}>
+          <View style={[styles.tooth, { backgroundColor: color }]} />
+        </View>
+      ))}
+      <View style={[styles.rim, { borderColor: color }]} />
+      <View style={[styles.hub, { borderColor: color }]} />
     </View>
   );
 }
@@ -96,6 +130,33 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   header: { height: at(4) },
+  // Two sides of a small square, turned.
+  arrow: {
+    width: at(10),
+    height: at(10),
+    marginBottom: at(5),
+    borderRightWidth: at(2.5),
+    borderBottomWidth: at(2.5),
+    transform: [{ rotate: '45deg' }],
+  },
+  pencil: { width: at(16), height: at(16), transform: [{ rotate: '45deg' }] },
+  shaft: {
+    width: at(6),
+    height: at(11),
+    borderWidth: at(1.5),
+    borderTopLeftRadius: at(1.5),
+    borderTopRightRadius: at(1.5),
+  },
+  // A triangle: the top side of a box that has no size of its own.
+  point: {
+    width: 0,
+    height: 0,
+    borderLeftWidth: at(3),
+    borderRightWidth: at(3),
+    borderTopWidth: at(4),
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+  },
   lens: {
     position: 'absolute',
     top: at(3),
@@ -114,6 +175,18 @@ const styles = StyleSheet.create({
     borderRadius: at(1),
     transform: [{ rotate: '45deg' }],
   },
+  gear: { width: at(26), height: at(26), alignItems: 'center', justifyContent: 'center' },
+  // As tall as the wheel, so turning it carries the tooth at its top around the middle.
+  spoke: { position: 'absolute', width: at(5), height: at(26), alignItems: 'center' },
+  tooth: { width: at(5), height: at(5), borderRadius: at(1.5) },
+  rim: {
+    position: 'absolute',
+    width: at(19),
+    height: at(19),
+    borderWidth: at(2.5),
+    borderRadius: at(10),
+  },
+  hub: { width: at(8), height: at(8), borderWidth: at(2), borderRadius: at(4) },
   lines: { gap: 4 },
   dragLine: { width: 18, height: 2, borderRadius: 1 },
   corner: { position: 'absolute', width: 8, height: 8, borderWidth: 0 },

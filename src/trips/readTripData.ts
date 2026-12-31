@@ -1,7 +1,7 @@
-import { isDate } from './dates';
+import { isDate, isMonth } from './dates';
 import { tidy } from './trips';
 import { FORMAT_VERSION } from './types';
-import type { Stop, Trip, TripData, TripDay } from './types';
+import type { Country, Home, Profile, Stop, Trip, TripData, TripDay } from './types';
 
 /** Why some saved data can't be opened. `isNewer` means the app is out of date. */
 export class TripDataError extends Error {
@@ -27,18 +27,19 @@ export function readTripData(text: string): TripData {
   }
 
   const file = fields(raw, 'The file');
-  if (typeof file.version !== 'number') throw new TripDataError('This is not a trip file.');
-  if (file.version > FORMAT_VERSION) {
+  const { version } = file;
+  if (typeof version !== 'number') throw new TripDataError('This is not a trip file.');
+  if (version > FORMAT_VERSION) {
     throw new TripDataError('These trips were saved by a newer version of the app.', true);
   }
-  if (file.version !== 1 && file.version !== FORMAT_VERSION) {
-    throw new TripDataError('Unknown trip format version.');
-  }
+  if (!isCount(version, 1)) throw new TripDataError('Unknown trip format version.');
 
   const trips = list(file.trips, 'trips').map(readTrip);
   const stops = list(file.stops, 'stops').map(readStop);
-  // Version 1 is the same, without notes for days.
-  const days = file.version === 1 ? [] : list(file.days, 'days').map(readDay);
+  const days = version < 2 ? [] : list(file.days, 'days').map(readDay);
+  // You don't have to say anything about yourself, so what's missing here is just empty.
+  const profile = readProfile(file.profile ?? {});
+  const countries = list(file.countries ?? [], 'countries').map(readCountry);
   const tripIds = unique(trips, 'trips');
   unique(stops, 'stops');
   for (const stop of stops) {
@@ -49,7 +50,9 @@ export function readTripData(text: string): TripData {
   }
   const noted = new Set(days.map(({ tripId, day }) => `${day} ${tripId}`));
   check(noted.size === days.length, 'A day has two notes.');
-  return tidy({ version: FORMAT_VERSION, trips, stops, days });
+  const listed = new Set(countries.map(({ code, list }) => `${list} ${code}`));
+  check(listed.size === countries.length, 'A country is on the same list twice.');
+  return tidy({ version: FORMAT_VERSION, profile, countries, trips, stops, days });
 }
 
 /** Turns trips into text. It throws if that text couldn't be opened again. */
@@ -57,6 +60,36 @@ export function writeTripData(data: TripData): string {
   const text = JSON.stringify(data);
   readTripData(text);
   return text;
+}
+
+function readProfile(raw: unknown): Profile {
+  const { distances = null, home = null } = fields(raw, 'The profile');
+  check(
+    distances === null || distances === 'km' || distances === 'miles',
+    'Distances have to be in “km” or “miles”, or empty.',
+  );
+  return { distances, home: home === null ? null : readHome(home) };
+}
+
+function readHome(raw: unknown): Home {
+  const { name, latitude, longitude } = fields(raw, 'Your home');
+  check(isText(name), 'Your home has no name.');
+  check(
+    isWithin(latitude, 90) && isWithin(longitude, 180),
+    `Your home, “${name}”, needs a real latitude and longitude.`,
+  );
+  return { name, latitude, longitude };
+}
+
+function readCountry(raw: unknown): Country {
+  const { code, list: on, lastVisit = null } = fields(raw, 'A country');
+  check(typeof code === 'string' && /^[A-Z]{2}$/.test(code), 'A country needs a two-letter code.');
+  check(on === 'visited' || on === 'wishlist', `“${code}” isn’t on a list we know.`);
+  check(
+    lastVisit === null || (on === 'visited' && isMonth(lastVisit)),
+    `“${code}” needs a year for its last visit, or a year and a month.`,
+  );
+  return { code, list: on, lastVisit };
 }
 
 function readTrip(raw: unknown): Trip {

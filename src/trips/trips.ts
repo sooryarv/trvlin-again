@@ -1,7 +1,7 @@
 import { dayCount, groupOf } from './dates';
 import type { Dates } from './dates';
 import { inOrder, stopsOn } from './stops';
-import type { DateText, Stop, Trip, TripData } from './types';
+import type { Country, DateText, Stop, Trip, TripData } from './types';
 
 export type NewTrip = Pick<Trip, 'id' | 'name' | 'startDate' | 'endDate'>;
 
@@ -42,12 +42,18 @@ export function deleteTrip(data: TripData, tripId: string): TripData {
 
 /**
  * Adds trips from a backup. A trip that's already here goes back to how it is in
- * the backup, and trips that aren't in the backup stay as they are.
+ * the backup, and trips that aren't in the backup stay as they are. What you've chosen in
+ * Settings wins, and the backup only fills in what you haven't. Your countries come together.
  */
 export function mergeTrips(data: TripData, backup: TripData): TripData {
   const ids = new Set(backup.trips.map(({ id }) => id));
   return {
     ...data,
+    profile: {
+      distances: data.profile.distances ?? backup.profile.distances,
+      home: data.profile.home ?? backup.profile.home,
+    },
+    countries: mergeCountries(data.countries, backup.countries),
     trips: [
       ...data.trips.map((trip) => backup.trips.find(({ id }) => id === trip.id) ?? trip),
       ...backup.trips.filter(({ id }) => !data.trips.some((trip) => trip.id === id)),
@@ -55,6 +61,22 @@ export function mergeTrips(data: TripData, backup: TripData): TripData {
     stops: [...data.stops.filter(({ tripId }) => !ids.has(tripId)), ...backup.stops],
     days: [...data.days.filter(({ tripId }) => !ids.has(tripId)), ...backup.days],
   };
+}
+
+/**
+ * Every country on either side. If only one of them says you've been there, you have. A wish
+ * in the backup only counts for a country you haven't listed, because you may have been since.
+ */
+function mergeCountries(mine: Country[], backup: Country[]): Country[] {
+  const same = (one: Country) => (other: Country) =>
+    other.code === one.code && (other.list === one.list || one.list === 'wishlist');
+  return [
+    ...mine.map((country) => {
+      const saved = country.list === 'visited' && backup.find(same(country));
+      return saved ? { ...country, lastVisit: country.lastVisit ?? saved.lastVisit } : country;
+    }),
+    ...backup.filter((country) => !mine.some(same(country))),
+  ];
 }
 
 /** Places on days the trip no longer has, in the order they were planned. */

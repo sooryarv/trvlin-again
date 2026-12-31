@@ -32,14 +32,50 @@ export type TripDay = {
   note: string;
 };
 
+/** What distances are shown in. */
+export type Distances = 'km' | 'miles';
+
+/** The city you live in, never your address. */
+export type Home = { name: string; latitude: number; longitude: number };
+
+/** What's about you, and not about one of your trips. */
+export type Profile = {
+  /** Empty until you choose, so it can go by your phone's region. */
+  distances: Distances | null;
+  home: Home | null;
+};
+
+/** Where you've been, or where you'd like to go. */
+export type CountryList = 'visited' | 'wishlist';
+
+/** A country on one of your lists. One you'd go back to has a row on each. */
+export type Country = {
+  /** Two capital letters, like "PT". They're the same in every language (ISO 3166-1). */
+  code: string;
+  list: CountryList;
+  /** `YYYY-MM`, or only `YYYY`. Empty if you haven't said, and always on the wishlist. */
+  lastVisit: string | null;
+};
+
 /** Everything we save. `docs/trip-format.md` describes it for other programs. */
 export type TripData = {
   version: typeof FORMAT_VERSION;
+  profile: Profile;
+  countries: Country[];
   trips: Trip[];
   stops: Stop[];
   days: TripDay[];
 };
 
-export const FORMAT_VERSION = 2;
+export const FORMAT_VERSION = 3;
 
-export const NO_TRIPS: TripData = { version: FORMAT_VERSION, trips: [], stops: [], days: [] };
+export const NO_PROFILE: Profile = { distances: null, home: null };
+
+export const NO_TRIPS: TripData = {
+  version: FORMAT_VERSION,
+  profile: NO_PROFILE,
+  countries: [],
+  trips: [],
+  stops: [],
+  days: [],
+};

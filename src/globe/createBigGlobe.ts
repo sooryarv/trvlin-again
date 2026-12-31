@@ -60,7 +60,15 @@ export function createBigGlobe(canvas: HTMLCanvasElement, startColors: Colors): 
       mask!.canvas.width = mask!.canvas.height = size;
     }
     lastView = view;
-    drawGlobe(brush!, mask!, { view, pins: [], chosenId: null, ring: null, colors });
+    drawGlobe(brush!, mask!, {
+      view,
+      pins: [],
+      countries: [],
+      chosenId: null,
+      homeLift: 0,
+      ring: null,
+      colors,
+    });
     paintRoute(size);
   }
 

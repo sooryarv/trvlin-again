@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import type { ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Backup } from '@/components/Backup';
 import { Button } from '@/components/Button';
 import { count } from '@/components/dateRange';
 import { FrontPage } from '@/components/FrontPage';
@@ -11,6 +10,7 @@ import { GroupMark } from '@/components/GroupMark';
 import { PageTitle } from '@/components/PageTitle';
 import { Screen } from '@/components/Screen';
 import type { Scroller } from '@/components/Screen';
+import { SettingsButton } from '@/components/SettingsButton';
 import { TripGlobe } from '@/components/TripGlobe';
 import { TripPass } from '@/components/TripPass';
 import { tripSections } from '@/components/tripSections';
@@ -82,7 +82,8 @@ function TripList() {
       // The trail finds its way around things, so it waits until they're where they belong.
       hasTrail={!arrival.isMoving}
       scroller={scroller}
-      // A trip made in the example would be gone afterwards, so there it's left out.
+      // A trip made in the example would be gone afterwards, and settings are about your own.
+      left={!isExample && <SettingsButton />}
       right={!isExample && <Button label="New trip" bold onPress={() => router.push('/trip/new')} />}
     >
       <View ref={page}>
@@ -145,8 +146,6 @@ function TripList() {
             </View>
           );
         })}
-
-        {!isExample && <Backup today={today} />}
       </View>
     </Screen>
   );

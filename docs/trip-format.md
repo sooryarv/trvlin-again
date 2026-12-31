@@ -1,12 +1,29 @@
-# Trip format, version 2
+# Trip format, version 3
 
 One shape for everything that reads or writes trips: the app, backup files and any
-other program. It's JSON with a version number and three lists. Each list has the
-shape of a database table.
+other program. It's JSON with a version number, a profile and four lists. Each list has
+the shape of a database table, and the profile that of a table with one row per person.
 
 See [`example.json`](../src/trips/example.json) for a small, complete file: a trip with
-dates, an idea without them, a place with a location, one that's only a name, and a
-day with a note.
+dates, an idea without them, a place with a location, one that's only a name, a day
+with a note, a home, and countries on each list and on both.
+
+## Profile
+What's about you, and not about one of your trips.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `distances` | `km` or `miles`, or null | What distances are shown in. Null until you choose, and then the app goes by the phone's region |
+| `home` | an object, or null | The city you live in, with a `name`, `latitude` and `longitude`. Never an address. Null until you choose |
+
+## Countries
+Only countries you've put on a list have a row, in the order you added them.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `code` | text | Two capital letters, like `PT` ([ISO 3166-1](https://www.iso.org/iso-3166-country-codes.html)). One row per list at most. A code the app doesn't know is kept, and not counted or shown |
+| `list` | `visited` or `wishlist` | You've been there, or you'd like to go. A country you'd go back to has a row for each |
+| `lastVisit` | text or empty | When you were last there: `YYYY-MM`, or only `YYYY` if you don't know the month. Always empty on the wishlist. A file may leave it out |
 
 ## Trips
 | Field | Type | Meaning |
@@ -36,6 +53,14 @@ Only days with a note have a row, so a trip without notes has none.
 | `note` | text | What the day is about, like "Beach day". Never empty. The app stops at 30 characters, and longer notes from elsewhere still open |
 
 ## Rules
+- **Locations are the only thing distances come from.** They're worked out in kilometres and
+  turned into miles to show them. No distance is ever saved.
+- **A backup never changes what you chose.** Opening one only fills in what's still empty
+  in your profile. It adds its countries to yours, and if one of the two says you've been
+  somewhere, you have. Its wishes only count for countries you haven't listed at all,
+  because you may have been there since.
+- **A trip doesn't say which country it's in,** and the countries don't say which trip they
+  came from. You choose them yourself, and `lastVisit` is for trips that were never in here.
 - **Days are numbers, not dates.** Moving a trip by a week doesn't touch its places.
 - **No place is lost.** If its day disappears, it goes to the end of Maybe.
 - **Notes stay with their day number.** If the trip gets shorter, the note is kept out of
@@ -51,6 +76,7 @@ Only days with a note have a row, so a trip without notes has none.
 ## Versions
 | Version | What changed | Opening an older file |
 |---|---|---|
+| 3 | The `profile` and the `countries` list | Nothing is chosen yet. Nothing else changes |
 | 2 | The `days` list | It starts without notes. Nothing else changes |
 | 1 | The first one | |
 

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState } from 'react';
 
+import { pageOf } from './pageOf';
 import type { ArrivalParts, StartParts } from './useArrival';
 
 const FLIGHT: KeyframeAnimationOptions = {
@@ -34,8 +35,7 @@ export function sendToList(tripId: string, from: StartParts) {
  * it reaches up behind the bar, while everything in it stays where it was.
  */
 function reachUp(inside: HTMLElement) {
-  let page = inside.parentElement;
-  while (page && !/auto|scroll/.test(getComputedStyle(page).overflowY)) page = page.parentElement;
+  const page = pageOf(inside);
   if (!page) return () => {};
   const { style, offsetTop } = page;
   style.marginTop = `${-offsetTop}px`;

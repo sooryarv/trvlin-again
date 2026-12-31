@@ -10,12 +10,8 @@ import type { DragHandleProps, DragListProps } from './dragTypes';
  * The phone app will use Apple's own way to reorder a list. The website uses
  * `DragList.web.tsx`. The menu moves places on both.
  */
-export function DragList({ onLayout, style, children }: DragListProps) {
-  return (
-    <View onLayout={onLayout} style={style}>
-      {children}
-    </View>
-  );
+export function DragList({ style, children }: DragListProps) {
+  return <View style={style}>{children}</View>;
 }
 
 export function DragHandle(_: DragHandleProps) {

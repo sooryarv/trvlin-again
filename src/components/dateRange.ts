@@ -20,11 +20,22 @@ export function dateRange(start: DateText, end: DateText): string {
 
 /** One day of a trip: "Wed 12 May". */
 export function weekday(date: DateText): string {
+  return `${WEEKDAYS[new Date(`${date}T00:00:00Z`).getUTCDay()]} ${dayMonth(date)}`;
+}
+
+/** The same without its weekday, for where there's little room: "12 May". */
+export function dayMonth(date: DateText): string {
   const { month, day } = parts(date);
-  return `${WEEKDAYS[new Date(`${date}T00:00:00Z`).getUTCDay()]} ${day} ${month}`;
+  return `${day} ${month}`;
 }
 
 /** "1 place", "2 places". */
 export function count(amount: number, thing: string): string {
   return `${amount} ${thing}${amount === 1 ? '' : 's'}`;
+}
+
+/** A month on its own, "July 2019", or only its year. */
+export function monthYear(month: string): string {
+  const [year, number] = month.split('-');
+  return number ? `${MONTHS[Number(number) - 1]} ${year}` : year;
 }

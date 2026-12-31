@@ -30,6 +30,8 @@ thinking. PLAN.md has the checklist. Work on one task at a time.
 - `src/storage/`  saving and loading; the only place that knows how data is stored
 - `src/map/`      the map; the only place that imports MapLibre
 - `src/globe/`    the pixel globe, drawn by us on a canvas
+- `src/countries/`  the list of countries, and their shapes for the globe. The shapes load only
+                  when someone has a country on a list
 - `src/paper/`    the treasure map behind every page, drawn by us too: the parchment, the
                   compass, and a trail that keeps clear of words. Mark a new card or icon
                   that sits right on the paper with `paperMarks`
@@ -50,6 +52,9 @@ A lint rule enforces this, so storage or maps can be swapped in one folder.
 - A trip's dates and a place's location can both be empty. Work out Now, Upcoming,
   Possible and Past from the dates; never save them.
 - Say "straight line" wherever we show a distance that isn't a real route.
+- Home is a city, never an address. A country can be on both lists: been there, and on the
+  wishlist because you'd go back. Disputed borders follow the UN.
+- Work distances out in kilometres. `useDistances` says whether to show them in miles.
 - Never silently delete a place. If its day disappears, move it to Maybe.
 - Search runs when the user submits, not on every keystroke, and at most once a
   second. Repeated searches use the answer we have, and requests say which site is
@@ -73,6 +78,8 @@ If they clash, the HIG wins.
 - Touch targets at least 44x44. Everything draggable also works with buttons.
 - Text grows with the reader's text size setting. Respect safe areas, light and
   dark mode, and Reduce Motion. Never use colour alone to carry meaning.
+- Changes count right away, without a Save button. A form with Add or Save is only for
+  something that doesn't exist yet, or for typing a text.
 - Every page has one `PageTitle`. It names the browser tab and tells VoiceOver which page
   opened. Icons beside words get their size from `iconSize`, so they grow with the text.
 - Use the device's system font. Don't bundle Apple's fonts or icons on the web;
@@ -84,6 +91,8 @@ If they clash, the HIG wins.
 - Trip groups are the one exception to a single accent. Each has a colour and a
   shape: Now is a red target, Upcoming a teal dot, Possible a dashed ochre ring,
   Past an ink X.
+- On the globe, markers are trips, the house is home, and colours are countries: green with
+  a line around it for been there, dotted for the wishlist, green with dots for both.
 - Trip cards are travel passes. Show only real details (no made-up seats or
   barcodes), and don't assume a plane.
 

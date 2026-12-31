@@ -159,6 +159,13 @@ The plan is a list, and the map helps from the corner.
       also has its own link, `/welcome`, to show it from a phone that already has trips.
       *Check: the page doesn't jump when the iPhone's keyboard comes up, and the ticket
       stays above it.*
+- [x] Dates where you need them. The first ticket has room for "Starts" and "Ends", and one
+      word is still enough. A trip without dates shows two boxes at its top. Once it has
+      them, they fold into one line, and a tap on it brings the boxes back. A new date counts
+      right away, with Undo when places move to Maybe. The trip's name opens a small menu
+      with Rename and "Delete trip", so there's no Edit page any more.
+      *Check: pick a start and an end with the iPhone's own calendar. The boxes stay open
+      until you tap Done or something else.*
 - [ ] Try it on a friend who has never seen the app. Hand them the iPhone, ask them to
       plan two days somewhere, and don't help. Write down where they stop or hesitate,
       and fix that.
@@ -169,15 +176,43 @@ The plan is a list, and the map helps from the corner.
 **Version 1 is done when** someone new can plan a two-day trip on an iPhone
 without help, close Safari, and find it still there.
 
+## 6. Version 2: make it yours
+The app starts to know a little about you. It's all saved on the phone, so it still needs no
+account. Each task comes onto this list when we start on it.
+
+- [x] Settings, behind a cog wheel at the top left of the trip list: what's saved and where,
+      with the backup buttons that used to sit at the bottom of the list, who the maps and
+      the search are from, and "Delete everything" with Undo. No dark mode or text size
+      switch, because the phone already has those.
+      *Check: deleting leads to the front page, and Undo brings every trip back.*
+- [x] Kilometres or miles, in Settings. Until you choose, it goes by the phone's region.
+      *Check: every day of a trip changes, and the choice is still there after closing Safari.*
+- [x] Home base, in Settings: search for your city, and a house marks it on the globe. When
+      you're not on a trip, the globe rests there. Choosing it ticks the country it's in too.
+      It only finds cities, towns and villages, so nobody saves an address by accident.
+      *Check: the house drops where you live, and one Undo takes back all of it.*
+- [x] The countries you've been to and the ones you'd like to see, in Settings: by continent,
+      with a field that finds one as you type. The globe turns to a country you tick and
+      colours it in: green with a line around it if you've been, dotted if you'd like to go,
+      and green with dots if you've been and you'd go back. You can say when you were last
+      there: a month and a year, or only the year.
+      A line under the globe on the trip list says how many, and leads to the lists.
+      *Check: small countries like Malta show up too, and the globe still spins smoothly.*
+
 ## The data, in one picture
-    Trip   id, name, start date, end date (both empty = Possible),
-           whether its ticket moment has played
-    Stop   id, trip id, name, latitude, longitude (both empty = name only),
-           day number (empty = Maybe), position in that day
-    Day    trip id, day number, note (only days that have one)
+    Profile  kilometres or miles (empty = go by the phone),
+             home: a city's name, latitude, longitude (all empty = not set)
+    Country  two-letter code, been there or on the wishlist (you'd go back = both),
+             last visit: a year and a month, or only a year (can be empty)
+    Trip     id, name, start date, end date (both empty = Possible),
+             whether its ticket moment has played
+    Stop     id, trip id, name, latitude, longitude (both empty = name only),
+             day number (empty = Maybe), position in that day
+    Day      trip id, day number, note (only days that have one)
 
 - Stops store "day 2", not "13 May". Moving the whole trip by a week keeps the plan.
-- Each of the three is a plain list with IDs, the same shape as a database table.
+- Trips, stops, days and countries are plain lists, the same shape as database tables. The
+  profile would be a table with one row per person.
 - Now, Upcoming, Possible and Past are worked out from the dates, never saved, so
   they can't go out of date.
 - A trip without dates has no days yet, so all its places are in Maybe.
@@ -235,8 +270,21 @@ without help, close Safari, and find it still there.
 | No quick delete with one long swipe | Places are easy to remove by accident, and Remove is only one more tap | One tap slower than Mail |
 | A pixel treasure map behind the plan, with a trail that draws itself as you scroll | It matches the globe, and scrolling a trip feels like following a trail. Because the map moves with the plan, X's stay in the empty spots | The trail has to find a new way whenever the page changes length, and there's more movement on screen |
 | A front page for newcomers only | It says what the app is, and nobody with trips has to tap past it | You don't see it on a phone that has trips, so it also gets its own link |
-| "Start a trip" asks for a name and nothing else | You're in your first trip after one word. Dates can come later | One tap more than going straight to the form, and dates wait until you edit the trip |
+| "Start a trip" needs only a name, and takes dates if you have them | You're in your first trip after one word. With dates it lands as Upcoming and counts down | A ticket with three things to fill in looks a bit more like a form |
+| Dates are changed on the trip itself, and there's no Edit page | You see your days change while you pick. Undo does the job of Save and Cancel | An accidental date counts too. Until you leave the boxes, going back to the old date puts every place back |
+| The boxes only fold when you tap | On an iPhone, closing the calendar also leaves the box. Folding then would hide "Ends" before you got to it | They stay open until you tap Done or something else |
+| A small arrow beside the trip's name, for renaming and deleting | You rarely need them, so they don't take up a button. Apple's own apps put such a menu at the name too | Someone has to notice the arrow |
 | The globe closes in when you start a trip | Every movement leads somewhere: the globe fills the screen, and then shrinks into the compass on your list | Once the ticket is open, the headline stays away until you come back to the page |
+| Kilometres or miles is saved in the trip file, beside the trips | Saving, Undo and backups already look after that file, so nothing new has to | The format gets a new version, and an app from before it can't open the file |
+| Distances are worked out in kilometres, and only turned into miles to show them | One number to test, and changing your mind changes no trip | A little rounding, in the last digit |
+| "Delete everything" has Undo instead of a question | It works like deleting one trip, and nobody has to stop at a warning | Undo is there until your next tap. After that, only a backup brings trips back |
+| Home is a city, never an address | It's enough for a house on a globe, and the file never holds where you live | If your village isn't on the map, you pick the nearest town |
+| Between trips, the globe rests on home instead of on the next trip | It shows where you are: on a trip, or at home | The next trip can be round the back. It's still in the list and one flick away |
+| A country can be on both lists, as two rows | You've been, and you'd go back. Each row says one thing, so neither list has to know about the other | Going somewhere doesn't end the wish by itself. It turns into "I'd go back", and one tap takes it off |
+| The last visit is a month and a year, or only a year | That's what people remember years later, and "2019" beats nothing | One date for each country, not a row for every visit |
+| Disputed borders the way the UN draws them | One rule from outside, instead of us deciding each case. The list is the UN's members and observers, plus Kosovo and Taiwan | Not everyone will agree with every line. Greenland counts as Denmark, and Hong Kong as China |
+| The shapes of countries load once you have a country on a list | 24 KB that a new visitor never waits for | The colours come a moment after the globe |
+| Countries too small for our pixels get a mark | About sixty of them would show as three dots or none, and that's no fun if you've been there | The mark is bigger than the country, and it has no shape |
 | Example trips live in memory only | You can try everything, and none of it can end up between your own trips or in a backup | Reloading the page forgets what you changed in the example |
 
 The dashed trail is a straight line between stops, not walking directions.

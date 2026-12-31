@@ -57,7 +57,6 @@ export function DragList({
   onDragging,
   canDrag = true,
   covered = 0,
-  onLayout,
   style,
   children,
 }: DragListProps) {
@@ -166,7 +165,7 @@ export function DragList({
   return (
     <RoomContext value={room}>
       <DragContext value={{ canDrag, start, move, end }}>
-        <View ref={list} onLayout={onLayout} style={[styles.list, style]}>
+        <View ref={list} style={[styles.list, style]}>
           {children}
           {room && (
             <View
