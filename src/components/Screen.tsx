@@ -21,6 +21,8 @@ type Props = {
   scroller?: Ref<Scroller>;
   /** Told how far down the page someone is, and how much of it they see, while it scrolls. */
   onScroll?: (y: number, viewport: number) => void;
+  /** Something in front of the page that stays where it is, like a pane. */
+  over?: ReactNode;
 };
 
 /** A page that scrolls over old paper, with room for the notch and the Home bar. */
@@ -32,6 +34,7 @@ export function Screen({
   hasTrail = false,
   scroller,
   onScroll,
+  over,
 }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -69,9 +72,13 @@ export function Screen({
         <TreasureMap hasTrail={hasTrail} />
         {children}
       </ScrollView>
+      {over}
     </View>
   );
 }
+
+/** How tall the row of buttons above a page is. */
+export const BAR_HEIGHT = MIN_TOUCH + spacing.xs;
 
 /** Lets the last thing on a page scroll clear of the undo message. */
 export const BOTTOM_SPACE = 96;

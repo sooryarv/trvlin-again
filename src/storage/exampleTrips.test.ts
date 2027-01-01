@@ -64,7 +64,7 @@ test('the example shows distances the way you chose, and not where you live or h
   await store.change((data) => addCountry(data, 'PT', 'visited'));
   await store.openExample(add('Lisbon')(NO_TRIPS));
   const { profile, countries } = store.getState().data;
-  expect([profile, countries]).toEqual([{ distances: 'miles', home: null }, []]);
+  expect([profile, countries]).toEqual([{ ...NO_TRIPS.profile, distances: 'miles' }, []]);
   store.closeExample();
   expect(store.getState().data.profile.home?.name).toBe('Porto');
 });

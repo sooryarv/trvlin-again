@@ -6,10 +6,19 @@ const SIZES: SheetSize[] = ['small', 'half', 'tall'];
 /** In points per millisecond. Faster than this is a flick. */
 const FLICK = 0.3;
 
-/** The three heights, in order even on a short screen, like an iPhone on its side. */
-export function sheetHeights(room: number, small: number, clearAbove: number): SheetHeights {
+/**
+ * The three heights, in order even on a short screen, like an iPhone on its side. `share` is how
+ * much of the screen the middle one takes, if that's enough for the `least` it has to show.
+ */
+export function sheetHeights(
+  room: number,
+  small: number,
+  clearAbove: number,
+  share = 0.5,
+  least = small + 100,
+): SheetHeights {
   const tall = Math.max(small, room - clearAbove);
-  return { small, half: Math.min(tall, Math.max(room / 2, small + 100)), tall };
+  return { small, half: Math.min(tall, Math.max(room * share, least)), tall };
 }
 
 /** Where to rest after a drag. A flick goes one step its own way, and otherwise the nearest wins. */

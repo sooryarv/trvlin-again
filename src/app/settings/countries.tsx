@@ -3,7 +3,8 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { BackLink } from '@/components/BackLink';
 import { Button } from '@/components/Button';
-import { ContinentRow, CountryRow, TickLine } from '@/components/CountryRows';
+import { CountryCard } from '@/components/CountryCard';
+import { CountryRow, TickLine } from '@/components/CountryRows';
 import { countCountries, globeWords } from '@/components/countryWords';
 import { monthYear } from '@/components/dateRange';
 import { MonthField } from '@/components/MonthField';
@@ -13,10 +14,8 @@ import { SearchField } from '@/components/SearchField';
 import { Segments } from '@/components/Segments';
 import { useToday } from '@/components/useToday';
 import { useWayBack } from '@/components/useWayBack';
-import { CONTINENTS, COUNTRIES, findCountries } from '@/countries';
-import type { Continent, Nation } from '@/countries';
+import type { Nation } from '@/countries';
 import { Globe } from '@/globe';
-import { paperMarks } from '@/paper';
 import { changeTrips, useTrips } from '@/storage';
 import { spacing, text, useColors } from '@/theme';
 import { addCountry, removeCountry, setLastVisit } from '@/trips';
@@ -34,7 +33,6 @@ export default function CountriesScreen() {
   const { home } = profile;
   const [list, setList] = useState<CountryList>('visited');
   const [typed, setTyped] = useState('');
-  const [open, setOpen] = useState<Continent[]>([]);
   /** The country that shows when you were there. */
   const [openCountry, setOpenCountry] = useState<string | null>(null);
   /** The last country you ticked. The globe turns to it. */
@@ -106,7 +104,7 @@ export default function CountriesScreen() {
     );
   };
 
-  const found = findCountries(typed);
+  const chosen = countries.filter((country) => country.list === list).map(({ code }) => code);
 
   return (
     <Screen left={<BackLink {...back} />}>
@@ -132,42 +130,7 @@ export default function CountriesScreen() {
         <SearchField label="Find a country" value={typed} onChange={setTyped} selectTextOnFocus />
         {typed !== '' && <Button label="Clear" onPress={() => setTyped('')} />}
       </View>
-      <View
-        {...paperMarks.card}
-        style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}
-      >
-        {typed.trim() ? (
-          <>
-            <Text
-              role="status"
-              style={[text.footnote, styles.status, { color: colors.secondaryText }]}
-            >
-              {found.length === 0 && `No country starts with “${typed.trim()}”.`}
-            </Text>
-            {found.map(row)}
-          </>
-        ) : (
-          CONTINENTS.map((name) => {
-            const all = COUNTRIES.filter(({ continent }) => continent === name);
-            const chosen = all.filter(({ code }) => isOn(code, list));
-            const isOpen = open.includes(name);
-            return (
-              <View key={name}>
-                <ContinentRow
-                  name={name}
-                  chosen={chosen}
-                  amount={isVisited ? `${chosen.length} of ${all.length}` : `${chosen.length}`}
-                  isOpen={isOpen}
-                  onPress={() =>
-                    setOpen(isOpen ? open.filter((other) => other !== name) : [...open, name])
-                  }
-                />
-                {isOpen && all.map(row)}
-              </View>
-            );
-          })
-        )}
-      </View>
+      <CountryCard typed={typed} chosen={chosen} hasTotals={isVisited} row={row} />
     </Screen>
   );
 }
@@ -175,7 +138,5 @@ export default function CountriesScreen() {
 const styles = StyleSheet.create({
   globe: { alignItems: 'center', marginVertical: spacing.m },
   search: { flexDirection: 'row', alignItems: 'center', gap: spacing.m, marginVertical: spacing.m },
-  card: { borderWidth: 1, borderRadius: 14, overflow: 'hidden' },
-  status: { paddingHorizontal: spacing.m },
   ask: { marginBottom: spacing.xs },
 });

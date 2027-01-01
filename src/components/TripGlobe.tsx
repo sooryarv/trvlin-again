@@ -3,7 +3,7 @@ import type { ComponentRef, Ref } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Globe } from '@/globe';
-import type { GlobePin } from '@/globe';
+import type { GlobePin, RestOn } from '@/globe';
 import { Compass, paperMarks } from '@/paper';
 import { MIN_TOUCH, spacing, text, textSize, useColors } from '@/theme';
 import { firstPinned } from '@/trips';
@@ -20,6 +20,8 @@ type Props = {
   onJump: (group: TripGroup) => void;
   /** The trip that just ended. Its pin turns into an X when it's stamped. */
   ended?: TripSection;
+  /** What to turn to for now, instead of where it usually rests. */
+  turnTo?: RestOn | null;
   /** Whether it takes over from the big globe on the front page. */
   goesOn: boolean;
   /** The globe with its compass, for moving them. */
@@ -27,7 +29,7 @@ type Props = {
 };
 
 /** Your trips, home and countries on a globe, and a key that jumps to each group of trips. */
-export function TripGlobe({ data, groups, onJump, ended, goesOn, ref }: Props) {
+export function TripGlobe({ data, groups, onJump, ended, turnTo, goesOn, ref }: Props) {
   const router = useRouter();
   const colors = useColors();
 
@@ -50,7 +52,7 @@ export function TripGlobe({ data, groups, onJump, ended, goesOn, ref }: Props) {
   // the next trip, which is the first pin because the groups are in order.
   const current = trips.find(({ group }) => group === 'now');
   const endedPin = groups[0]?.group !== 'now' && trips.find(({ id }) => id === endedId);
-  const restOn = current || endedPin || home || trips[0] || null;
+  const restOn = turnTo || current || endedPin || home || trips[0] || null;
 
   // In pairs, so large text makes two even rows and never three and a leftover.
   const pairs = [groups.slice(0, 2), groups.slice(2)].filter((pair) => pair.length > 0);

@@ -43,6 +43,8 @@ export type Profile = {
   /** Empty until you choose, so it can go by your phone's region. */
   distances: Distances | null;
   home: Home | null;
+  /** Whether the two questions after your first trip are answered or skipped. They come once. */
+  questionsAsked: boolean;
 };
 
 /** Where you've been, or where you'd like to go. */
@@ -67,9 +69,9 @@ export type TripData = {
   days: TripDay[];
 };
 
-export const FORMAT_VERSION = 3;
+export const FORMAT_VERSION = 4;
 
-export const NO_PROFILE: Profile = { distances: null, home: null };
+export const NO_PROFILE: Profile = { distances: null, home: null, questionsAsked: false };
 
 export const NO_TRIPS: TripData = {
   version: FORMAT_VERSION,

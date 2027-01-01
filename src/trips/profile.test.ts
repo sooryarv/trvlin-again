@@ -1,4 +1,4 @@
-import { addCountry, inUnit, removeCountry, setLastVisit } from './profile';
+import { addCountry, finishQuestions, inUnit, removeCountry, setLastVisit } from './profile';
 import { NO_TRIPS } from './types';
 
 test('miles are worked out from kilometres', () => {
@@ -23,4 +23,10 @@ test('a last visit belongs to where you’ve been, and adding a country again ke
   expect(dated.countries).toEqual([wish('NO'), been('NO', '2019-07')]);
   expect(addCountry(dated, 'NO', 'visited')).toBe(dated);
   expect(setLastVisit(dated, 'NO', null)).toEqual(both);
+});
+
+test('the questions come once, and saying you’re done with them changes nothing else', () => {
+  const data = addCountry(NO_TRIPS, 'NO', 'visited');
+  const done = finishQuestions(data);
+  expect(done).toEqual({ ...data, profile: { ...data.profile, questionsAsked: true } });
 });

@@ -1,4 +1,4 @@
-# Trip format, version 3
+# Trip format, version 4
 
 One shape for everything that reads or writes trips: the app, backup files and any
 other program. It's JSON with a version number, a profile and four lists. Each list has
@@ -15,6 +15,7 @@ What's about you, and not about one of your trips.
 |---|---|---|
 | `distances` | `km` or `miles`, or null | What distances are shown in. Null until you choose, and then the app goes by the phone's region |
 | `home` | an object, or null | The city you live in, with a `name`, `latitude` and `longitude`. Never an address. Null until you choose |
+| `questionsAsked` | true or false | Whether you've answered or skipped the two questions that come after your first trip. A file may leave it out, and then it's false |
 
 ## Countries
 Only countries you've put on a list have a row, in the order you added them.
@@ -76,6 +77,7 @@ Only days with a note have a row, so a trip without notes has none.
 ## Versions
 | Version | What changed | Opening an older file |
 |---|---|---|
+| 4 | `questionsAsked` in the profile | Someone who already has trips isn't asked. Nothing else changes |
 | 3 | The `profile` and the `countries` list | Nothing is chosen yet. Nothing else changes |
 | 2 | The `days` list | It starts without notes. Nothing else changes |
 | 1 | The first one | |

@@ -15,8 +15,14 @@ type Props = {
   onResize: (size: SheetSize) => void;
   /** Told how much of the screen the sheet covers each time it comes to rest, and the least it can. */
   onSettle: (height: number, smallest: number) => void;
-  /** Slides out of sight, because the screen is about to go. */
+  /** Slides out of sight, because it or the screen is about to go. */
   isLeaving?: boolean;
+  /** How much of the screen it covers at half height, if that isn't half. */
+  share?: number;
+  /** How much of its content has to show at half height, even if that takes more of the screen. */
+  least?: number;
+  /** What VoiceOver calls the bar that resizes it, at each size. */
+  labels?: Record<SheetSize, string>;
   /** Stays at the top. Dragging it, or tapping the bar above it, resizes the sheet. */
   header: ReactNode;
   children: ReactNode;
@@ -24,15 +30,18 @@ type Props = {
 
 /** How much of the content shows at the smallest size, as a hint that there's more. */
 const PEEK = 126;
+/** How much more shows at half height, however short the screen is. */
+const MORE = 100;
 /** Always left clear at the top, for the back button and a glimpse of the map. */
 const CLEAR_ABOVE = 96;
 /** A finger that moves less than this is a tap. */
 const SLOP = 6;
 
-const NEXT: Record<SheetSize, { size: SheetSize; label: string }> = {
-  small: { size: 'half', label: 'Show the whole trip' },
-  half: { size: 'tall', label: 'Make the list taller' },
-  tall: { size: 'small', label: 'Make the list small' },
+const NEXT: Record<SheetSize, SheetSize> = { small: 'half', half: 'tall', tall: 'small' };
+const LABELS: Record<SheetSize, string> = {
+  small: 'Show the whole trip',
+  half: 'Make the list taller',
+  tall: 'Make the list small',
 };
 
 type Drag = { x: number; y: number; height: number; lastY: number; time: number; speed: number };
@@ -42,7 +51,17 @@ type Drag = { x: number; y: number; height: number; lastY: number; time: number;
  * in Apple Maps. The screen behind it still works. The content scrolls by itself,
  * so at half height you can read all of it and still see what's behind.
  */
-export function Sheet({ size, onResize, onSettle, isLeaving = false, header, children }: Props) {
+export function Sheet({
+  size,
+  onResize,
+  onSettle,
+  isLeaving = false,
+  share,
+  least = PEEK + MORE,
+  labels = LABELS,
+  header,
+  children,
+}: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
@@ -57,10 +76,11 @@ export function Sheet({ size, onResize, onSettle, isLeaving = false, header, chi
 
   const isMeasured = room > 0 && headerHeight > 0;
   const small = headerHeight + PEEK + insets.bottom;
-  const heights = sheetHeights(room, small, insets.top + CLEAR_ABOVE);
+  const half = headerHeight + least + insets.bottom;
+  const heights = sheetHeights(room, small, insets.top + CLEAR_ABOVE, share, half);
   const resting = heights[size];
   // On a phone on its side, half is already as tall as it gets.
-  const next = NEXT[heights.half < heights.tall || size === 'small' ? size : 'tall'];
+  const step = heights.half < heights.tall || size === 'small' ? size : 'tall';
 
   useEffect(() => {
     if (isMeasured) onSettle(resting, heights.small);
@@ -128,10 +148,10 @@ export function Sheet({ size, onResize, onSettle, isLeaving = false, header, chi
         >
           <Pressable
             role="button"
-            aria-label={next.label}
+            aria-label={labels[step]}
             aria-expanded={size !== 'small'}
             onPress={() => {
-              if (!justDragged.current) onResize(next.size);
+              if (!justDragged.current) onResize(NEXT[step]);
             }}
             style={styles.grabber}
           >

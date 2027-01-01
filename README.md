@@ -45,6 +45,11 @@ game. Words, buttons and the full map stay smooth, because those you have to rea
 map is the real map repainted as pixels, so it works for any city. *The cost:* a second map
 look to take care of.
 
+**You make something before it asks you anything.** Start a trip with one word, and it's yours.
+Only then come two questions, once, and you can skip both: where's home, and where have you
+been? The globe above them turns to each answer. *The cost:* someone who skips them may never
+find out that the globe can fill in.
+
 **Apple decides how it behaves, the treasure map how it looks.** Text grows with your
 setting, and light mode, dark mode, VoiceOver and Reduce Motion all work. If the two clash,
 Apple wins. *The cost:* less room for decoration.
@@ -100,6 +105,7 @@ erDiagram
         text homeName "a city, never an address"
         number homeLatitude "can be empty"
         number homeLongitude "can be empty"
+        boolean questionsAsked "true once the two questions are done"
     }
     COUNTRIES {
         text code PK "like PT"

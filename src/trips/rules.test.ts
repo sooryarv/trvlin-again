@@ -3,6 +3,7 @@ import { dayNote, setDayNote } from './days';
 import { addTrip, deleteTrip, editTrip, mergeTrips } from './trips';
 import {
   addCountry,
+  finishQuestions,
   removeCountry,
   setDistances,
   setHome,
@@ -181,6 +182,13 @@ test('a backup fills in your home, but never moves you', () => {
   expect(after(sample(), at('Oslo'))).toBe('Oslo');
   expect(after(at('Porto'), at('Oslo'))).toBe('Porto');
   expect(after(at('Porto'), sample())).toBe('Porto');
+});
+
+test('nobody who has answered the questions gets them again after opening a backup', () => {
+  const after = (data: TripData, backup: TripData) => mergeTrips(data, backup).profile.questionsAsked;
+  expect(after(sample(), finishQuestions(sample()))).toBe(true);
+  expect(after(finishQuestions(sample()), sample())).toBe(true);
+  expect(after(sample(), sample())).toBe(false);
 });
 
 test('a backup adds its countries, but an old wish never comes back for one you’ve listed', () => {

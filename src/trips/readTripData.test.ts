@@ -2,7 +2,7 @@ import example from './example.json';
 import { newId } from './newId';
 import { readTripData, TripDataError, writeTripData } from './readTripData';
 import { stopsOn } from './stops';
-import { NO_TRIPS } from './types';
+import { NO_PROFILE, NO_TRIPS } from './types';
 
 /** The example from the docs with one thing changed. */
 function changed(change: (file: any) => void): string {
@@ -24,8 +24,19 @@ test.each<[string, object]>([
   const { days, ...file } = { ...example, profile: undefined, countries: undefined, ...older };
   const data = readTripData(JSON.stringify({ ...file, days }));
   const now = readTripData(JSON.stringify(example));
-  expect(data).toEqual({ ...NO_TRIPS, trips: now.trips, stops: now.stops, days: days ?? [] });
-  expect(JSON.parse(writeTripData(data)).version).toBe(3);
+  // They already have trips, so nobody asks them the questions for newcomers.
+  const profile = { ...NO_PROFILE, questionsAsked: true };
+  const { trips, stops } = now;
+  expect(data).toEqual({ ...NO_TRIPS, profile, trips, stops, days: days ?? [] });
+  expect(JSON.parse(writeTripData(data)).version).toBe(4);
+});
+
+test('what was saved before there were questions keeps its settings', () => {
+  const { questionsAsked: _, ...profile } = example.profile;
+  const older = changed((file) => Object.assign(file, { version: 3, profile }));
+  expect(readTripData(older)).toEqual(readTripData(JSON.stringify(example)));
+  const empty = readTripData(JSON.stringify({ ...NO_TRIPS, version: 3 }));
+  expect(empty).toEqual(NO_TRIPS);
 });
 
 test('what you haven’t said about yourself is empty, and no reason to refuse the file', () => {
@@ -35,7 +46,7 @@ test('what you haven’t said about yourself is empty, and no reason to refuse t
       delete file.countries;
     }),
   );
-  expect(data.profile).toEqual({ distances: 'miles', home: null });
+  expect(data.profile).toEqual({ ...NO_PROFILE, distances: 'miles' });
   expect(data.countries).toEqual([]);
 });
 
@@ -63,6 +74,7 @@ test.each<[string, (file: any) => void]>([
   ['a note for a missing trip', (file) => (file.days[0].tripId = 'gone')],
   ['two notes for one day', (file) => file.days.push(file.days[0])],
   ['distances in something else', (file) => (file.profile.distances = 'steps')],
+  ['questions that were asked twice', (file) => (file.profile.questionsAsked = 2)],
   ['a home without a name', (file) => (file.profile.home.name = '')],
   ['a home that is nowhere', (file) => (file.profile.home.latitude = null)],
   ['a country by its name', (file) => (file.countries[0].code = 'Canada')],
@@ -87,7 +99,7 @@ test('says when the file is from a newer app, which is not the same as broken', 
       return (error as TripDataError).isNewer;
     }
   };
-  expect(isNewer(4)).toBe(true);
+  expect(isNewer(5)).toBe(true);
   expect(isNewer(0)).toBe(false);
   expect(isNewer(1.5)).toBe(false);
 });
