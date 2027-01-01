@@ -200,9 +200,12 @@ account. Each task comes onto this list when we start on it.
       *Check: small countries like Malta show up too, and the globe still spins smoothly.*
 - [x] Two questions after your first trip: "Where's home?" and "Where have you been?". They
       come up from the bottom once your ticket has landed, and the globe above them shows each
-      answer right away. Each has Skip, they come once, and Settings has the same two things.
+      answer right away. Home needs an answer, and the countries can be skipped. They come once,
+      and Settings has the same two things. If the search can't be reached, home is asked again
+      the next time the app opens, so nobody is locked out.
       Someone who already has trips isn't asked.
-      *Check: skip both, close Safari and open it again. They don't come back.*
+      *Check: there's no way past the first question without a city, and once both are done they
+      don't come back.*
 
 ## The data, in one picture
     Profile  kilometres or miles (empty = go by the phone),
@@ -281,7 +284,9 @@ account. Each task comes onto this list when we start on it.
 | The boxes only fold when you tap | On an iPhone, closing the calendar also leaves the box. Folding then would hide "Ends" before you got to it | They stay open until you tap Done or something else |
 | A small arrow beside the trip's name, for renaming and deleting | You rarely need them, so they don't take up a button. Apple's own apps put such a menu at the name too | Someone has to notice the arrow |
 | The globe closes in when you start a trip | Every movement leads somewhere: the globe fills the screen, and then shrinks into the compass on your list | Once the ticket is open, the headline stays away until you come back to the page |
-| The two questions come after the first trip, not before it | You've made something before we ask anything, and the globe is there to show the answers. Two is all we ask, because every question more is a reason to leave | Someone who skips them may never find out that the globe can fill in. The line about Settings is the only hint |
+| The two questions come after the first trip, not before it | You've made something before we ask anything, and the globe is there to show the answers. Two is all we ask, because every question more is a reason to leave | You're asked in the middle of starting, when you may just want to look at your trip |
+| Home needs an answer | The app is built around it: the globe rests there between trips, and everyone sees their country colour in once. A city is enough, and it can be changed later | Apple advises keeping such questions optional, and some people will leave instead of answering. Only the first question works this way |
+| If the search can't be reached, home is asked again next time | Without a connection nobody could answer, and their trip would be stuck behind the question | Someone can put it off by being offline, until the next time they open the app |
 | The questions are in a pane, not on pages of their own | The globe stays in view and turns to each answer, so the question explains itself. It's the pane from the map page | Less room for the list of countries, and very large text covers most of the globe |
 | Whether you were asked is saved with your trips | Undo, backups and "Delete everything" already look after that file. Until you finish, closing the app only means you're asked again | A new version of the format for one true or false |
 | Kilometres or miles is saved in the trip file, beside the trips | Saving, Undo and backups already look after that file, so nothing new has to | The format gets a new version, and an app from before it can't open the file |

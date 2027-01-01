@@ -46,9 +46,9 @@ map is the real map repainted as pixels, so it works for any city. *The cost:* a
 look to take care of.
 
 **You make something before it asks you anything.** Start a trip with one word, and it's yours.
-Only then come two questions, once, and you can skip both: where's home, and where have you
-been? The globe above them turns to each answer. *The cost:* someone who skips them may never
-find out that the globe can fill in.
+Only then come two questions, once: where's home, and where have you been? The globe above them
+turns to each answer. Home needs one, because the globe rests there between trips. A city is
+enough, and the countries can be skipped. *The cost:* some people won't want to say.
 
 **Apple decides how it behaves, the treasure map how it looks.** Text grows with your
 setting, and light mode, dark mode, VoiceOver and Reduce Motion all work. If the two clash,

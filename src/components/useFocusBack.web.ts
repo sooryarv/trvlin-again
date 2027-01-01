@@ -24,7 +24,10 @@ export function useFocusBack() {
       if (!spot || document.activeElement?.closest('[role=dialog]')) return;
       // Coming back to a text field would bring up the keyboard, and nobody asked for that.
       if (spot.element instanceof HTMLInputElement) return;
-      spot.element.focus({ preventScroll: true, focusVisible: spot.hadRing });
+      // If nothing was tapped, start at the title, like a new page does.
+      const title = spot.element === document.body && document.querySelector<HTMLElement>('h1');
+      const back = title || spot.element;
+      back.focus({ preventScroll: true, focusVisible: spot.hadRing });
     },
     [spot],
   );

@@ -17,6 +17,7 @@ import { TripPass } from '@/components/TripPass';
 import { tripSections } from '@/components/tripSections';
 import type { TripSection } from '@/components/tripSections';
 import { useArrival } from '@/components/useArrival';
+import { useInert } from '@/components/useInert';
 import { useReduceMotion } from '@/components/useReduceMotion';
 import { useSeen } from '@/components/useSeen';
 import { useTicketMoment } from '@/components/useTicketMoment';
@@ -59,6 +60,7 @@ function TripList() {
   const arrival = useArrival({ globe, pass: newPass });
   const [hasOpened, setHasOpened] = useState(false);
   const [turnTo, setTurnTo] = useState<RestOn | null>(null);
+  const [isPostponed, setIsPostponed] = useState(false);
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const groups = groupTrips(data.trips, today);
@@ -95,8 +97,10 @@ function TripList() {
     );
   }
 
-  // One thing at a time: the ticket lands first, and one that's being torn has the page to itself.
-  const isAsking = !isExample && !data.profile.questionsAsked && !arrival.isMoving && !ended;
+  // One thing at a time: a ticket that's being torn has the page to itself.
+  const isAsking = !isExample && !data.profile.questionsAsked && !isPostponed && !ended;
+  // The first question needs an answer, so nothing behind it works until then.
+  useInert(page, isAsking && !data.profile.home);
 
   return (
     <Screen
@@ -104,9 +108,22 @@ function TripList() {
       hasTrail={!arrival.isMoving}
       scroller={scroller}
       // A trip made in the example would be gone afterwards, and settings are about your own.
-      left={!isExample && <SettingsButton />}
-      right={!isExample && <Button label="New trip" bold onPress={() => router.push('/trip/new')} />}
-      over={isAsking && <WelcomeQuestions onTurn={setTurnTo} onCover={showGlobeAbove} />}
+      left={!isExample && !isAsking && <SettingsButton />}
+      right={
+        !isExample &&
+        !isAsking && <Button label="New trip" bold onPress={() => router.push('/trip/new')} />
+      }
+      over={
+        // The ticket lands first.
+        isAsking &&
+        !arrival.isMoving && (
+          <WelcomeQuestions
+            onTurn={setTurnTo}
+            onCover={showGlobeAbove}
+            onPostpone={() => setIsPostponed(true)}
+          />
+        )
+      }
     >
       <View ref={page}>
         <PageTitle tab="Trvlin Again">Trips</PageTitle>
