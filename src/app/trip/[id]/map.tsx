@@ -89,7 +89,7 @@ export default function TripMapScreen() {
           covered !== null && !isLeaving ? styles.here : styles.away,
         ]}
       >
-        <BackButton label={`Back to ${trip.name}`} onPress={leave} />
+        <BackButton to={trip.name} onPress={leave} />
       </View>
       <PlanSheet
         data={data}

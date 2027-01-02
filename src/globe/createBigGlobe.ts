@@ -1,7 +1,7 @@
 import { PIXEL } from '@/theme';
 import type { Colors } from '@/theme';
 
-import { drawGlobe, MARGIN } from './drawGlobe';
+import { createPainter, MARGIN } from './createPainter';
 import { routeThrough } from './route';
 import { faceViewer } from './sphere';
 import type { GlobeView } from './sphere';
@@ -37,9 +37,9 @@ export const lastBigView = () => lastView;
 /** The globe on the front page. It turns slowly with a dashed route on it, and you can spin it. */
 export function createBigGlobe(canvas: HTMLCanvasElement, startColors: Colors): BigGlobeHandle {
   const brush = canvas.getContext('2d');
-  const mask = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const painter = createPainter(canvas);
   const frameAround = canvas.parentElement;
-  if (!brush || !mask || !frameAround) {
+  if (!brush || !painter || !frameAround) {
     return { setTurning: () => {}, setColors: () => {}, remove: () => {} };
   }
 
@@ -54,21 +54,9 @@ export function createBigGlobe(canvas: HTMLCanvasElement, startColors: Colors): 
     // An even number of whole pixels keeps the globe round and every pixel square.
     const size = Math.floor(frameAround!.clientWidth / PIXEL / 2) * 2;
     if (!size) return;
-    if (canvas.width !== size) {
-      canvas.width = canvas.height = size;
-      canvas.style.width = canvas.style.height = `${size * PIXEL}px`;
-      mask!.canvas.width = mask!.canvas.height = size;
-    }
     lastView = view;
-    drawGlobe(brush!, mask!, {
-      view,
-      pins: [],
-      countries: [],
-      chosenId: null,
-      homeLift: 0,
-      ring: null,
-      colors,
-    });
+    painter!.resize(size, size);
+    painter!.paint({ view, ball: { x: size / 2, y: size / 2, radius: size / 2 - MARGIN }, colors });
     paintRoute(size);
   }
 

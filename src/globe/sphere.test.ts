@@ -1,5 +1,13 @@
 import land from './land.json';
-import { faceViewer, isInside, toVector, turnBetween, wrapAround } from './sphere';
+import {
+  faceViewer,
+  isInside,
+  leanTo,
+  placeAt,
+  toVector,
+  turnBetween,
+  wrapAround,
+} from './sphere';
 
 test('the place in the middle faces straight at us', () => {
   const lisbon = toVector(38.7, -9.1);
@@ -12,6 +20,29 @@ test('east is on the right, north is up, and the far side is behind', () => {
   expect(faceViewer(toVector(0, 40), view)[0]).toBeGreaterThan(0);
   expect(faceViewer(toVector(40, 0), view)[1]).toBeGreaterThan(0);
   expect(faceViewer(toVector(0, 180), view)[2]).toBeCloseTo(-1);
+});
+
+test('a spot on the globe leads back to the place that shows there', () => {
+  const view = { longitude: 170, tilt: 25 };
+  for (const [latitude, longitude] of [
+    [25, 170],
+    [-17.8, 178],
+    [21.3, -157.9],
+    [64, 150],
+  ]) {
+    const [right, up, towards] = faceViewer(toVector(latitude, longitude), view);
+    expect(towards).toBeGreaterThan(0);
+    const place = placeAt(right, up, view)!;
+    expect(place.latitude).toBeCloseTo(latitude);
+    expect(place.longitude).toBeCloseTo(longitude);
+  }
+  expect(placeAt(0.8, 0.8, view)).toBeNull();
+});
+
+test('the globe leans towards a place, but never so far that it looks upside down', () => {
+  expect(leanTo(40, -9)).toEqual({ longitude: -9, tilt: 24 });
+  expect(leanTo(89, 0).tilt).toBe(32);
+  expect(leanTo(-89, 0).tilt).toBe(-28);
 });
 
 test('the globe turns the short way, even across the date line', () => {

@@ -1,3 +1,4 @@
 export { BigGlobe } from './BigGlobe';
+export { FullGlobe } from './FullGlobe';
 export { Globe } from './Globe';
-export type { GlobePin, RestOn } from './types';
+export type { FullGlobeHandle, GlobePick, GlobePin, RestOn } from './types';

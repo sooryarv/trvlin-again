@@ -31,6 +31,7 @@ import { TextBox } from '@/components/TextBox';
 import { TripDates } from '@/components/TripDates';
 import { useDayInView } from '@/components/useDayInView';
 import { useScrollSpot } from '@/components/useScrollSpot';
+import { useWayBack } from '@/components/useWayBack';
 import { changeTrips, useTrips } from '@/storage';
 import { spacing, text, useColors } from '@/theme';
 import {
@@ -53,6 +54,7 @@ export default function TripScreen() {
   const colors = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data } = useTrips();
+  const back = useWayBack('trips');
   const distances = useDistances();
   const spot = useScrollSpot();
   const { scroller, goToTop, goBack } = spot;
@@ -118,7 +120,7 @@ export default function TripScreen() {
         spot.onScroll(y);
         reading.onScroll(y, viewport);
       }}
-      left={<BackLink to="/" label="Trips" />}
+      left={<BackLink {...back} />}
     >
       <PageTitle
         menu={{

@@ -5,7 +5,7 @@ import type { Borders } from '@/countries';
 
 const known: { borders: Borders | null } = { borders: null };
 
-/** The shape of every country, once someone has one to colour in. Null until it's here. */
+/** The shape of every country, once something needs it. Null until it's here. */
 export function useBorders(isNeeded: boolean): Borders | null {
   const [borders, setBorders] = useState(known.borders);
 

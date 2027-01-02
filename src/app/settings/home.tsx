@@ -18,7 +18,7 @@ import { setHome } from '@/trips';
 
 /** Where you live. The globe rests there when you're not on a trip. */
 export default function HomeCityScreen() {
-  const back = useWayBack();
+  const back = useWayBack('settings');
   const colors = useColors();
   const { profile, countries } = useTrips().data;
   const { home } = profile;

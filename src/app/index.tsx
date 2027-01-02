@@ -134,6 +134,7 @@ function TripList() {
           groups={groups}
           ended={back}
           turnTo={turnTo}
+          canOpen={!isAsking}
           goesOn={arrival.isMoving}
           onJump={jumpTo}
         />

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { ComponentRef, ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { GestureResponderEvent, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { MIN_TOUCH, spacing, useColors } from '@/theme';
 
 import { restingSize, sheetHeights } from './sheetHeights';
 import type { SheetSize } from './sheetHeights';
+import { useInert } from './useInert';
 import { useReduceMotion } from './useReduceMotion';
 
 type Props = {
@@ -17,6 +18,8 @@ type Props = {
   onSettle: (height: number, smallest: number) => void;
   /** Slides out of sight, because it or the screen is about to go. */
   isLeaving?: boolean;
+  /** How much of its content shows at the smallest size. With none, only the header is left. */
+  peek?: number;
   /** How much of the screen it covers at half height, if that isn't half. */
   share?: number;
   /** How much of its content has to show at half height, even if that takes more of the screen. */
@@ -58,6 +61,7 @@ export function Sheet({
   onResize,
   onSettle,
   isLeaving = false,
+  peek = PEEK,
   share,
   least = PEEK + MORE,
   staysUp = false,
@@ -78,13 +82,16 @@ export function Sheet({
   const justDragged = useRef(false);
 
   const isMeasured = room > 0 && headerHeight > 0;
-  const small = headerHeight + PEEK + insets.bottom;
+  const small = headerHeight + peek + insets.bottom;
   const half = headerHeight + least + insets.bottom;
   const all = sheetHeights(room, small, insets.top + CLEAR_ABOVE, share, half);
   const heights = staysUp ? { ...all, small: all.half } : all;
   const resting = heights[size];
   // On a phone on its side, half is already as tall as it gets.
   const step = heights.half < heights.tall || size === 'small' ? size : 'tall';
+
+  const content = useRef<ComponentRef<typeof View>>(null);
+  useInert(content, size === 'small' && peek === 0);
 
   const canResize = !staysUp || heights.half < heights.tall;
 
@@ -174,7 +181,7 @@ export function Sheet({
           {header}
         </View>
         {/* At the smallest size there's too little to scroll, so the whole pane drags. */}
-        <View {...(size === 'small' && dragging)} style={styles.content}>
+        <View ref={content} {...(size === 'small' && dragging)} style={styles.content}>
           {children}
         </View>
       </View>

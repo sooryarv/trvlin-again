@@ -206,6 +206,15 @@ account. Each task comes onto this list when we start on it.
       Someone who already has trips isn't asked.
       *Check: there's no way past the first question without a city, and once both are done they
       don't come back.*
+- [x] A big globe: tap the one on the trip list and it grows until it fills the screen. Turn it
+      every way, pinch it, or tap a country to fly there. Borders and the names of your
+      countries appear as you get closer. A card at the bottom says what you tapped: when you
+      were last in a country, or which trip a marker is, with a button to open it. Pull the
+      card up for a list of your countries, so nothing depends on finding one on the globe.
+      Two buttons do the same as pinching. Back goes to the whole globe first, and then the
+      globe shrinks into the one on the list.
+      *Check: it grows and shrinks without a jump, turning it stays smooth, also on an iPad, and
+      small countries are easy to tap.*
 
 ## The data, in one picture
     Profile  kilometres or miles (empty = go by the phone),
@@ -297,7 +306,12 @@ account. Each task comes onto this list when we start on it.
 | A country can be on both lists, as two rows | You've been, and you'd go back. Each row says one thing, so neither list has to know about the other | Going somewhere doesn't end the wish by itself. It turns into "I'd go back", and one tap takes it off |
 | The last visit is a month and a year, or only a year | That's what people remember years later, and "2019" beats nothing | One date for each country, not a row for every visit |
 | Disputed borders the way the UN draws them | One rule from outside, instead of us deciding each case. The list is the UN's members and observers, plus Kosovo and Taiwan | Not everyone will agree with every line. Greenland counts as Denmark, and Hong Kong as China |
-| The shapes of countries load once you have a country on a list | 24 KB that a new visitor never waits for | The colours come a moment after the globe |
+| The shapes of countries load once you have a country on a list, or open the big globe | 28 KB that a new visitor never waits for | The colours come a moment after the globe |
+| A tap anywhere on the small globe opens the big one | The same thing happens wherever you tap, and markers that are close together come apart once you're closer | Opening a trip from its marker takes one tap more. The trip is also in the list right below |
+| The big globe is our own drawing too, not the map library | It's the same globe, so it can grow without a cut, and it works without a connection | Up close the coasts are coarse, and there are no cities or streets on it. That's what a trip's map is for |
+| One piece of code draws every globe | The big one starts exactly on top of the small one, dot for dot, and a change to the look only has to be made once | It had to become about twice as fast, because a full iPad screen has twenty times as many dots as the small globe |
+| A tap next to a small country counts too | Malta is smaller than a fingertip, even from close by. One of yours wins from a neighbour that's a little nearer | At a distance you can't tap a country that's too small to see, unless it's on one of your lists |
+| Only countries on our list can be tapped | Every one has a name and a colour we can show | Greenland and Antarctica do nothing. Greenland counts as Denmark, but you can know Denmark well without having been there |
 | Countries too small for our pixels get a mark | About sixty of them would show as three dots or none, and that's no fun if you've been there | The mark is bigger than the country, and it has no shape |
 | Example trips live in memory only | You can try everything, and none of it can end up between your own trips or in a backup | Reloading the page forgets what you changed in the example |
 

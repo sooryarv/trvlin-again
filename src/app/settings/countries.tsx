@@ -26,7 +26,7 @@ const GO_BACK = 'I’d go back';
 
 /** Where you've been and where you'd like to go. The globe colours in each country you tick. */
 export default function CountriesScreen() {
-  const back = useWayBack();
+  const back = useWayBack('settings');
   const colors = useColors();
   const today = useToday();
   const { profile, countries } = useTrips().data;
