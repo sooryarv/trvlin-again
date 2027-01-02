@@ -46,7 +46,7 @@ export function CountryKey({ countries }: { countries: Country[] }) {
 }
 
 /** A bit of land from the globe: green with a line around it, or dotted with a dashed one. */
-function Swatch({ list }: { list: CountryList }) {
+export function Swatch({ list }: { list: CountryList }) {
   const { globe } = useColors();
 
   if (list === 'visited') {

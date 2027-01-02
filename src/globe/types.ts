@@ -1,3 +1,5 @@
+import type { ReactNode, Ref } from 'react';
+
 import type { Country, TripGroup } from '@/trips';
 
 /** A trip on the globe, or your home. Its group decides the shape and colour of its pin. */
@@ -29,6 +31,34 @@ export type GlobeProps = {
   restOn: RestOn | null;
   /** What VoiceOver says is on it. */
   label: string;
-  /** Called when someone taps the name of a chosen pin. Without it, the name is only a name. */
-  onOpen?: (id: string) => void;
+  /** Opens the big globe, which grows out of this one. Without it, a tap says what a pin is. */
+  onGrow?: () => void;
+};
+
+/** What's picked on the big globe: a country by its code, or a pin by its ID. */
+export type GlobePick = { country: string } | { pin: string };
+
+/** What buttons beside the big globe can ask of it. */
+export type FullGlobeHandle = {
+  /** Closer if it's more than 1, and further away if it's less. */
+  zoom: (by: number) => void;
+  /** Back to the whole globe. */
+  showAll: () => void;
+};
+
+export type FullGlobeProps = Pick<GlobeProps, 'pins' | 'countries' | 'restOn' | 'label'> & {
+  /** Flies there whenever this changes, also to the same one again. */
+  picked: GlobePick | null;
+  onPick: (pick: GlobePick | null) => void;
+  /** Told whether you're close, so there's a whole globe to go back to. */
+  onNear: (isNear: boolean) => void;
+  /** How much of the screen is covered, in points. It opens once it knows the bottom. */
+  coveredTop: number;
+  covered: number | null;
+  /** Shrinks back into the small globe, and then calls `onLeft`. */
+  isLeaving: boolean;
+  onLeft: () => void;
+  /** Buttons that float over it. Names keep clear of them. */
+  children?: ReactNode;
+  ref?: Ref<FullGlobeHandle>;
 };

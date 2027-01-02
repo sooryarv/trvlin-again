@@ -30,6 +30,12 @@
   }
 }
 
+.globe canvas:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+
 .globe canvas,
 .big-globe canvas {
   display: block;
@@ -39,27 +45,65 @@
   cursor: grab;
 }
 
-/* The part you can tap is 44 points tall, and the name inside it is smaller. */
-.globe button {
+/* A tap on the name goes to the globe, like a tap beside it. */
+.globe .name {
+  pointer-events: none;
   position: absolute;
   top: 0;
   left: 0;
   display: flex;
   align-items: center;
-  min-width: 44px;
   height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
   white-space: nowrap;
-  cursor: pointer;
 }
 
-.globe button span {
+.globe .name span {
   margin: auto;
   padding: 3px 10px;
   border-radius: 8px;
   color: var(--paper);
   background: var(--ink);
   font: 600 0.88rem / 1.4 system-ui, sans-serif;
+}
+
+.full-globe {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.full-globe canvas {
+  position: absolute;
+  display: block;
+  image-rendering: pixelated;
+  /* Every finger on it is ours: it turns every way, and two fingers zoom. */
+  touch-action: none;
+  cursor: grab;
+}
+
+.full-globe canvas:active {
+  cursor: grabbing;
+}
+
+.full-globe canvas:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}
+
+.names {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.names span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 1px 8px;
+  border-radius: 7px;
+  color: var(--ink);
+  background: var(--paper);
+  font: 600 0.78rem / 1.5 system-ui, sans-serif;
+  white-space: nowrap;
 }

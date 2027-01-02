@@ -29,9 +29,10 @@ thinking. PLAN.md has the checklist. Work on one task at a time.
                   plain functions, tested, no screen or storage code
 - `src/storage/`  saving and loading; the only place that knows how data is stored
 - `src/map/`      the map; the only place that imports MapLibre
-- `src/globe/`    the pixel globe, drawn by us on a canvas
+- `src/globe/`    the pixel globe, drawn by us on a canvas. `createPainter` draws all of them:
+                  on the front page, on the trip list, and the big one that fills the screen
 - `src/countries/`  the list of countries, and their shapes for the globe. The shapes load only
-                  when someone has a country on a list
+                  when someone has a country on a list or opens the big globe
 - `src/paper/`    the treasure map behind every page, drawn by us too: the parchment, the
                   compass, and a trail that keeps clear of words. Mark a new card or icon
                   that sits right on the paper with `paperMarks`

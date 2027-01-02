@@ -32,6 +32,8 @@ type Props = {
   onTurn: (to: RestOn | null) => void;
   /** Told how much of the screen the pane covers, and 0 once it goes. */
   onCover: (height: number) => void;
+  /** Someone couldn't answer, because the search didn't work. They're asked again next time. */
+  onPostpone: () => void;
 };
 
 /** Long enough to see your ticket land first, in milliseconds. */
@@ -45,12 +47,13 @@ const ROOM = 190;
 const LABELS: Record<SheetSize, string> = {
   small: 'Show the question',
   half: 'Make this taller',
-  tall: 'Make this small',
+  tall: 'Make this smaller',
 };
 
 /**
- * Two questions after your first trip: where you live and where you've been. You can skip both,
- * and they never come again. The globe above them shows each answer right away.
+ * Two questions after your first trip: where you live and where you've been. The first needs an
+ * answer, the second has Skip, and they never come again. The globe above them shows each answer
+ * right away.
  */
 export function WelcomeQuestions(props: Props) {
   const isOnTop = useIsFocused();
@@ -65,8 +68,9 @@ export function WelcomeQuestions(props: Props) {
   return isUp && <Questions {...props} />;
 }
 
-function Questions({ onTurn, onCover }: Props) {
+function Questions({ onTurn, onCover, onPostpone }: Props) {
   const colors = useColors();
+  const { home } = useTrips().data.profile;
   const reduceMotion = useReduceMotion();
   const [question, setQuestion] = useState<'home' | 'countries'>('home');
   const [size, setSize] = useState<SheetSize>('half');
@@ -78,16 +82,17 @@ function Questions({ onTurn, onCover }: Props) {
   // A new question starts at its title, like a new page.
   useEffect(() => focusHere(heading), [question]);
 
-  function finish() {
+  function leave(andThen: () => void) {
     onTurn(null);
     onCover(0);
     setIsLeaving(true);
-    setTimeout(() => void changeQuietly(finishQuestions), reduceMotion ? 0 : LEAVING);
+    setTimeout(andThen, reduceMotion ? 0 : LEAVING);
   }
 
   return (
     <View
       role="dialog"
+      aria-modal={!home}
       aria-label="Two questions about you"
       style={[StyleSheet.absoluteFill, styles.room]}
     >
@@ -98,6 +103,7 @@ function Questions({ onTurn, onCover }: Props) {
         isLeaving={isLeaving}
         share={SHARE[question]}
         least={endHeight + ROOM}
+        staysUp={!home}
         labels={LABELS}
         header={
           <View style={styles.header}>
@@ -121,13 +127,14 @@ function Questions({ onTurn, onCover }: Props) {
               setSize('half');
               setQuestion('countries');
             }}
+            onPostpone={() => leave(onPostpone)}
           />
         ) : (
           <CountriesQuestion
             onTurn={onTurn}
             onResize={setSize}
             onEnd={setEndHeight}
-            onNext={finish}
+            onNext={() => leave(() => void changeQuietly(finishQuestions))}
           />
         )}
       </Sheet>
@@ -142,7 +149,13 @@ type QuestionProps = Pick<Props, 'onTurn'> & {
   onNext: () => void;
 };
 
-function HomeQuestion({ onTurn, onResize, onEnd, onNext }: QuestionProps) {
+function HomeQuestion({
+  onTurn,
+  onResize,
+  onEnd,
+  onNext,
+  onPostpone,
+}: QuestionProps & Pick<Props, 'onPostpone'>) {
   const colors = useColors();
   const { profile, countries } = useTrips().data;
   const { home } = profile;
@@ -208,7 +221,7 @@ function HomeQuestion({ onTurn, onResize, onEnd, onNext }: QuestionProps) {
               <SearchResults
                 title="Which one?"
                 verb="Choose"
-                tip="add the country"
+                tip="try a bigger town nearby"
                 search={search}
                 onChoose={choose}
                 onRetry={submit}
@@ -216,7 +229,7 @@ function HomeQuestion({ onTurn, onResize, onEnd, onNext }: QuestionProps) {
             )}
             {!isBusy && (
               <Text style={[text.footnote, { color: colors.secondaryText }]}>
-                You can also do this later, in Settings.
+                You can change it later, in Settings.
               </Text>
             )}
           </>
@@ -240,7 +253,8 @@ function HomeQuestion({ onTurn, onResize, onEnd, onNext }: QuestionProps) {
         {home ? (
           <Button label="Next" kind="filled" onPress={onNext} />
         ) : (
-          <Button label="Skip" onPress={onNext} />
+          // The only way around an answer, for when nobody could give one.
+          search.status === 'failed' && <Button label="Ask me next time" onPress={onPostpone} />
         )}
       </End>
     </>
@@ -368,7 +382,7 @@ function Page({ children, ref }: { children: ReactNode; ref: Ref<Scroller> }) {
   );
 }
 
-/** The way on. It stays at the bottom of the pane. */
+/** The way on, if there is one yet. It stays at the bottom of the pane. */
 function End({ children, onHeight }: { children: ReactNode; onHeight: (height: number) => void }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -378,7 +392,8 @@ function End({ children, onHeight }: { children: ReactNode; onHeight: (height: n
       onLayout={({ nativeEvent }) => onHeight(nativeEvent.layout.height)}
       style={[
         styles.end,
-        { borderColor: colors.line, paddingBottom: Math.max(insets.bottom, spacing.s) },
+        { borderColor: children ? colors.line : 'transparent' },
+        { paddingBottom: Math.max(insets.bottom, spacing.s) },
       ]}
     >
       {children}

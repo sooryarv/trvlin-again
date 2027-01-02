@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { ComponentRef, ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { GestureResponderEvent, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { MIN_TOUCH, spacing, useColors } from '@/theme';
 
 import { restingSize, sheetHeights } from './sheetHeights';
 import type { SheetSize } from './sheetHeights';
+import { useInert } from './useInert';
 import { useReduceMotion } from './useReduceMotion';
 
 type Props = {
@@ -17,10 +18,14 @@ type Props = {
   onSettle: (height: number, smallest: number) => void;
   /** Slides out of sight, because it or the screen is about to go. */
   isLeaving?: boolean;
+  /** How much of its content shows at the smallest size. With none, only the header is left. */
+  peek?: number;
   /** How much of the screen it covers at half height, if that isn't half. */
   share?: number;
   /** How much of its content has to show at half height, even if that takes more of the screen. */
   least?: number;
+  /** Keeps it from getting smaller than half height. */
+  staysUp?: boolean;
   /** What VoiceOver calls the bar that resizes it, at each size. */
   labels?: Record<SheetSize, string>;
   /** Stays at the top. Dragging it, or tapping the bar above it, resizes the sheet. */
@@ -56,8 +61,10 @@ export function Sheet({
   onResize,
   onSettle,
   isLeaving = false,
+  peek = PEEK,
   share,
   least = PEEK + MORE,
+  staysUp = false,
   labels = LABELS,
   header,
   children,
@@ -75,12 +82,22 @@ export function Sheet({
   const justDragged = useRef(false);
 
   const isMeasured = room > 0 && headerHeight > 0;
-  const small = headerHeight + PEEK + insets.bottom;
+  const small = headerHeight + peek + insets.bottom;
   const half = headerHeight + least + insets.bottom;
-  const heights = sheetHeights(room, small, insets.top + CLEAR_ABOVE, share, half);
+  const all = sheetHeights(room, small, insets.top + CLEAR_ABOVE, share, half);
+  const heights = staysUp ? { ...all, small: all.half } : all;
   const resting = heights[size];
   // On a phone on its side, half is already as tall as it gets.
   const step = heights.half < heights.tall || size === 'small' ? size : 'tall';
+
+  const content = useRef<ComponentRef<typeof View>>(null);
+  useInert(content, size === 'small' && peek === 0);
+
+  const canResize = !staysUp || heights.half < heights.tall;
+
+  function resize(to: SheetSize) {
+    onResize(staysUp && to === 'small' ? 'half' : to);
+  }
 
   useEffect(() => {
     if (isMeasured) onSettle(resting, heights.small);
@@ -105,7 +122,7 @@ export function Sheet({
     setDragged(null);
     justDragged.current = true;
     setTimeout(() => (justDragged.current = false), 50);
-    onResize(restingSize(dragged, speed, heights));
+    resize(restingSize(dragged, speed, heights));
   }
 
   const dragging = {
@@ -146,21 +163,25 @@ export function Sheet({
           onLayout={({ nativeEvent }) => setHeaderHeight(nativeEvent.layout.height)}
           style={[styles.header, styles.sideways]}
         >
-          <Pressable
-            role="button"
-            aria-label={labels[step]}
-            aria-expanded={size !== 'small'}
-            onPress={() => {
-              if (!justDragged.current) onResize(NEXT[step]);
-            }}
-            style={styles.grabber}
-          >
-            <View style={[styles.bar, { backgroundColor: colors.secondaryText }]} />
-          </Pressable>
+          {canResize ? (
+            <Pressable
+              role="button"
+              aria-label={labels[step]}
+              aria-expanded={size !== 'small'}
+              onPress={() => {
+                if (!justDragged.current) resize(NEXT[step]);
+              }}
+              style={styles.grabber}
+            >
+              <View style={[styles.bar, { backgroundColor: colors.secondaryText }]} />
+            </Pressable>
+          ) : (
+            <View style={styles.grabber} />
+          )}
           {header}
         </View>
         {/* At the smallest size there's too little to scroll, so the whole pane drags. */}
-        <View {...(size === 'small' && dragging)} style={styles.content}>
+        <View ref={content} {...(size === 'small' && dragging)} style={styles.content}>
           {children}
         </View>
       </View>

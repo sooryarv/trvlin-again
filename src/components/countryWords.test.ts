@@ -1,6 +1,6 @@
 import type { Country } from '@/trips';
 
-import { countCountries, globeWords } from './countryWords';
+import { countCountries, countryWords, globeWords } from './countryWords';
 
 const countries: Country[] = [
   { code: 'CA', list: 'visited', lastVisit: null },
@@ -14,6 +14,17 @@ test('each list has its own number', () => {
   expect(countCountries([])).toEqual({ visited: 0, wishlist: 0 });
   const unknown: Country = { code: 'ZZ', list: 'visited', lastVisit: null };
   expect(countCountries([...countries, unknown]).visited).toBe(2);
+});
+
+test('a country says what you told us about it', () => {
+  expect(countryWords(countries, 'CA')).toBe('You’ve been here');
+  expect(countryWords(countries, 'PT')).toBe('You’ve been here, last in July 2019');
+  expect(countryWords(countries, 'JP')).toBe('On your wishlist');
+  expect(countryWords(countries, 'NO')).toBe('You haven’t been here yet');
+  const again: Country = { code: 'PT', list: 'wishlist', lastVisit: null };
+  expect(countryWords([...countries, again], 'PT')).toBe(
+    'You’ve been here, last in July 2019, and you’d go back',
+  );
 });
 
 test('VoiceOver hears what is on the globe, and nothing about what is not', () => {

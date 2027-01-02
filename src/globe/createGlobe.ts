@@ -1,13 +1,15 @@
 import type { Borders } from '@/countries';
 import { PIXEL } from '@/theme';
 import type { Colors } from '@/theme';
-import type { Country, CountryList } from '@/trips';
+import type { Country } from '@/trips';
 
-import { drawGlobe, MARGIN } from './drawGlobe';
-import type { PlacedPin } from './drawGlobe';
-import { turnBetween } from './sphere';
+import { createPainter, listCountries, MARGIN } from './createPainter';
+import type { PlacedPin } from './drawPins';
+import { leanTo, turnBetween } from './sphere';
 import type { GlobeView } from './sphere';
 import type { GlobePin, RestOn } from './types';
+import { toWorld } from './world';
+import type { World } from './world';
 
 type Options = {
   colors: Colors;
@@ -15,6 +17,9 @@ type Options = {
   from: GlobeView | null;
   /** Called with the chosen pin and where it is, or null when there isn't one to name. */
   onLabel: (label: Label | null) => void;
+  /** Whether a tap opens the big globe right now. Otherwise it names a pin. */
+  canGrow: () => boolean;
+  onGrow: () => void;
 };
 
 /** The pin to name, and the others, so the name can keep off them. */
@@ -29,6 +34,8 @@ export type GlobeHandle = {
   /** Countries get their colours once their borders are here. */
   setBorders: (borders: Borders) => void;
   setColors: (colors: Colors) => void;
+  /** Opens the big globe, for keyboards and VoiceOver. */
+  grow: () => void;
   remove: () => void;
 };
 
@@ -60,15 +67,34 @@ function liftAt(part: number): number {
   return (1 - fall ** 2) * DROP.from + Math.sin(bounce * Math.PI) * 4;
 }
 
+/** A small globe on the screen: how it's turned, where its middle is and its radius, in points. */
+export type Seat = { view: GlobeView; x: number; y: number; radius: number };
+
+/** The small globe that was tapped. The big one grows out of it, and goes back into it. */
+type Tapped = {
+  /** Where it is right now, or null if it isn't on the screen. */
+  seat: () => Seat | null;
+  /** There's only one globe, so the small one is gone while the big one is out. */
+  hide: (isHidden: boolean) => void;
+};
+
+let tapped: Tapped | null = null;
+export const tappedGlobe = () => tapped;
+
 /** It only spins the first time the app opens, so it's never in the way after that. */
 let hasSpun = false;
 
 /** A globe drawn on a canvas. Flick it to spin it, or tap a pin to see its name. */
 export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeHandle {
-  const brush = canvas.getContext('2d');
-  const mask = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-  if (!brush || !mask) {
-    return { show: () => {}, setBorders: () => {}, setColors: () => {}, remove: () => {} };
+  const painter = createPainter(canvas);
+  if (!painter) {
+    return {
+      show: () => {},
+      setBorders: () => {},
+      setColors: () => {},
+      grow: () => {},
+      remove: () => {},
+    };
   }
 
   const frameAround = canvas.parentElement ?? canvas;
@@ -76,9 +102,7 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
   let { colors } = options;
   let view = options.from ?? START;
   let { pins, countries, restOn }: Shown = { pins: [], countries: [], restOn: null };
-  /** Each country once, with the lists it's on. */
-  let listed: [code: string, lists: Set<CountryList>][] = [];
-  let borders: Borders | null = null;
+  let world: World | null = null;
   let placed: PlacedPin[] = [];
   let chosenId: string | null = null;
   let shown = '';
@@ -90,24 +114,18 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
     // An even number of whole pixels keeps the globe round and every pixel square.
     const size = Math.floor(frameAround.clientWidth / PIXEL / 2) * 2;
     if (!size) return;
-    if (canvas.width !== size) {
-      canvas.width = canvas.height = size;
-      canvas.style.width = canvas.style.height = `${size * PIXEL}px`;
-      mask!.canvas.width = mask!.canvas.height = size;
-    }
+    painter!.resize(size, size);
     const elapsed = news ? performance.now() - news.since : Infinity;
     const partOf = ({ after = 0, takes }: { after?: number; takes: number }) =>
       Math.max(0, Math.min(1, (elapsed - after) / takes));
     const part = partOf({ takes: RING });
-    placed = drawGlobe(brush!, mask!, {
+    placed = painter!.paint({
       view,
+      ball: { x: size / 2, y: size / 2, radius: size / 2 - MARGIN },
       pins,
-      countries: listed.flatMap(([code, lists]) => {
-        const border = borders?.[code];
-        const amount = (list: CountryList) =>
-          !lists.has(list) ? 0 : news?.added.includes(`${list} ${code}`) ? partOf(FILL) : 1;
-        return border ? { ...border, visited: amount('visited'), wishlist: amount('wishlist') } : [];
-      }),
+      listed: listCountries(countries, world, ({ code, list }) =>
+        news?.added.includes(`${list} ${code}`) ? partOf(FILL) : 1,
+      ),
       chosenId,
       homeLift: news?.hasMoved ? liftAt(partOf(DROP)) : 0,
       ring: news?.endedId && part < 1 ? { id: news.endedId, part } : null,
@@ -141,8 +159,7 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
 
   /** Turns to a pin. `extra` adds whole turns on the way. */
   function turnTo({ latitude, longitude }: Spot, duration: number, extra = 0) {
-    // Leaning only part of the way keeps the globe looking upright.
-    turn({ longitude, tilt: Math.max(-28, Math.min(32, latitude * 0.6)) }, duration, extra);
+    turn(leanTo(latitude, longitude), duration, extra);
   }
 
   /** Turns to another view, slowing down at the end. */
@@ -178,7 +195,7 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
   /** Where to come to rest. A country isn't anywhere until its borders are here. */
   function findRest(): Spot | null {
     if (!restOn || 'latitude' in restOn) return restOn;
-    const at = borders?.[restOn.country]?.at;
+    const at = world?.lands[restOn.country]?.at;
     return at ? { latitude: at[0], longitude: at[1] } : null;
   }
 
@@ -280,6 +297,7 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
     'click',
     (event) => {
       if (wasDragged) return;
+      if (options.canGrow()) return grow();
       const { left, top } = canvas.getBoundingClientRect();
       tap(event.clientX - left, event.clientY - top);
     },
@@ -287,6 +305,25 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
   );
   // The browser takes over when a finger moves up or down, so the page can scroll.
   canvas.addEventListener('pointercancel', () => (finger = null), { signal });
+
+  function grow() {
+    stop();
+    chosenId = null;
+    news = null;
+    draw();
+    tapped = self;
+    options.onGrow();
+  }
+
+  const self: Tapped = {
+    seat() {
+      const { left, top, width } = canvas.getBoundingClientRect();
+      if (!width) return null;
+      const half = width / 2;
+      return { view, x: left + half, y: top + half, radius: half - MARGIN * PIXEL };
+    },
+    hide: (isHidden) => (canvas.style.visibility = isHidden ? 'hidden' : ''),
+  };
 
   const resizing = new ResizeObserver(draw);
   resizing.observe(frameAround);
@@ -299,11 +336,6 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
       shown = text;
       const before = { pins, countries };
       ({ pins, countries, restOn } = next);
-      const codes = [...new Set(countries.map(({ code }) => code))];
-      listed = codes.map((code) => {
-        const lists = countries.filter((country) => country.code === code).map(({ list }) => list);
-        return [code, new Set(lists)];
-      });
       if (!pins.some(({ id }) => id === chosenId)) chosenId = null;
 
       news = null;
@@ -333,9 +365,10 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
       hasSpun = true;
     },
     setBorders(next) {
-      if (next === borders) return;
+      const ready = toWorld(next);
+      if (ready === world) return;
       const isLost = restOn !== null && !findRest();
-      borders = next;
+      world = ready;
       const rest = findRest();
       if (!isLost || !rest) return draw();
       // The first country you tick waits for its borders, and fills in once they're here.
@@ -347,7 +380,9 @@ export function createGlobe(canvas: HTMLCanvasElement, options: Options): GlobeH
       colors = next;
       draw();
     },
+    grow,
     remove() {
+      if (tapped === self) tapped = null;
       stop();
       listening.abort();
       resizing.disconnect();

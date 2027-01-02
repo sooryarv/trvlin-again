@@ -25,13 +25,16 @@ Safari, and find it still there.
 ## What it looks like
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/list-dark.png"><img src="docs/images/list-light.png" width="32%" alt="The list of trips: a pixel globe with a marker for each trip, a house for home and seven countries coloured in, and below it a travel pass for Edinburgh that says day 2 of 4."></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/plan-dark.png"><img src="docs/images/plan-light.png" width="32%" alt="The plan for Lisbon: a card for each day with numbered places, and a small pixel map in the corner."></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/map-dark.png"><img src="docs/images/map-light.png" width="32%" alt="The full map of day 1 in Lisbon: three numbered pins joined by a dashed trail, and the day's list at the bottom."></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/list-dark.png"><img src="docs/images/list-light.png" width="24%" alt="The list of trips: a pixel globe with a marker for each trip, a house for home and seven countries coloured in, and below it a travel pass for Edinburgh that says day 2 of 4."></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/globe-dark.png"><img src="docs/images/globe-light.png" width="24%" alt="The big globe, close to Italy, which has a line around it. France and Italy are coloured in, and a card at the bottom says: Italy, you’ve been here."></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/plan-dark.png"><img src="docs/images/plan-light.png" width="24%" alt="The plan for Lisbon: a card for each day with numbered places, and a small pixel map in the corner."></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/map-dark.png"><img src="docs/images/map-light.png" width="24%" alt="The full map of day 1 in Lisbon: three numbered pins joined by a dashed trail, and the day's list at the bottom."></picture>
 </p>
 
 - **Your trips.** Each one is a travel pass, and its shape and colour say when it is. On the
   globe, a house marks home, and the countries you've been to are coloured in.
+- **The big globe.** Tap the small one and it grows until it fills the screen. Turn it, pinch it,
+  or tap a country to fly there.
 - **One trip.** The plan comes first, and a small map helps from the corner.
 - **The map.** The same day in full, with a list you can pull up.
 
@@ -45,10 +48,15 @@ game. Words, buttons and the full map stay smooth, because those you have to rea
 map is the real map repainted as pixels, so it works for any city. *The cost:* a second map
 look to take care of.
 
+**One globe, from small to full screen.** The big globe is the small one growing, dot for dot,
+so there's no cut. The app draws it itself, and works out every dot again for each picture.
+*The cost:* up close the coasts are coarse, and there are no streets. That's what a trip's map
+is for.
+
 **You make something before it asks you anything.** Start a trip with one word, and it's yours.
-Only then come two questions, once, and you can skip both: where's home, and where have you
-been? The globe above them turns to each answer. *The cost:* someone who skips them may never
-find out that the globe can fill in.
+Only then come two questions, once: where's home, and where have you been? The globe above them
+turns to each answer. Home needs one, because the globe rests there between trips. A city is
+enough, and the countries can be skipped. *The cost:* some people won't want to say.
 
 **Apple decides how it behaves, the treasure map how it looks.** Text grows with your
 setting, and light mode, dark mode, VoiceOver and Reduce Motion all work. If the two clash,

@@ -1,7 +1,7 @@
 import './globe.css';
 
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, KeyboardEvent } from 'react';
 
 import { useColors } from '@/theme';
 
@@ -18,28 +18,29 @@ export function Globe({
   countries,
   restOn,
   label: about,
-  onOpen,
+  onGrow,
   goesOn = false,
 }: GlobeProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const globe = useRef<GlobeHandle>(null);
-  const tag = useRef<HTMLButtonElement>(null);
-  /** When a finger last left the globe itself. */
-  const leftGlobe = useRef(-Infinity);
+  const tag = useRef<HTMLSpanElement>(null);
   const [label, setLabel] = useState<Label | null>(null);
   const colors = useColors();
   const borders = useBorders(countries.length > 0);
 
-  // Reads the newest colours without starting the globe again when they change.
-  const opening = useEffectEvent(() => ({
-    colors,
-    from: goesOn ? lastBigView() : null,
-    onLabel: setLabel,
-  }));
+  // These read the newest props without starting the globe again when they change.
+  const canGrow = useEffectEvent(() => onGrow !== undefined);
+  const grow = useEffectEvent(() => onGrow?.());
+  const opening = useEffectEvent(() => ({ colors, from: goesOn ? lastBigView() : null }));
 
   useEffect(() => {
     if (!canvas.current) return;
-    globe.current = createGlobe(canvas.current, opening());
+    globe.current = createGlobe(canvas.current, {
+      ...opening(),
+      onLabel: setLabel,
+      canGrow: () => canGrow(),
+      onGrow: () => grow(),
+    });
     return () => globe.current?.remove();
   }, []);
 
@@ -60,6 +61,12 @@ export function Globe({
     tag.current.style.transform = `translate(${x}px, ${y}px)`;
   }, [label]);
 
+  function growByKey(event: KeyboardEvent) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    globe.current?.grow();
+  }
+
   return (
     <div
       className="globe"
@@ -67,28 +74,14 @@ export function Globe({
     >
       <canvas
         ref={canvas}
-        onPointerUp={(event) => (leftGlobe.current = event.timeStamp)}
-        role="img"
         // Everything on it is also in the list below, so VoiceOver users miss nothing.
         aria-label={about}
+        {...(onGrow ? { role: 'button', tabIndex: 0, onKeyDown: growByKey } : { role: 'img' })}
       />
       {label && (
-        <button
-          ref={tag}
-          type="button"
-          disabled={!onOpen}
-          aria-label={onOpen && `Open ${label.pin.name}`}
-          onPointerDown={() => (leftGlobe.current = -Infinity)}
-          onClick={(event) => {
-            // A tap that began on the globe was meant for a pin, even if the browser sends it here.
-            if (event.timeStamp - leftGlobe.current > 300) onOpen?.(label.pin.id);
-          }}
-        >
-          <span>
-            {label.pin.name}
-            {onOpen && ' ›'}
-          </span>
-        </button>
+        <span ref={tag} className="name">
+          <span>{label.pin.name}</span>
+        </span>
       )}
     </div>
   );

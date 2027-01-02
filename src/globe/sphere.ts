@@ -4,7 +4,7 @@ export type Vector = readonly [number, number, number];
 /** Where the globe faces: the longitude in the middle, and how far it leans north. */
 export type GlobeView = { longitude: number; tilt: number };
 
-const RADIANS = Math.PI / 180;
+export const RADIANS = Math.PI / 180;
 
 export function toVector(latitude: number, longitude: number): Vector {
   const [lat, lon] = [latitude * RADIANS, longitude * RADIANS];
@@ -24,6 +24,31 @@ export function faceViewer(point: Vector, { longitude, tilt }: GlobeView): Vecto
     point[2] * Math.sin(lean) + forward * Math.cos(lean),
   ];
 }
+
+/** The place at a spot on the ball we see, the other way round from `faceViewer`. Null off the ball. */
+export function placeAt(
+  right: number,
+  up: number,
+  { longitude, tilt }: GlobeView,
+): { latitude: number; longitude: number } | null {
+  const away = right ** 2 + up ** 2;
+  if (away > 1) return null;
+  const towards = Math.sqrt(1 - away);
+  const lean = tilt * RADIANS;
+  const north = up * Math.cos(lean) + towards * Math.sin(lean);
+  const forward = towards * Math.cos(lean) - up * Math.sin(lean);
+  const east = longitude + Math.atan2(right, forward) / RADIANS;
+  return {
+    latitude: Math.asin(Math.max(-1, Math.min(1, north))) / RADIANS,
+    longitude: turnBetween(0, east),
+  };
+}
+
+/** The view that shows a place. Leaning only part of the way keeps the globe looking upright. */
+export const leanTo = (latitude: number, longitude: number): GlobeView => ({
+  longitude,
+  tilt: Math.max(-28, Math.min(32, latitude * 0.6)),
+});
 
 /** The shortest way to turn from one longitude to another, from -180 to 180. */
 export function turnBetween(from: number, to: number): number {

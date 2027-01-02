@@ -3,14 +3,14 @@ import type { ComponentRef, Ref } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Globe } from '@/globe';
-import type { GlobePin, RestOn } from '@/globe';
+import type { RestOn } from '@/globe';
 import { Compass, paperMarks } from '@/paper';
 import { MIN_TOUCH, spacing, text, textSize, useColors } from '@/theme';
-import { firstPinned } from '@/trips';
 import type { groupTrips, TripData, TripGroup } from '@/trips';
 
 import { CountryKey } from './CountryKey';
 import { globeWords } from './countryWords';
+import { globePins, HOME_PIN, restOfGlobe } from './globePins';
 import { GROUP_NAMES, GroupMark } from './GroupMark';
 import type { TripSection } from './tripSections';
 
@@ -22,6 +22,8 @@ type Props = {
   ended?: TripSection;
   /** What to turn to for now, instead of where it usually rests. */
   turnTo?: RestOn | null;
+  /** Whether a tap opens the big globe. */
+  canOpen: boolean;
   /** Whether it takes over from the big globe on the front page. */
   goesOn: boolean;
   /** The globe with its compass, for moving them. */
@@ -29,30 +31,14 @@ type Props = {
 };
 
 /** Your trips, home and countries on a globe, and a key that jumps to each group of trips. */
-export function TripGlobe({ data, groups, onJump, ended, turnTo, goesOn, ref }: Props) {
+export function TripGlobe({ data, groups, onJump, ended, turnTo, canOpen, goesOn, ref }: Props) {
   const router = useRouter();
   const colors = useColors();
 
   const { countries } = data;
   const { home } = data.profile;
-  const endedId = ended?.trips[0].id;
-  const trips = groups.flatMap(({ group, trips }) =>
-    trips.flatMap(({ id, name }): GlobePin[] => {
-      const place = firstPinned(data, id);
-      if (!place) return [];
-      const { latitude, longitude } = place;
-      const mark = id === endedId && ended ? ended.mark : group;
-      return [{ id, name, group: mark, latitude, longitude }];
-    }),
-  );
-  const pins: GlobePin[] = home
-    ? [...trips, { ...home, id: 'home', name: `Home, ${home.name}`, group: 'home' }]
-    : trips;
-  // It rests on the trip you're on, then one that just ended, then home. Without a home it's
-  // the next trip, which is the first pin because the groups are in order.
-  const current = trips.find(({ group }) => group === 'now');
-  const endedPin = groups[0]?.group !== 'now' && trips.find(({ id }) => id === endedId);
-  const restOn = turnTo || current || endedPin || home || trips[0] || null;
+  const pins = globePins(data, groups, ended);
+  const trips = pins.filter(({ id }) => id !== HOME_PIN).length;
 
   // In pairs, so large text makes two even rows and never three and a leftover.
   const pairs = [groups.slice(0, 2), groups.slice(2)].filter((pair) => pair.length > 0);
@@ -65,12 +51,10 @@ export function TripGlobe({ data, groups, onJump, ended, turnTo, goesOn, ref }: 
           <Globe
             pins={pins}
             countries={countries}
-            restOn={restOn}
+            restOn={turnTo || restOfGlobe(pins, groups, ended)}
             goesOn={goesOn}
-            label={globeWords({ trips: trips.length, home, countries })}
-            onOpen={(id) =>
-              router.push(id === 'home' ? '/settings/home?from=trips' : `/trip/${id}`)
-            }
+            label={`${globeWords({ trips, home, countries })}${canOpen ? '. Open it' : ''}`}
+            onGrow={canOpen ? () => router.push('/globe') : undefined}
           />
         </View>
       </View>

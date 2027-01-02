@@ -28,12 +28,15 @@ export default function RootLayout() {
       <StorageGate>
         <ExampleFrame>
           <Stack screenOptions={{ headerShown: false, title: 'Trvlin Again' }}>
-            <Stack.Screen
-              name="trip/[id]/map"
-              // On the website the trip stays in view while the map opens out of its corner.
-              // The phone app can use Apple's own zoom for that.
-              options={{ presentation: Platform.OS === 'web' ? 'transparentModal' : 'card' }}
-            />
+            {/* On the website the page stays in view while the map opens out of its corner, and
+                while the globe grows. The phone app can use Apple's own zoom for that. */}
+            {['trip/[id]/map', 'globe'].map((name) => (
+              <Stack.Screen
+                key={name}
+                name={name}
+                options={{ presentation: Platform.OS === 'web' ? 'transparentModal' : 'card' }}
+              />
+            ))}
           </Stack>
           <Toast />
         </ExampleFrame>
